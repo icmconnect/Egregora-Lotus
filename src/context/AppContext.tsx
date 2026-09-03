@@ -4,14 +4,8 @@ import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 
-const ADMIN_EMAILS = [
-  'gustavomacedo.consultor@gmail.com',
-  'nataliacontilo@gmail.com'
-];
-
-export const isAdminEmail = (email?: string | null) => {
-  if (!email) return false;
-  return ADMIN_EMAILS.some(e => e.toLowerCase() === email.trim().toLowerCase());
+export const isUserAdmin = (data: any) => {
+  return data?.role === 'admin' || data?.isAdmin === true;
 };
 
 export const PLAN_LIMITS: Record<UserPlan, number> = {
@@ -68,25 +62,26 @@ const AppContext = createContext<AppContextProps | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [firebaseUser, loading] = useAuthState(auth);
-  const [guestSession, setGuestSession] = useState<any>(() => {
-    const saved = localStorage.getItem('quantum_guest_session');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [isMasterAdmin, setIsMasterAdmin] = useState(false);
 
-  useEffect(() => {
-    const handleGuestEvent = () => {
-      const saved = localStorage.getItem('quantum_guest_session');
-      setGuestSession(saved ? JSON.parse(saved) : null);
-    };
-    window.addEventListener('quantum_guest_login', handleGuestEvent);
-    return () => window.removeEventListener('quantum_guest_login', handleGuestEvent);
-  }, []);
-
-  const user = firebaseUser || guestSession;
+  const user = firebaseUser;
   const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
-  
-  const isMasterAdmin = isAdminEmail(user?.email);
+
+  useEffect(() => {
+    if (firebaseUser) {
+      firebaseUser.getIdTokenResult(true)
+        .then((tokenResult) => {
+          setIsMasterAdmin(tokenResult.claims.admin === true);
+        })
+        .catch((err) => {
+          console.error("Error fetching custom claims:", err);
+          setIsMasterAdmin(false);
+        });
+    } else {
+      setIsMasterAdmin(false);
+    }
+  }, [firebaseUser]);
 
   // Determine effective UID to fetch data from
   const activeUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
@@ -114,7 +109,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           displayName: data.displayName || (user?.displayName ?? 'Usuário Quântico'),
           phone: data.phone || '',
           plan: data.plan || (targetUid === user?.uid && isMasterAdmin ? 'Plano Avançado' : 'Plano Intermediário'),
-          status: isAdminEmail(data.email) ? 'Ativo' : (data.status || 'Ativo'),
+          status: data.status || 'Ativo',
           teamMembers: data.teamMembers || [],
           isAnonymous: data.isAnonymous || false,
           lastLoginAt: data.lastLoginAt,
@@ -150,13 +145,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       if (user.email) updatePayload.email = user.email;
       if (user.displayName) updatePayload.displayName = user.displayName;
-      if (user.phone) updatePayload.phone = user.phone;
+      
+      const phoneVal = (user as any).phone || user.phoneNumber;
+      if (phoneVal) updatePayload.phone = phoneVal;
 
       setDoc(userDocRef, updatePayload, { merge: true }).catch((err) => {
         console.error("Error updating user last login timestamp:", err);
       });
     }
-  }, [user?.uid, user?.email, user?.displayName, user?.phone]);
+  }, [user?.uid, user?.email, user?.displayName, (user as any)?.phone, user?.phoneNumber]);
 
   // Sync state (checkIns, personaA, personaB, timeline) from Firebase `user_data/{activeUid}`
   useEffect(() => {

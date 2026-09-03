@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import fs from "fs";
 
 dotenv.config();
 
@@ -11,8 +12,72 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// API Routes
-app.post("/api/gemini", async (req, res) => {
+// Load Firebase API Key for server-side ID Token verification
+let firebaseApiKey = "";
+try {
+  const configPath = path.join(process.cwd(), "firebase-applet-config.json");
+  if (fs.existsSync(configPath)) {
+    const configData = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+    firebaseApiKey = configData.apiKey;
+  }
+} catch (err) {
+  console.error("Failed to load firebase-applet-config.json in server.ts", err);
+}
+
+// Authentication Middleware using Firebase Auth REST API (lightweight ID Token verification)
+const authenticateUser = async (req: any, res: any, next: any) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Falta o cabeçalho de autorização ou token inválido." });
+  }
+  const idToken = authHeader.split(" ")[1];
+  
+  if (!firebaseApiKey) {
+    console.error("Firebase API key not loaded in server.");
+    return res.status(500).json({ error: "Erro de configuração de segurança do servidor." });
+  }
+
+  try {
+    const response = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${firebaseApiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken })
+      }
+    );
+
+    if (!response.ok) {
+      const errData = await response.json();
+      console.error("Firebase ID Token verification failed:", errData);
+      return res.status(401).json({ error: "Sessão inválida ou expirada. Por favor, faça login novamente." });
+    }
+
+    const data: any = await response.json();
+    const user = data.users?.[0];
+    if (!user) {
+      return res.status(401).json({ error: "Usuário não encontrado para esta sessão." });
+    }
+
+    req.user = user;
+    let claims: any = {};
+    if (user.customAttributes) {
+      try {
+        claims = JSON.parse(user.customAttributes);
+      } catch (e) {
+        console.error("Failed to parse custom claims JSON:", user.customAttributes);
+      }
+    }
+    req.isAdmin = claims.admin === true;
+    next();
+  } catch (err: any) {
+    console.error("Error inside auth middleware:", err);
+    return res.status(500).json({ error: "Erro interno do servidor ao verificar autenticação." });
+  }
+};
+
+// API Routes (Secured)
+app.post("/api/gemini", authenticateUser, async (req, res) => {
   try {
     const ai = new GoogleGenAI({ 
       apiKey: process.env.GEMINI_API_KEY,
@@ -102,7 +167,7 @@ function normalizeGeminiContents(rawMessages: any[], defaultUserMessage?: string
   return normalized;
 }
 
-app.post("/api/oracle", async (req, res) => {
+app.post("/api/oracle", authenticateUser, async (req, res) => {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -173,7 +238,7 @@ Profundo, sereno, cirúrgico, empoderador e altamente prático. Evite jargões v
 });
 
 // Route for Oracle Streaming (SSE) with Memory Context
-app.post("/api/oracle/stream", async (req, res) => {
+app.post("/api/oracle/stream", authenticateUser, async (req, res) => {
   const { messages, currentLevel, userMessage } = req.body;
 
   // Headers for Server-Sent Events (SSE)

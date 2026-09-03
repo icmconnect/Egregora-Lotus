@@ -1,3 +1,5 @@
+import { auth } from './firebase';
+
 export async function generateQuantumInsight(
   p: number, 
   c: number, 
@@ -8,11 +10,19 @@ export async function generateQuantumInsight(
   const coherence = Math.round(((p + c + s) / 30) * 100);
   
   try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      const idToken = await currentUser.getIdToken();
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
+
     const response = await fetch('/api/gemini', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({ p, c, s, intention, decision, coherence }),
     });
 

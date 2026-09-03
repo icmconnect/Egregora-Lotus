@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import { useAppContext } from '../context/AppContext';
 import { OracleMessage } from '../types';
 import DecreeCardModal from '../components/DecreeCardModal';
+import { auth } from '../lib/firebase';
 
 function parseAndExtractEchoTest(text: string) {
   if (!text) return null;
@@ -106,12 +107,20 @@ export default function Oracle() {
     persistMessagesToFirestore(newMessages);
 
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      const currentUser = auth.currentUser;
+      if (currentUser) {
+        const idToken = await currentUser.getIdToken();
+        headers['Authorization'] = `Bearer ${idToken}`;
+      }
+
       // Attempt SSE Streaming first
       const response = await fetch('/api/oracle/stream', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           messages: newMessages,
           currentLevel: userLevel,
@@ -173,9 +182,7 @@ export default function Oracle() {
         // Fallback to REST API /api/oracle if stream returned no text
         const restResponse = await fetch('/api/oracle', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers,
           body: JSON.stringify({ messages: newMessages, currentLevel: userLevel }),
         });
 

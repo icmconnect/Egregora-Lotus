@@ -11,14 +11,9 @@ import { calculateInactivityMetrics } from '../lib/quantumDecay';
 import { PersonaTransitionChart } from '../components/PersonaTransitionChart';
 import { NotificationBroadcast } from '../components/NotificationBroadcast';
 
-const ADMIN_EMAILS = [
-  'gustavomacedo.consultor@gmail.com',
-  'nataliacontilo@gmail.com'
-];
-
-const isAdminEmail = (email?: string | null) => {
-  if (!email) return false;
-  return ADMIN_EMAILS.some(e => e.toLowerCase() === email.trim().toLowerCase());
+const isUserAdmin = (user: any) => {
+  if (!user) return false;
+  return user.role === 'admin' || user.isAdmin === true;
 };
 
 export default function Admin() {
@@ -138,73 +133,92 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
   };
 
   useEffect(() => {
-    const currentUser = auth.currentUser;
-    if (!currentUser) {
-      setError("Você precisa estar autenticado como administrador para visualizar esta página.");
-      setLoading(false);
-      return;
-    }
-
-    if (!isAdminEmail(currentUser.email)) {
-      setError(`Acesso restrito ao Administrador Master. Logado como: ${currentUser.email || 'Visitante/Anônimo'}`);
-      setLoading(false);
-      return;
-    }
-
-    // Real-time snapshot listener on 'users' collection
-    const unsubscribe = onSnapshot(
-      collection(db, 'users'),
-      (querySnapshot) => {
-        const fetchedUsers: any[] = [];
-        querySnapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          fetchedUsers.push({
-            id: docSnap.id,
-            uid: docSnap.id,
-            displayName: data.displayName || 'Sem nome',
-            email: data.email || 'sem-email@campoquantico.internal',
-            phone: data.phone || '',
-            plan: data.plan || (isAdminEmail(data.email) ? 'Plano Avançado' : 'Plano Básico'),
-            status: isAdminEmail(data.email) ? 'Ativo' : (data.status || 'Ativo'),
-            teamMembers: data.teamMembers || [],
-            isAnonymous: data.isAnonymous || false,
-            lastLoginAt: data.lastLoginAt,
-            totalCheckIns: data.totalCheckIns || 0,
-            avgCoherence: data.avgCoherence || 0,
-            hasIdentity: data.hasIdentity || false,
-          });
-        });
-
-        // Client-side sorting: Master Admin first, then by lastLoginAt
-        fetchedUsers.sort((a, b) => {
-          if (isAdminEmail(a.email) && !isAdminEmail(b.email)) return -1;
-          if (!isAdminEmail(a.email) && isAdminEmail(b.email)) return 1;
-
-          const getMs = (val: any) => {
-            if (!val) return 0;
-            if (typeof val.toDate === 'function') {
-              try { return val.toDate().getTime(); } catch (_) { return 0; }
-            }
-            if (val.seconds) return val.seconds * 1000;
-            if (typeof val === 'number') return val;
-            if (typeof val === 'string') return new Date(val).getTime();
-            return 0;
-          };
-          return getMs(b.lastLoginAt) - getMs(a.lastLoginAt);
-        });
-
-        setUsers(fetchedUsers);
+    let unsubscribe: (() => void) | undefined;
+    const checkAdminAndSubscribe = async () => {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        setError("Você precisa estar autenticado como administrador para visualizar esta página.");
         setLoading(false);
-        setError(null);
-      },
-      (err) => {
-        console.error("Erro ao escutar usuários:", err);
-        setError(`Erro ao carregar usuários em tempo real: ${err.message}`);
+        return;
+      }
+
+      try {
+        const tokenResult = await currentUser.getIdTokenResult(true);
+        const hasAdminClaim = tokenResult.claims.admin === true;
+        if (!hasAdminClaim) {
+          setError(`Acesso restrito ao Administrador Master. Logado como: ${currentUser.email || 'Visitante/Anônimo'}`);
+          setLoading(false);
+          return;
+        }
+
+        // Real-time snapshot listener on 'users' collection
+        unsubscribe = onSnapshot(
+          collection(db, 'users'),
+          (querySnapshot) => {
+            const fetchedUsers: any[] = [];
+            querySnapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              fetchedUsers.push({
+                id: docSnap.id,
+                uid: docSnap.id,
+                displayName: data.displayName || 'Sem nome',
+                email: data.email || 'sem-email@campoquantico.internal',
+                phone: data.phone || '',
+                plan: data.plan || (isUserAdmin(data) ? 'Plano Avançado' : 'Plano Básico'),
+                status: isUserAdmin(data) ? 'Ativo' : (data.status || 'Ativo'),
+                teamMembers: data.teamMembers || [],
+                isAnonymous: data.isAnonymous || false,
+                lastLoginAt: data.lastLoginAt,
+                totalCheckIns: data.totalCheckIns || 0,
+                avgCoherence: data.avgCoherence || 0,
+                hasIdentity: data.hasIdentity || false,
+                role: data.role,
+                isAdmin: data.isAdmin,
+              });
+            });
+
+            // Client-side sorting: Master Admin first, then by lastLoginAt
+            fetchedUsers.sort((a, b) => {
+              const aAdmin = isUserAdmin(a);
+              const bAdmin = isUserAdmin(b);
+              if (aAdmin && !bAdmin) return -1;
+              if (!aAdmin && bAdmin) return 1;
+
+              const getMs = (val: any) => {
+                if (!val) return 0;
+                if (typeof val.toDate === 'function') {
+                  try { return val.toDate().getTime(); } catch (_) { return 0; }
+                }
+                if (val.seconds) return val.seconds * 1000;
+                if (typeof val === 'number') return val;
+                if (typeof val === 'string') return new Date(val).getTime();
+                return 0;
+              };
+              return getMs(b.lastLoginAt) - getMs(a.lastLoginAt);
+            });
+
+            setUsers(fetchedUsers);
+            setLoading(false);
+            setError(null);
+          },
+          (err) => {
+            console.error("Erro ao escutar usuários:", err);
+            setError(`Erro ao carregar usuários em tempo real: ${err.message}`);
+            setLoading(false);
+          }
+        );
+      } catch (err: any) {
+        console.error("Erro ao verificar claims do usuário:", err);
+        setError("Erro ao verificar suas permissões administrativas.");
         setLoading(false);
       }
-    );
+    };
 
-    return () => unsubscribe();
+    checkAdminAndSubscribe();
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
   }, []);
 
   const formatLastLogin = (val: any) => {
@@ -236,7 +250,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
   // Toggle or Change Status in Firestore
   const handleUpdateStatus = async (userItem: any, newStatus: UserStatus) => {
-    if (isAdminEmail(userItem.email) && newStatus === 'Bloqueado') {
+    if (isUserAdmin(userItem) && newStatus === 'Bloqueado') {
       alert("IMUNIDADE ATIVA: O Administrador Master não pode ser bloqueado!");
       return;
     }
@@ -278,7 +292,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
     setSavingEdit(true);
     try {
       // Rule check: Master admin status cannot be blocked
-      const isMaster = isAdminEmail(editingUser.email);
+      const isMaster = isUserAdmin(editingUser);
       const finalStatus = isMaster ? 'Ativo' : editStatus;
 
       await updateDoc(doc(db, 'users', editingUser.uid), {
@@ -578,7 +592,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                 </thead>
                 <tbody>
                   {filteredUsers.map((u) => {
-                    const isMaster = isAdminEmail(u.email);
+                    const isMaster = isUserAdmin(u);
 
                     return (
                       <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
@@ -778,7 +792,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
               <div>
                 <label className="block text-xs font-semibold text-white/70 mb-1">Status de Acesso</label>
-                {isAdminEmail(editingUser.email) ? (
+                {isUserAdmin(editingUser) ? (
                   <p className="text-xs text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20 font-medium">
                     👑 Admin Master possui Imunidade Total (Sempre Ativo).
                   </p>

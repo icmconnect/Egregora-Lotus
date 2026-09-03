@@ -64,55 +64,12 @@ export const loginAnonymously = async (name: string, phoneNumber?: string) => {
       lastLoginAt: serverTimestamp()
     }, { merge: true });
     return user;
-  } catch (error) {
-    console.warn("Firebase signInAnonymously disabled or restricted, trying seamless email fallback:", error);
-    
-    // Fallback: Create a seamless email/password account under the hood
-    const randomId = Math.random().toString(36).substring(2, 10);
-    const fallbackEmail = cleanPhone 
-      ? `${cleanPhone.replace(/\D/g, '')}.${Date.now()}@telefone.internal`
-      : `visitante.${Date.now()}.${randomId}@campoquantico.internal`;
-    const fallbackPassword = `Guest.${randomId}.${Date.now()}`;
-    
-    try {
-      const result = await createUserWithEmailAndPassword(auth, fallbackEmail, fallbackPassword);
-      const user = result.user;
-      await updateProfile(user, { displayName });
-      await setDoc(doc(db, 'users', user.uid), {
-        email: user.email || userEmail,
-        displayName,
-        phone: cleanPhone,
-        isAnonymous: true,
-        isEmailFallbackGuest: true,
-        lastLoginAt: serverTimestamp()
-      }, { merge: true });
-      return user;
-    } catch (fallbackError) {
-      console.warn("Firebase email fallback also restricted by Firebase config policy, using local session:", fallbackError);
-      
-      const guestUid = localStorage.getItem('quantum_guest_uid') || `guest_${Date.now()}_${randomId}`;
-      localStorage.setItem('quantum_guest_uid', guestUid);
-      
-      const guestUserData = {
-        uid: guestUid,
-        email: userEmail,
-        displayName,
-        phone: cleanPhone,
-        isAnonymous: true,
-        lastLoginAt: new Date().toISOString()
-      };
-
-      try {
-        await setDoc(doc(db, 'users', guestUid), guestUserData, { merge: true });
-      } catch (fErr) {
-        console.error("Firestore write for guest fallback:", fErr);
-      }
-
-      localStorage.setItem('quantum_guest_session', JSON.stringify(guestUserData));
-      window.dispatchEvent(new Event('quantum_guest_login'));
-
-      return guestUserData as any;
-    }
+  } catch (error: any) {
+    console.error("Erro na autenticação anônima:", error);
+    throw new Error(
+      "O login anônimo falhou ou não está habilitado no console do Firebase. " +
+      "Por favor, peça ao administrador para habilitar o provedor de Autenticação Anônima no Console do Firebase."
+    );
   }
 };
 
@@ -136,30 +93,8 @@ export const registerWithEmail = async (email: string, password: string, name: s
     }, { merge: true });
     return user;
   } catch (error: any) {
-    console.warn("Error creating user with email via Firebase Auth:", error);
-    if (error.code === 'auth/weak-password' || error.code === 'auth/email-already-in-use') {
-      throw error;
-    }
-
-    // Fallback if email/password auth is restricted by Firebase config policy
-    const localUid = `email_user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-    const userData = {
-      uid: localUid,
-      email: cleanEmail,
-      displayName,
-      isEmailUser: true,
-      lastLoginAt: new Date().toISOString()
-    };
-
-    try {
-      await setDoc(doc(db, 'users', localUid), userData, { merge: true });
-    } catch (fErr) {
-      console.error("Firestore write for local email registration:", fErr);
-    }
-
-    localStorage.setItem('quantum_guest_session', JSON.stringify(userData));
-    window.dispatchEvent(new Event('quantum_guest_login'));
-    return userData as any;
+    console.error("Erro ao registrar com e-mail via Firebase Auth:", error);
+    throw error;
   }
 };
 
@@ -181,30 +116,8 @@ export const loginWithEmail = async (email: string, password: string) => {
     }, { merge: true });
     return user;
   } catch (error: any) {
-    console.warn("Error logging in with email via Firebase Auth:", error);
-    if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential' || error.code === 'auth/weak-password') {
-      throw error;
-    }
-
-    // Fallback if email/password auth is restricted by Firebase config policy
-    const localUid = `email_user_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
-    const userData = {
-      uid: localUid,
-      email: cleanEmail,
-      displayName: cleanEmail.split('@')[0],
-      isEmailUser: true,
-      lastLoginAt: new Date().toISOString()
-    };
-
-    try {
-      await setDoc(doc(db, 'users', localUid), userData, { merge: true });
-    } catch (fErr) {
-      console.error("Firestore write for local email login:", fErr);
-    }
-
-    localStorage.setItem('quantum_guest_session', JSON.stringify(userData));
-    window.dispatchEvent(new Event('quantum_guest_login'));
-    return userData as any;
+    console.error("Erro ao fazer login com e-mail via Firebase Auth:", error);
+    throw error;
   }
 };
 
