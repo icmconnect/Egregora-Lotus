@@ -1,0 +1,444 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AppState, CheckIn, Persona, TimelineEvent, UserProfileData, UserPlan, TeamMember, EchoTest, EchoTestLog, OracleMessage, LifeWheelData } from '../types';
+import { useAuthState } from 'react-firebase-hooks/auth';
+import { auth, db } from '../lib/firebase';
+import { doc, setDoc, onSnapshot, updateDoc } from 'firebase/firestore';
+
+const ADMIN_EMAILS = [
+  'gustavomacedo.consultor@gmail.com',
+  'nataliacontilo@gmail.com'
+];
+
+export const isAdminEmail = (email?: string | null) => {
+  if (!email) return false;
+  return ADMIN_EMAILS.some(e => e.toLowerCase() === email.trim().toLowerCase());
+};
+
+export const PLAN_LIMITS: Record<UserPlan, number> = {
+  'Plano Básico': 2,
+  'Plano Intermediário': 5,
+  'Plano Avançado': 10,
+};
+
+interface AppContextProps {
+  state: AppState;
+  updatePersonaA: (persona: Partial<Persona>) => void;
+  updatePersonaB: (persona: Partial<Persona>) => void;
+  addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'coherence'>) => void;
+  addTimelineEvent: (event: Omit<TimelineEvent, 'id'>) => void;
+  updateEchoTest: (echoTest: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => void;
+  updateLifeWheel: (data: Partial<LifeWheelData>) => void;
+  recordEchoTestResponse: (status: 'countered' | 'observed' | 'relapsed', notes?: string) => void;
+  saveOracleMessages: (messages: OracleMessage[]) => void;
+  clearOracleMessages: () => void;
+  resetState: () => void;
+  user: any;
+  loading: boolean;
+  userProfile: UserProfileData | null;
+  impersonatedUser: UserProfileData | null;
+  setImpersonatedUser: (user: UserProfileData | null) => void;
+  addTeamMember: (email: string, name?: string, role?: TeamMember['role']) => Promise<{ success: boolean; message: string }>;
+  removeTeamMember: (memberId: string) => Promise<void>;
+  updateUserProfile: (data: Partial<UserProfileData>) => Promise<void>;
+  unlockModule: (moduleNumber: 1 | 2 | 3 | 4) => Promise<void>;
+  isMasterAdmin: boolean;
+  effectiveUser: any;
+  userLevel: 0 | 1 | 2 | 3;
+}
+
+const defaultState: AppState = {
+  personaA: {
+    narrative: '',
+    thoughts: '',
+    behaviors: '',
+    feelings: '',
+  },
+  personaB: {
+    narrative: '',
+    thoughts: '',
+    behaviors: '',
+    feelings: '',
+  },
+  checkIns: [],
+  timeline: [],
+  oracleMessages: [],
+};
+
+const AppContext = createContext<AppContextProps | undefined>(undefined);
+
+export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [firebaseUser, loading] = useAuthState(auth);
+  const [guestSession, setGuestSession] = useState<any>(() => {
+    const saved = localStorage.getItem('quantum_guest_session');
+    return saved ? JSON.parse(saved) : null;
+  });
+
+  useEffect(() => {
+    const handleGuestEvent = () => {
+      const saved = localStorage.getItem('quantum_guest_session');
+      setGuestSession(saved ? JSON.parse(saved) : null);
+    };
+    window.addEventListener('quantum_guest_login', handleGuestEvent);
+    return () => window.removeEventListener('quantum_guest_login', handleGuestEvent);
+  }, []);
+
+  const user = firebaseUser || guestSession;
+  const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
+  
+  const isMasterAdmin = isAdminEmail(user?.email);
+
+  // Determine effective UID to fetch data from
+  const activeUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
+
+  const [state, setState] = useState<AppState>(() => {
+    const saved = localStorage.getItem('quantum_shift_state');
+    return saved ? JSON.parse(saved) : defaultState;
+  });
+
+  // Sync user profile from Firestore `users/{uid}`
+  useEffect(() => {
+    const targetUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
+    if (!targetUid) {
+      setUserProfile(null);
+      return;
+    }
+
+    const userDocRef = doc(db, 'users', targetUid);
+    const unsubscribe = onSnapshot(userDocRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        const profile: UserProfileData = {
+          uid: targetUid,
+          email: data.email || (user?.email ?? ''),
+          displayName: data.displayName || (user?.displayName ?? 'Usuário Quântico'),
+          phone: data.phone || '',
+          plan: data.plan || (targetUid === user?.uid && isMasterAdmin ? 'Plano Avançado' : 'Plano Intermediário'),
+          status: isAdminEmail(data.email) ? 'Ativo' : (data.status || 'Ativo'),
+          teamMembers: data.teamMembers || [],
+          isAnonymous: data.isAnonymous || false,
+          lastLoginAt: data.lastLoginAt,
+        };
+        setUserProfile(profile);
+      } else if (user && targetUid === user.uid) {
+        // Create initial profile doc in users collection
+        const defaultProfile: UserProfileData = {
+          uid: user.uid,
+          email: user.email || 'visitante@quantico.internal',
+          displayName: user.displayName || 'Usuário Quântico',
+          phone: '',
+          plan: isMasterAdmin ? 'Plano Avançado' : 'Plano Intermediário',
+          status: 'Ativo',
+          teamMembers: [],
+          lastLoginAt: new Date().toISOString(),
+          unlockedModule: 1,
+        };
+        setDoc(userDocRef, defaultProfile, { merge: true });
+        setUserProfile(defaultProfile);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [user, impersonatedUser, isMasterAdmin]);
+
+  // Record last login date whenever user logs in
+  useEffect(() => {
+    if (user?.uid) {
+      const userDocRef = doc(db, 'users', user.uid);
+      const updatePayload: any = {
+        lastLoginAt: new Date().toISOString(),
+      };
+      if (user.email) updatePayload.email = user.email;
+      if (user.displayName) updatePayload.displayName = user.displayName;
+      if (user.phone) updatePayload.phone = user.phone;
+
+      setDoc(userDocRef, updatePayload, { merge: true }).catch((err) => {
+        console.error("Error updating user last login timestamp:", err);
+      });
+    }
+  }, [user?.uid, user?.email, user?.displayName, user?.phone]);
+
+  // Sync state (checkIns, personaA, personaB, timeline) from Firebase `user_data/{activeUid}`
+  useEffect(() => {
+    if (activeUid) {
+      const docRef = doc(db, 'user_data', activeUid);
+      const unsubscribe = onSnapshot(docRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setState(docSnap.data() as AppState);
+        } else {
+          // Default state for this UID
+          setState(defaultState);
+          if (!impersonatedUser && user) {
+            setDoc(docRef, defaultState);
+          }
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [activeUid, user, impersonatedUser]);
+
+  // Sync to localStorage if not impersonating
+  useEffect(() => {
+    if (!impersonatedUser) {
+      localStorage.setItem('quantum_shift_state', JSON.stringify(state));
+    }
+  }, [state, impersonatedUser]);
+
+  const saveToFirebase = async (newState: AppState) => {
+    const targetUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
+    if (targetUid) {
+      // Save full app state
+      const docRef = doc(db, 'user_data', targetUid);
+      await setDoc(docRef, newState, { merge: true });
+
+      // Save summary metrics to the main user profile
+      const recentCheckIns = newState.checkIns.slice(-7);
+      const avgCoherence = recentCheckIns.length > 0 
+        ? Math.round(recentCheckIns.reduce((acc, curr) => acc + curr.coherence, 0) / recentCheckIns.length)
+        : 0;
+
+      const userProfileRef = doc(db, 'users', targetUid);
+      await updateDoc(userProfileRef, {
+        totalCheckIns: newState.checkIns.length,
+        avgCoherence: avgCoherence,
+        hasIdentity: !!newState.personaA.narrative && !!newState.personaB.narrative,
+        lastActivityDate: new Date().toISOString()
+      }).catch(() => {
+        // Ignore if user doc doesn't exist or permissions fail
+      });
+    }
+  };
+
+  const updatePersonaA = (persona: Partial<Persona>) => {
+    setState((prev) => {
+      const newState = { ...prev, personaA: { ...prev.personaA, ...persona } };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const updatePersonaB = (persona: Partial<Persona>) => {
+    setState((prev) => {
+      const newState = { ...prev, personaB: { ...prev.personaB, ...persona } };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const addCheckIn = (checkIn: Omit<CheckIn, 'id' | 'coherence'>) => {
+    const id = crypto.randomUUID();
+    const coherence = Math.round(((checkIn.scoreP + checkIn.scoreC + checkIn.scoreS) / 30) * 100);
+    
+    setState((prev) => {
+      const newState = { ...prev, checkIns: [...prev.checkIns, { ...checkIn, id, coherence }] };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const addTimelineEvent = (event: Omit<TimelineEvent, 'id'>) => {
+    const id = crypto.randomUUID();
+    setState((prev) => {
+      const newState = { ...prev, timeline: [{ ...event, id }, ...prev.timeline] };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const updateEchoTest = (echoTestData: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => {
+    const newEchoTest: EchoTest = {
+      id: echoTestData.id || crypto.randomUUID(),
+      createdAt: echoTestData.createdAt || new Date().toISOString(),
+      egoResistancePattern: echoTestData.egoResistancePattern,
+      counterAttackCommand: echoTestData.counterAttackCommand,
+      scheduledTimes: echoTestData.scheduledTimes || ['09:00', '14:00', '20:00'],
+      active: echoTestData.active !== undefined ? echoTestData.active : true,
+      history: echoTestData.history || state.latestEchoTest?.history || [],
+      lastNotifiedAt: echoTestData.lastNotifiedAt || state.latestEchoTest?.lastNotifiedAt,
+    };
+
+    setState((prev) => {
+      const newState = { ...prev, latestEchoTest: newEchoTest };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const recordEchoTestResponse = (status: 'countered' | 'observed' | 'relapsed', notes?: string) => {
+    if (!state.latestEchoTest) return;
+
+    const log: EchoTestLog = {
+      id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      status,
+      notes,
+    };
+
+    const updatedEchoTest: EchoTest = {
+      ...state.latestEchoTest,
+      history: [log, ...(state.latestEchoTest.history || [])],
+    };
+
+    setState((prev) => {
+      const newState = { ...prev, latestEchoTest: updatedEchoTest };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const updateLifeWheel = (data: Partial<LifeWheelData>) => {
+    setState((prev) => {
+      const newState = {
+        ...prev,
+        lifeWheel: {
+          ...prev.lifeWheel,
+          ...data
+        } as LifeWheelData
+      };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const saveOracleMessages = (messages: OracleMessage[]) => {
+    setState((prev) => {
+      const newState = { ...prev, oracleMessages: messages };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const clearOracleMessages = () => {
+    setState((prev) => {
+      const newState = { ...prev, oracleMessages: [] };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const resetState = () => {
+    if (confirm('Tem certeza que deseja apagar todos os dados e recomeçar o processo?')) {
+      setState(defaultState);
+      localStorage.removeItem('quantum_shift_state');
+      if (activeUid) {
+        setDoc(doc(db, 'user_data', activeUid), defaultState);
+      }
+    }
+  };
+
+  const updateUserProfile = async (data: Partial<UserProfileData>) => {
+    const targetUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
+    if (!targetUid) return;
+    const userDocRef = doc(db, 'users', targetUid);
+    await updateDoc(userDocRef, data);
+  };
+
+  const unlockModule = async (moduleNumber: 1 | 2 | 3 | 4) => {
+    if (!userProfile) return;
+    // Only upgrade the level, never downgrade
+    const currentMax = userProfile.unlockedModule || 1;
+    if (moduleNumber > currentMax) {
+      await updateUserProfile({ unlockedModule: moduleNumber });
+    }
+  };
+
+  const addTeamMember = async (email: string, name?: string, role: TeamMember['role'] = 'Auxiliar'): Promise<{ success: boolean; message: string }> => {
+    if (!userProfile) return { success: false, message: 'Perfil de usuário não encontrado.' };
+
+    const currentPlan = userProfile.plan || 'Plano Básico';
+    const maxMembers = PLAN_LIMITS[currentPlan] || 2;
+    const currentMembers = userProfile.teamMembers || [];
+
+    if (currentMembers.length >= maxMembers) {
+      return {
+        success: false,
+        message: `Limite de membros atingido para o seu plano (${currentPlan}: máx. ${maxMembers} membros). Faça upgrade de plano para adicionar mais auxiliares.`,
+      };
+    }
+
+    const newMember: TeamMember = {
+      id: crypto.randomUUID(),
+      email: email.trim().toLowerCase(),
+      name: name?.trim() || email.split('@')[0],
+      role,
+      addedAt: new Date().toISOString(),
+    };
+
+    const updatedMembers = [...currentMembers, newMember];
+    await updateUserProfile({ teamMembers: updatedMembers });
+
+    return {
+      success: true,
+      message: `Membro ${newMember.email} convidado com sucesso!`,
+    };
+  };
+
+  const removeTeamMember = async (memberId: string) => {
+    if (!userProfile) return;
+    const currentMembers = userProfile.teamMembers || [];
+    const updatedMembers = currentMembers.filter(m => m.id !== memberId);
+    await updateUserProfile({ teamMembers: updatedMembers });
+  };
+
+  const effectiveUser = impersonatedUser ? {
+    uid: impersonatedUser.uid,
+    email: impersonatedUser.email,
+    displayName: impersonatedUser.displayName,
+    isImpersonated: true,
+  } : user;
+
+  const calculateLevel = (): 0 | 1 | 2 | 3 => {
+    const checkInsCount = state.checkIns.length;
+    const recent = state.checkIns.slice(-7);
+    const avgCoherence = recent.length > 0 
+      ? Math.round(recent.reduce((acc, curr) => acc + curr.coherence, 0) / recent.length)
+      : 0;
+
+    if (checkInsCount >= 14 && avgCoherence >= 80) return 3;
+    if (checkInsCount >= 7 && avgCoherence >= 70) return 2;
+    if (checkInsCount >= 3 && avgCoherence >= 50) return 1;
+    return 0;
+  };
+
+  const userLevel = calculateLevel();
+
+  return (
+    <AppContext.Provider 
+      value={{ 
+        state, 
+        updatePersonaA, 
+        updatePersonaB, 
+        addCheckIn, 
+        addTimelineEvent, 
+        updateEchoTest,
+        updateLifeWheel,
+        recordEchoTestResponse,
+        saveOracleMessages,
+        clearOracleMessages,
+        resetState, 
+        user, 
+        loading, 
+        userProfile, 
+        impersonatedUser, 
+        setImpersonatedUser, 
+        addTeamMember, 
+        removeTeamMember, 
+        updateUserProfile,
+        unlockModule,
+        isMasterAdmin,
+        effectiveUser,
+        userLevel,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export const useAppContext = () => {
+  const context = useContext(AppContext);
+  if (context === undefined) {
+    throw new Error('useAppContext must be used within an AppProvider');
+  }
+  return context;
+};

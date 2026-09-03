@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Primary SEO Meta Tags -->
+    <title>Égrégora Lotus | Plataforma Quântica de Transformação & Consciência</title>
+    <meta name="title" content="Égrégora Lotus | Plataforma Quântica de Transformação & Consciência" />
+    <meta name="description" content="Plataforma de transformação quântica, reprogramação neuro-vibracional e transição de identidade (Persona A para Persona B). 4 Módulos de Sabedoria, Check-in P+C+S, Roda da Vida e Meditações Quânticas." />
+    <meta name="keywords" content="terapia quantica, egregora lotus, reprogramacao vibracional, salto quantico, persona b, checkin quantico, meditacao quantica, neuroplasticidade, expansao da consciencia" />
+    <meta name="author" content="Égrégora Lotus" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="language" content="Portuguese" />
+    <meta name="theme-color" content="#172a24" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Égrégora Lotus" />
+    <meta property="og:title" content="Égrégora Lotus | Plataforma Quântica de Transformação" />
+    <meta property="og:description" content="Acesse o portal da sua jornada quântica de expansão de consciência, reprogramação vibracional e ancoragem da Persona B." />
+    <meta property="og:image" content="/icon.svg" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Égrégora Lotus | Plataforma Quântica de Transformação" />
+    <meta name="twitter:description" content="Acesse o portal da sua jornada quântica de expansão de consciência e reprogramação vibracional." />
+    <meta name="twitter:image" content="/icon.svg" />
+
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- iOS / Apple Standalone App Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Égrégora Lotus" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+
+    <!-- Google Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Égrégora Lotus",
+        "alternateName": "Égrégora Lotus",
+        "url": "https://egregoralotus.com.br",
+        "description": "Plataforma de transformação quântica, reprogramação neuro-vibracional e expansão da consciência.",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Web, iOS, Android, Windows, macOS",
+        "inLanguage": "pt-BR"
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then((registration) => {
+            console.log('Service Worker registered successfully with scope:', registration.scope);
+          }).catch((error) => {
+            console.error('Service Worker registration failed:', error);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
+

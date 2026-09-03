@@ -1,0 +1,8 @@
+{
+  "name": "Egregora Lotus – Identidade",
+  "description": "Aplicativo de terapia quântica e despertar de consciência focada na mudança de identidade vibracional (P+C+S).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

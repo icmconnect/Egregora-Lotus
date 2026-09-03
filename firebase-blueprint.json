@@ -1,0 +1,46 @@
+{
+  "collections": {
+    "users": {
+      "description": "User records for admin tracking",
+      "fields": {
+        "email": "string",
+        "displayName": "string",
+        "lastLoginAt": "timestamp"
+      }
+    },
+    "user_profiles": {
+      "description": "User specific data, persona A and B",
+      "fields": {
+        "userId": "string",
+        "personaA": "object",
+        "personaB": "object"
+      }
+    },
+    "checkins": {
+      "description": "User checkins",
+      "fields": {
+        "userId": "string",
+        "date": "string",
+        "scoreP": "number",
+        "scoreC": "number",
+        "scoreS": "number",
+        "decision": "string",
+        "gratitude": "string",
+        "intentions": "string",
+        "coherence": "number"
+      }
+    },
+    "timeline_events": {
+      "description": "User timeline events",
+      "fields": {
+        "userId": "string",
+        "type": "string",
+        "date": "string",
+        "title": "string",
+        "description": "string",
+        "oldMeaning": "string",
+        "newMeaning": "string"
+      }
+    }
+  }
+}

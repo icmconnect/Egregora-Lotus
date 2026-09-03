@@ -1,0 +1,1052 @@
+import React, { useEffect, useState } from 'react';
+import { db, auth } from '../lib/firebase';
+import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useAppContext } from '../context/AppContext';
+import { UserPlan, UserStatus, UserProfileData, AppState } from '../types';
+import { useNavigate } from 'react-router-dom';
+import { Search, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone } from 'lucide-react';
+import { calculateInactivityMetrics } from '../lib/quantumDecay';
+import { PersonaTransitionChart } from '../components/PersonaTransitionChart';
+import { NotificationBroadcast } from '../components/NotificationBroadcast';
+
+const ADMIN_EMAILS = [
+  'gustavomacedo.consultor@gmail.com',
+  'nataliacontilo@gmail.com'
+];
+
+const isAdminEmail = (email?: string | null) => {
+  if (!email) return false;
+  return ADMIN_EMAILS.some(e => e.toLowerCase() === email.trim().toLowerCase());
+};
+
+export default function Admin() {
+  const [users, setUsers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Filters & Search
+  const [activeTab, setActiveTab] = useState<'users' | 'broadcast' | 'inactivity'>('users');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'Todos' | 'Ativo' | 'Bloqueado' | 'Pendente'>('Todos');
+
+  // Edit Modal State
+  const [editingUser, setEditingUser] = useState<UserProfileData | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editPlan, setEditPlan] = useState<UserPlan>('Plano Básico');
+  const [editStatus, setEditStatus] = useState<UserStatus>('Ativo');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  // Report Modal State
+  const [reportUser, setReportUser] = useState<{ profile: any; data: AppState | null; loading: boolean } | null>(null);
+  const [copiedReport, setCopiedReport] = useState(false);
+  const [copiedReminder, setCopiedReminder] = useState(false);
+
+  const { setImpersonatedUser } = useAppContext();
+  const navigate = useNavigate();
+
+  // Open Report Modal
+  const handleOpenReport = async (userItem: any) => {
+    setReportUser({ profile: userItem, data: null, loading: true });
+    try {
+      const targetUid = userItem.id || userItem.uid;
+      const docRef = doc(db, 'user_data', targetUid);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        setReportUser({ profile: userItem, data: docSnap.data() as AppState, loading: false });
+      } else {
+        setReportUser({ profile: userItem, data: null, loading: false });
+      }
+    } catch (err) {
+      console.error("Erro ao carregar relatório do aluno:", err);
+      setReportUser({ profile: userItem, data: null, loading: false });
+    }
+  };
+
+  // Copy Polite Reminder for Inactive Student
+  const handleCopyPoliteReminder = (daysInactive: number, decayPercent: number) => {
+    if (!reportUser || !reportUser.profile) return;
+    const p = reportUser.profile;
+
+    const message = `✨ *Lembrete Frequencial - Égrégora Lotus*
+
+Olá, *${p.displayName}*! Tudo bem? 🌟
+
+Passando para te lembrar com carinho da sua jornada de transformação. Notamos que você está há *${daysInactive} dias* sem registrar suas frequências e seu Salto Quântico teve uma leve retração (-${decayPercent}% de Coerência).
+
+Lembre-se de que a constância é a chave para cristalizar sua Persona B e não perder as oportunidades do seu novo campo quântico hoje.
+
+Acesse o aplicativo agora para reancorar seu alinhamento:
+https://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app
+
+Um abraço vibracional da equipe Égrégora Lotus!⚡`;
+
+    navigator.clipboard.writeText(message);
+    setCopiedReminder(true);
+    setTimeout(() => setCopiedReminder(false), 3000);
+  };
+
+  // Copy Formatted Summary for WhatsApp / Mentor Review
+  const handleCopyReportText = () => {
+    if (!reportUser || !reportUser.profile) return;
+    const p = reportUser.profile;
+    const d = reportUser.data;
+
+    const checkIns = d?.checkIns || [];
+    const totalCheckIns = checkIns.length;
+    const avgCoherence = totalCheckIns > 0
+      ? Math.round(checkIns.reduce((acc, c) => acc + c.coherence, 0) / totalCheckIns)
+      : p.avgCoherence || 0;
+    
+    const lastCheckIn = checkIns.length > 0 ? checkIns[checkIns.length - 1].date : null;
+    const inactivity = calculateInactivityMetrics(lastCheckIn || p.lastLoginAt, avgCoherence);
+
+    const echoTestPattern = d?.latestEchoTest?.egoResistancePattern || 'Padrão não mapeado';
+    const counterCommand = d?.latestEchoTest?.counterAttackCommand || 'Comando não configurado';
+    const syncsCount = (d?.timeline || []).filter(t => t.type === 'synchronicity').length;
+    const rewritesCount = (d?.timeline || []).filter(t => t.type === 'past').length;
+
+    const text = `📊 *RELATÓRIO MENSAL DE TRANSFORMAÇÃO QUÂNTICA*
+👤 *Aluno:* ${p.displayName} (${p.email})
+📱 *Contato:* ${p.phone || 'Não informado'}
+⭐ *Plano Ativo:* ${p.plan || 'Básico'}
+Status: ${p.status || 'Ativo'}
+
+📈 *INDICADORES DO MÊS:*
+• Coerência Quântica Média: ${avgCoherence}% ${inactivity.hasInactivityAlert ? `(Ajustado por Inatividade: ${inactivity.effectiveCoherence}%)` : ''}
+• Total de Check-ins Frequenciais: ${totalCheckIns}
+• Status Frequencial: ${inactivity.hasInactivityAlert ? `⚠️ Inativo há ${inactivity.daysInactive} dias (-${inactivity.decayPercent}%)` : '⚡ Em dia / Ativo'}
+• Sincronicidades Mapeadas: ${syncsCount}
+• Ressignificações de Passado: ${rewritesCount}
+
+🧠 *DIAGNÓSTICO DA CRENÇA LIMITANTE (TESTE DO ECO):*
+• Padrão de Autossabotagem: ${echoTestPattern}
+• Comando de Contra-Ataque: ${counterCommand}
+
+✨ *NARRATIVA DA PERSONA DESEJADA (PERSONA B):*
+${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento'}
+
+---
+Égrégora Lotus - Gestão Frequencial`;
+
+    navigator.clipboard.writeText(text);
+    setCopiedReport(true);
+    setTimeout(() => setCopiedReport(false), 3000);
+  };
+
+  useEffect(() => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      setError("Você precisa estar autenticado como administrador para visualizar esta página.");
+      setLoading(false);
+      return;
+    }
+
+    if (!isAdminEmail(currentUser.email)) {
+      setError(`Acesso restrito ao Administrador Master. Logado como: ${currentUser.email || 'Visitante/Anônimo'}`);
+      setLoading(false);
+      return;
+    }
+
+    // Real-time snapshot listener on 'users' collection
+    const unsubscribe = onSnapshot(
+      collection(db, 'users'),
+      (querySnapshot) => {
+        const fetchedUsers: any[] = [];
+        querySnapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          fetchedUsers.push({
+            id: docSnap.id,
+            uid: docSnap.id,
+            displayName: data.displayName || 'Sem nome',
+            email: data.email || 'sem-email@campoquantico.internal',
+            phone: data.phone || '',
+            plan: data.plan || (isAdminEmail(data.email) ? 'Plano Avançado' : 'Plano Básico'),
+            status: isAdminEmail(data.email) ? 'Ativo' : (data.status || 'Ativo'),
+            teamMembers: data.teamMembers || [],
+            isAnonymous: data.isAnonymous || false,
+            lastLoginAt: data.lastLoginAt,
+            totalCheckIns: data.totalCheckIns || 0,
+            avgCoherence: data.avgCoherence || 0,
+            hasIdentity: data.hasIdentity || false,
+          });
+        });
+
+        // Client-side sorting: Master Admin first, then by lastLoginAt
+        fetchedUsers.sort((a, b) => {
+          if (isAdminEmail(a.email) && !isAdminEmail(b.email)) return -1;
+          if (!isAdminEmail(a.email) && isAdminEmail(b.email)) return 1;
+
+          const getMs = (val: any) => {
+            if (!val) return 0;
+            if (typeof val.toDate === 'function') {
+              try { return val.toDate().getTime(); } catch (_) { return 0; }
+            }
+            if (val.seconds) return val.seconds * 1000;
+            if (typeof val === 'number') return val;
+            if (typeof val === 'string') return new Date(val).getTime();
+            return 0;
+          };
+          return getMs(b.lastLoginAt) - getMs(a.lastLoginAt);
+        });
+
+        setUsers(fetchedUsers);
+        setLoading(false);
+        setError(null);
+      },
+      (err) => {
+        console.error("Erro ao escutar usuários:", err);
+        setError(`Erro ao carregar usuários em tempo real: ${err.message}`);
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  const formatLastLogin = (val: any) => {
+    if (!val) return 'Primeiro acesso pendente';
+    try {
+      let date: Date;
+      if (typeof val.toDate === 'function') {
+        date = val.toDate();
+      } else if (val.seconds) {
+        date = new Date(val.seconds * 1000);
+      } else {
+        date = new Date(val);
+      }
+      if (isNaN(date.getTime())) return 'Primeiro acesso pendente';
+      return format(date, "dd/MM/yy 'às' HH:mm", { locale: ptBR });
+    } catch (_) {
+      return 'Primeiro acesso pendente';
+    }
+  };
+
+  // Update Plan directly in Firestore
+  const handleUpdatePlan = async (userId: string, newPlan: UserPlan) => {
+    try {
+      await updateDoc(doc(db, 'users', userId), { plan: newPlan });
+    } catch (err: any) {
+      alert(`Erro ao atualizar plano: ${err.message}`);
+    }
+  };
+
+  // Toggle or Change Status in Firestore
+  const handleUpdateStatus = async (userItem: any, newStatus: UserStatus) => {
+    if (isAdminEmail(userItem.email) && newStatus === 'Bloqueado') {
+      alert("IMUNIDADE ATIVA: O Administrador Master não pode ser bloqueado!");
+      return;
+    }
+    try {
+      await updateDoc(doc(db, 'users', userItem.id), { status: newStatus });
+    } catch (err: any) {
+      alert(`Erro ao atualizar status: ${err.message}`);
+    }
+  };
+
+  // Start Personification (Impersonation Mode)
+  const handlePersonify = (userItem: any) => {
+    const impersonatedProfile: UserProfileData = {
+      uid: userItem.id,
+      email: userItem.email,
+      displayName: userItem.displayName,
+      phone: userItem.phone,
+      plan: userItem.plan,
+      status: userItem.status,
+      teamMembers: userItem.teamMembers || [],
+    };
+    setImpersonatedUser(impersonatedProfile);
+    navigate('/app');
+  };
+
+  // Open Edit User Modal
+  const handleOpenEdit = (userItem: any) => {
+    setEditingUser(userItem);
+    setEditName(userItem.displayName || '');
+    setEditEmail(userItem.email || '');
+    setEditPhone(userItem.phone || '');
+    setEditPlan(userItem.plan || 'Plano Básico');
+    setEditStatus(userItem.status || 'Ativo');
+  };
+
+  // Save Edit User
+  const handleSaveEdit = async () => {
+    if (!editingUser) return;
+    setSavingEdit(true);
+    try {
+      // Rule check: Master admin status cannot be blocked
+      const isMaster = isAdminEmail(editingUser.email);
+      const finalStatus = isMaster ? 'Ativo' : editStatus;
+
+      await updateDoc(doc(db, 'users', editingUser.uid), {
+        displayName: editName.trim(),
+        email: editEmail.trim(),
+        phone: editPhone.trim(),
+        plan: editPlan,
+        status: finalStatus,
+      });
+
+      setEditingUser(null);
+    } catch (err: any) {
+      alert(`Erro ao salvar dados do usuário: ${err.message}`);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  // Filtered Users List
+  const filteredUsers = users.filter((u) => {
+    const matchesSearch = 
+      (u.displayName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (u.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (u.phone || '').includes(searchTerm);
+
+    const matchesStatus = statusFilter === 'Todos' || u.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const activeCount = users.filter(u => u.status === 'Ativo').length;
+  const blockedCount = users.filter(u => u.status === 'Bloqueado').length;
+  const pendingCount = users.filter(u => u.status === 'Pendente').length;
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500 max-w-6xl mx-auto px-4 pb-12">
+      {/* Page Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-quantum-border pb-6">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-white">Painel de Gestão Administrativa</h1>
+            <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+              👑 Admin Master
+            </span>
+          </div>
+          <p className="text-text-muted mt-1 text-sm">Controle completo de assinaturas, planos, limitações e personificação de usuários.</p>
+        </div>
+
+        <button
+          onClick={() => {
+            const emails = users.map(u => u.email).filter(e => e && !e.includes('campoquantico.internal')).join('\n');
+            navigator.clipboard.writeText(emails);
+            alert('Emails dos usuários copiados para a área de transferência!');
+          }}
+          className="self-start md:self-auto flex items-center gap-2 bg-gradient-to-r from-violet-purple/30 to-neon-cyan/30 hover:from-violet-purple/40 hover:to-neon-cyan/40 border border-neon-cyan/40 text-neon-cyan text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-neon-cyan/10"
+        >
+          <Copy className="w-4 h-4" />
+          Copiar E-mails ({users.length})
+        </button>
+      </header>
+
+      {error && (
+        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-sm text-red-200 flex items-center gap-3">
+          <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Admin Menu Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
+        <button
+          onClick={() => setActiveTab('users')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'users'
+              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Gestão de Alunos & Assinaturas ({users.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('broadcast')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'broadcast'
+              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+          }`}
+        >
+          <Megaphone className="w-4 h-4 text-neon-cyan" />
+          <span>Enviar Avisos aos Alunos (Push)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('inactivity')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'inactivity'
+              ? 'bg-gradient-to-r from-amber-600 to-red-600 text-white shadow-lg shadow-amber-600/20'
+              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+          }`}
+        >
+          <AlertTriangle className="w-4 h-4 text-amber-400" />
+          <span>Inatividade & Lembretes ({users.filter(u => calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0).hasInactivityAlert).length})</span>
+        </button>
+      </div>
+
+      {/* Tab 2: Enviar Avisos aos Alunos */}
+      {activeTab === 'broadcast' && (
+        <div className="space-y-6">
+          <NotificationBroadcast />
+        </div>
+      )}
+
+      {/* Tab 3: Inatividade & Lembretes Rápidos */}
+      {activeTab === 'inactivity' && (
+        <div className="space-y-6">
+          <div className="bg-quantum-card border border-quantum-border p-6 rounded-3xl space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <AlertTriangle className="w-6 h-6 animate-pulse" />
+              </div>
+              <div>
+                <h2 className="text-xl font-display font-bold text-white">Alunos com Alerta de Inatividade</h2>
+                <p className="text-xs text-text-muted">Alunos com mais de 2 dias sem acesso sofrem declínio gradual de coerência no Salto Quântico.</p>
+              </div>
+            </div>
+
+            {(() => {
+              const inactiveUsers = users.filter(u => calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0).hasInactivityAlert);
+
+              if (inactiveUsers.length === 0) {
+                return (
+                  <div className="p-8 text-center bg-black/20 rounded-2xl border border-white/5 space-y-2">
+                    <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+                    <p className="text-sm font-bold text-white">Nenhum aluno inativo no momento!</p>
+                    <p className="text-xs text-text-muted">Todos os alunos estão ativos e mantendo a constância do campo frequencial.</p>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="space-y-3">
+                  {inactiveUsers.map((u) => {
+                    const inact = calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0);
+                    return (
+                      <div key={u.id} className="bg-black/40 border border-amber-500/30 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-white text-sm">{u.displayName}</span>
+                            <span className="text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded font-bold">
+                              {inact.daysInactive} dias sem acesso
+                            </span>
+                            <span className="text-[10px] font-mono bg-red-500/20 text-red-300 border border-red-500/40 px-2 py-0.5 rounded font-bold">
+                              Perda: -{inact.decayPercent}%
+                            </span>
+                          </div>
+                          <p className="text-xs text-white/50 font-mono mt-0.5">{u.email} {u.phone ? `• ${u.phone}` : ''}</p>
+                          <p className="text-xs text-amber-200/90 mt-1">
+                            Coerência original: <strong>{u.avgCoherence || 0}%</strong> ➔ Coerência após declínio: <strong className="text-amber-400">{inact.effectiveCoherence}%</strong>
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            onClick={() => handleOpenReport(u)}
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Ver Relatório</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              const message = `✨ *Lembrete Frequencial - Égrégora Lotus*\n\nOlá, *${u.displayName}*! Tudo bem? 🌟\n\nPassando para te lembrar da sua jornada de transformação. Notamos que você está há *${inact.daysInactive} dias* sem registrar suas frequências e seu Salto Quântico teve uma retração de -${inact.decayPercent}%.\n\nAcesse o aplicativo para reancorar sua Persona B hoje:\nhttps://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app\n\nUm abraço vibracional!⚡`;
+                              navigator.clipboard.writeText(message);
+                              alert(`Mensagem copiada para o WhatsApp de ${u.displayName}!`);
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all cursor-pointer"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Copiar WhatsApp</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 1: Gestão de Alunos & Assinaturas */}
+      {activeTab === 'users' && (
+        <div className="space-y-6">
+          {/* Quick Metrics Bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-text-muted font-medium">Total de Usuários</p>
+                <p className="text-2xl font-bold font-display text-white mt-0.5">{users.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-violet-purple/20 border border-violet-purple/30 flex items-center justify-center text-violet-300">
+                <Users className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-text-muted font-medium">Assinaturas Ativas</p>
+                <p className="text-2xl font-bold font-display text-emerald-400 mt-0.5">{activeCount}</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
+                <UserCheck className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-text-muted font-medium">Bloqueados</p>
+                <p className="text-2xl font-bold font-display text-red-400 mt-0.5">{blockedCount}</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-red-300">
+                <Ban className="w-5 h-5" />
+              </div>
+            </div>
+
+            <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-text-muted font-medium">Pendentes</p>
+                <p className="text-2xl font-bold font-display text-amber-400 mt-0.5">{pendingCount}</p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+            </div>
+          </div>
+
+          {/* Search and Filter Controls */}
+          <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
+            <div className="relative w-full md:w-80">
+              <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Buscar por nome, email ou telefone..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50 placeholder-white/30"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+              <span className="text-xs text-white/50 font-medium shrink-0">Status:</span>
+              {(['Todos', 'Ativo', 'Bloqueado', 'Pendente'] as const).map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setStatusFilter(st)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
+                    statusFilter === st
+                      ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40'
+                      : 'bg-white/5 text-text-muted hover:bg-white/10'
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+      {/* Main Table */}
+      {loading ? (
+        <div className="text-center p-12 bg-quantum-card border border-quantum-border rounded-3xl">
+          <p className="text-white/50 animate-pulse">Sintonizando lista de usuários do Firestore...</p>
+        </div>
+      ) : !error && (
+        <div className="bg-quantum-card border border-quantum-border rounded-3xl overflow-hidden shadow-2xl">
+          {filteredUsers.length === 0 ? (
+            <div className="text-center p-12 text-white/40">
+              Nenhum usuário encontrado para os filtros selecionados.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-white/10 bg-white/[0.03]">
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Usuário</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Contato</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Último Login</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Plano de Assinatura</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Progresso</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Status</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50">Equipe</th>
+                    <th className="p-4 text-xs font-mono uppercase text-white/50 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredUsers.map((u) => {
+                    const isMaster = isAdminEmail(u.email);
+
+                    return (
+                      <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                        {/* User Display Name & Badges */}
+                        <td className="p-4">
+                          <div className="font-semibold text-white text-sm flex items-center gap-2">
+                            {u.displayName}
+                            {isMaster && (
+                              <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">
+                                Master
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs text-white/50 font-mono mt-0.5 break-all">{u.email}</div>
+                        </td>
+
+                        {/* Contact */}
+                        <td className="p-4 text-xs text-white/70">
+                          {u.phone ? (
+                            <span className="font-mono text-emerald-300">{u.phone}</span>
+                          ) : (
+                            <span className="text-white/30 italic">Não informado</span>
+                          )}
+                        </td>
+
+                        {/* Last Login Date & Inactivity Badge */}
+                        <td className="p-4 text-xs">
+                          {(() => {
+                            const inactivity = calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0);
+                            return (
+                              <div className="flex flex-col gap-1 items-start">
+                                <span className="font-mono text-amber-300 font-medium bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-md inline-block">
+                                  {formatLastLogin(u.lastLoginAt)}
+                                </span>
+                                {inactivity.hasInactivityAlert && (
+                                  <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1 animate-pulse">
+                                    <AlertTriangle className="w-3 h-3 text-amber-400" />
+                                    Inativo há {inactivity.daysInactive}d (-{inactivity.decayPercent}%)
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </td>
+
+                        {/* Plan Dropdown */}
+                        <td className="p-4">
+                          <select
+                            value={u.plan || 'Plano Básico'}
+                            onChange={(e) => handleUpdatePlan(u.id, e.target.value as UserPlan)}
+                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-neon-cyan/50 font-medium cursor-pointer w-full"
+                          >
+                            <option value="Plano Básico">Básico</option>
+                            <option value="Plano Intermediário">Intermediário</option>
+                            <option value="Plano Avançado">Avançado</option>
+                          </select>
+                        </td>
+
+                        {/* Progress / Activity Summary */}
+                        <td className="p-4 text-xs">
+                          <div className="flex flex-col gap-1">
+                            <span className="text-white/80 font-medium">Check-ins: <span className="text-white font-bold">{u.totalCheckIns || 0}</span></span>
+                            <span className="text-white/80 font-medium">Coerência: <span className="text-cyan-400 font-bold">{u.avgCoherence || 0}%</span></span>
+                            <span className="text-[10px] text-white/40">{u.hasIdentity ? '✅ Ident. Mapeada' : '⏳ Ident. Pendente'}</span>
+                          </div>
+                        </td>
+
+                        {/* Status Selection / Toggle */}
+                        <td className="p-4">
+                          {isMaster ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                              <CheckCircle2 className="w-3 h-3" /> Imune / Ativo
+                            </span>
+                          ) : (
+                            <select
+                              value={u.status || 'Ativo'}
+                              onChange={(e) => handleUpdateStatus(u, e.target.value as UserStatus)}
+                              className={`rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none cursor-pointer border ${
+                                u.status === 'Ativo'
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                                  : u.status === 'Bloqueado'
+                                  ? 'bg-red-500/20 text-red-300 border-red-500/30'
+                                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                              }`}
+                            >
+                              <option value="Ativo">Ativo</option>
+                              <option value="Bloqueado">Bloqueado (Sem Acesso)</option>
+                              <option value="Pendente">Pendente</option>
+                            </select>
+                          )}
+                        </td>
+
+                        {/* Team Member Count */}
+                        <td className="p-4 text-xs text-white/70">
+                          <span className="font-mono font-semibold text-white">
+                            {(u.teamMembers || []).length}
+                          </span>
+                          <span className="text-white/40"> auxiliares</span>
+                        </td>
+
+                        {/* Actions */}
+                        <td className="p-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            {/* Report Button */}
+                            <button
+                              onClick={() => handleOpenReport(u)}
+                              title="Análise do Mês e Relatório do Aluno"
+                              className="flex items-center gap-1 text-xs font-bold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-sm"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span className="hidden sm:inline">Relatório</span>
+                            </button>
+
+                            {/* Personification button */}
+                            <button
+                              onClick={() => handlePersonify(u)}
+                              title="Visualizar Painel como este Usuário"
+                              className="flex items-center gap-1 text-xs font-bold text-violet-300 bg-violet-purple/20 hover:bg-violet-purple/35 border border-violet-purple/40 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span className="hidden sm:inline">Acessar Painel</span>
+                            </button>
+
+                            {/* Edit Modal Button */}
+                            <button
+                              onClick={() => handleOpenEdit(u)}
+                              title="Editar Dados Cadastrais"
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 border border-white/10 transition-all cursor-pointer"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+        </div>
+      )}
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-md w-full shadow-2xl relative animate-in zoom-in-95">
+            <h3 className="text-xl font-display font-bold text-white mb-1">Editar Dados do Usuário</h3>
+            <p className="text-xs text-text-muted mb-6">Altere detalhes cadastrais, plano e permissões diretamente no Firestore.</p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/70 mb-1">Nome Completo</label>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-white/70 mb-1">E-mail de Login</label>
+                <input
+                  type="email"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
+                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50 font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-white/70 mb-1">Telefone / WhatsApp</label>
+                <input
+                  type="text"
+                  placeholder="(11) 99999-9999"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-white/70 mb-1">Plano de Assinatura</label>
+                <select
+                  value={editPlan}
+                  onChange={(e) => setEditPlan(e.target.value as UserPlan)}
+                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                >
+                  <option value="Plano Básico">Plano Básico (até 2 auxiliares)</option>
+                  <option value="Plano Intermediário">Plano Intermediário (até 5 auxiliares)</option>
+                  <option value="Plano Avançado">Plano Avançado (até 10 auxiliares)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-white/70 mb-1">Status de Acesso</label>
+                {isAdminEmail(editingUser.email) ? (
+                  <p className="text-xs text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20 font-medium">
+                    👑 Admin Master possui Imunidade Total (Sempre Ativo).
+                  </p>
+                ) : (
+                  <select
+                    value={editStatus}
+                    onChange={(e) => setEditStatus(e.target.value as UserStatus)}
+                    className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                  >
+                    <option value="Ativo">Ativo</option>
+                    <option value="Bloqueado">Bloqueado (Inadimplente)</option>
+                    <option value="Pendente">Pendente</option>
+                  </select>
+                )}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveEdit}
+                disabled={savingEdit}
+                className="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-purple to-neon-cyan text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-violet-purple/30"
+              >
+                {savingEdit ? 'Salvando...' : 'Salvar Alterações'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Student Monthly Report Modal */}
+      {reportUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
+          <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-3xl w-full shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
+            {/* Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                    <BarChart3 className="w-5 h-5" />
+                  </span>
+                  <h3 className="text-xl font-display font-bold text-white">Relatório de Transição do Aluno</h3>
+                </div>
+                <p className="text-xs text-text-muted mt-1">
+                  Análise consolidada do mês para <strong className="text-white">{reportUser.profile?.displayName}</strong> ({reportUser.profile?.email})
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyReportText}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all cursor-pointer"
+                >
+                  {copiedReport ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4 text-cyan-300" />}
+                  <span>{copiedReport ? 'Copiado!' : 'Copiar Resumo'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const u = reportUser.profile;
+                    setReportUser(null);
+                    handlePersonify(u);
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-purple/30 hover:bg-violet-purple/50 text-violet-200 text-xs font-bold border border-violet-purple/40 transition-all cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>Acessar Painel</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setReportUser(null)}
+                  className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {reportUser.loading ? (
+              <div className="py-16 text-center text-white/50 flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+                <p className="text-xs font-mono">Carregando dados frequenciais do aluno no Firestore...</p>
+              </div>
+            ) : (
+              <div className="space-y-6 mt-6">
+                {/* 4 Cards de Métricas Principais */}
+                {(() => {
+                  const d = reportUser.data;
+                  const checkIns = d?.checkIns || [];
+                  const totalCheckIns = checkIns.length;
+                  const avgCoherence = totalCheckIns > 0
+                    ? Math.round(checkIns.reduce((acc, c) => acc + c.coherence, 0) / totalCheckIns)
+                    : reportUser.profile?.avgCoherence || 0;
+                  
+                  const lastCheckIn = checkIns.length > 0 ? checkIns[checkIns.length - 1].date : null;
+                  const lastActivity = lastCheckIn || reportUser.profile?.lastLoginAt;
+                  const inactivity = calculateInactivityMetrics(lastActivity, avgCoherence);
+
+                  const syncsCount = (d?.timeline || []).filter(t => t.type === 'synchronicity').length;
+                  const rewritesCount = (d?.timeline || []).filter(t => t.type === 'past').length;
+                  const echoTest = d?.latestEchoTest;
+
+                  return (
+                    <>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
+                            <Activity className="w-3.5 h-3.5 text-cyan-400" /> Coerência
+                          </div>
+                          <div className="text-2xl font-display font-bold text-cyan-300">
+                            {inactivity.hasInactivityAlert ? inactivity.effectiveCoherence : avgCoherence}%
+                          </div>
+                          <div className="text-[10px] text-white/40 mt-1">
+                            {inactivity.hasInactivityAlert ? `Base: ${avgCoherence}% (-${inactivity.decayPercent}%)` : 'Alinhamento em dia'}
+                          </div>
+                        </div>
+
+                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-amber-400" /> Check-ins
+                          </div>
+                          <div className="text-2xl font-display font-bold text-amber-300">{totalCheckIns}</div>
+                          <div className="text-[10px] text-white/40 mt-1">Registros no Diário</div>
+                        </div>
+
+                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-violet-400" /> Sincronicidades
+                          </div>
+                          <div className="text-2xl font-display font-bold text-violet-300">{syncsCount}</div>
+                          <div className="text-[10px] text-white/40 mt-1">Sinais Mapeados</div>
+                        </div>
+
+                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5 text-emerald-400" /> Passado Reescrito
+                          </div>
+                          <div className="text-2xl font-display font-bold text-emerald-300">{rewritesCount}</div>
+                          <div className="text-[10px] text-white/40 mt-1">Eventos Ressignificados</div>
+                        </div>
+                      </div>
+
+                      {/* Alerta de Inatividade e Declínio de Salto (Adimo) */}
+                      {inactivity.hasInactivityAlert && (
+                        <div className="bg-gradient-to-r from-amber-950/80 to-red-950/80 border border-amber-500/40 p-4 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                          <div className="flex items-start gap-3">
+                            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
+                              <AlertTriangle className="w-5 h-5 animate-pulse" />
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-amber-300 uppercase font-mono">Alerta Adimo: Inatividade Detectada</span>
+                                <span className="text-[10px] bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded font-mono font-bold">
+                                  {inactivity.daysInactive} dias sem acesso
+                                </span>
+                              </div>
+                              <p className="text-xs text-white/80">
+                                O aluno está perdendo a ancoragem da Persona B. O Salto Quântico regrediu <strong className="text-amber-300">-{inactivity.decayPercent}%</strong> (Coerência atual: {inactivity.effectiveCoherence}%).
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleCopyPoliteReminder(inactivity.daysInactive, inactivity.decayPercent)}
+                            className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shrink-0"
+                          >
+                            <MessageCircle className="w-4 h-4 text-amber-300" />
+                            <span>{copiedReminder ? 'Lembrete Copiado!' : 'Copiar Lembrete no WhatsApp'}</span>
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Gráfico Temporal de Transição de Persona */}
+                      <PersonaTransitionChart checkIns={checkIns} lastActivityDate={lastActivity} />
+
+                      {/* Diagnóstico de Crenças Limitantes (Teste do Eco) */}
+                      <div className="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
+                          <Brain className="w-4 h-4 text-amber-300" />
+                          <span>Diagnóstico Provável da Crença Limitante (Teste do Eco)</span>
+                        </div>
+
+                        {echoTest?.egoResistancePattern ? (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div className="bg-black/40 p-3 rounded-xl border border-white/10">
+                              <span className="block text-[10px] font-mono text-amber-400 uppercase font-bold mb-1">Padrão de Autossabotagem Mapeado:</span>
+                              <p className="text-white/90 leading-relaxed italic">"{echoTest.egoResistancePattern}"</p>
+                            </div>
+                            <div className="bg-black/40 p-3 rounded-xl border border-white/10">
+                              <span className="block text-[10px] font-mono text-emerald-400 uppercase font-bold mb-1">Comando de Contra-Ataque Consciente:</span>
+                              <p className="text-emerald-200 leading-relaxed italic">"{echoTest.counterAttackCommand || 'Não configurado'}"</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-xs text-text-muted italic">
+                            O aluno ainda não gerou um diagnóstico de crença limitante no Oráculo Quântico ou cadastro manual.
+                          </p>
+                        )}
+                      </div>
+
+                      {/* Mapeamento de Transição: Persona A vs Persona B */}
+                      <div className="bg-black/30 border border-white/10 p-5 rounded-2xl space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                          <Zap className="w-4 h-4 text-cyan-300" />
+                          <span>Mapeamento de Transição de Identidade (Persona A ➔ Persona B)</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                          {/* Persona A */}
+                          <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-xl space-y-2">
+                            <span className="block font-bold text-red-300 text-xs border-b border-red-500/20 pb-1 uppercase">Persona A (Velho Eu / Limitação)</span>
+                            <p className="text-white/80"><strong>Narrativa:</strong> {d?.personaA?.narrative || 'Não preenchida'}</p>
+                            <p className="text-white/70 text-[11px]"><strong>Pensamentos:</strong> {d?.personaA?.thoughts || 'N/A'}</p>
+                            <p className="text-white/70 text-[11px]"><strong>Sentimentos:</strong> {d?.personaA?.feelings || 'N/A'}</p>
+                          </div>
+
+                          {/* Persona B */}
+                          <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl space-y-2">
+                            <span className="block font-bold text-emerald-300 text-xs border-b border-emerald-500/20 pb-1 uppercase">Persona B (Novo Eu / Expansão)</span>
+                            <p className="text-white/80"><strong>Narrativa:</strong> {d?.personaB?.narrative || 'Não preenchida'}</p>
+                            <p className="text-white/70 text-[11px]"><strong>Pensamentos:</strong> {d?.personaB?.thoughts || 'N/A'}</p>
+                            <p className="text-white/70 text-[11px]"><strong>Sentimentos:</strong> {d?.personaB?.feelings || 'N/A'}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Análise Mensal & Recomendações do Facilitador */}
+                      <div className="bg-violet-900/20 border border-violet-500/30 p-5 rounded-2xl space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
+                          <TrendingUp className="w-4 h-4 text-violet-300" />
+                          <span>Síntese de Acompanhamento Mensal</span>
+                        </div>
+                        <p className="text-xs text-white/80 leading-relaxed">
+                          {totalCheckIns >= 5
+                            ? `O aluno apresenta constância positiva com ${totalCheckIns} check-ins e coerência média de ${avgCoherence}%. Recomendado reforçar a ancoragem no Comando de Contra-Ataque da crença limitante.`
+                            : `O aluno realizou apenas ${totalCheckIns} check-in(s) no período. Orientação recomendada: incentivar o hábito de registro diário do Diário Frequencial para estabilizar o Índice de Coerência Quântica.`}
+                        </p>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setReportUser(null)}
+                className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Fechar Relatório
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

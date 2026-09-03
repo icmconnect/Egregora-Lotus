@@ -1,0 +1,213 @@
+import React, { useState, useEffect } from 'react';
+import { db } from '../lib/firebase';
+import { doc, onSnapshot, setDoc, increment } from 'firebase/firestore';
+import { useAppContext } from '../context/AppContext';
+import { 
+  Users, 
+  Sparkles, 
+  Radio, 
+  HeartHandshake, 
+  Play, 
+  X, 
+  Clock, 
+  Globe, 
+  Zap, 
+  CheckCircle2 
+} from 'lucide-react';
+
+interface Props {
+  embedded?: boolean;
+}
+
+export default function CollectiveFieldWidget({ embedded = false }: Props) {
+  const { user, state } = useAppContext();
+  const [onlineCount, setOnlineCount] = useState<number>(342); // Baseline fallback
+  const [isSyncMeditationOpen, setIsSyncMeditationOpen] = useState(false);
+  const [sessionSeconds, setSessionSeconds] = useState(600); // 10 minutes
+  const [isSessionActive, setIsSessionActive] = useState(false);
+  const [hasCompletedSession, setHasCompletedSession] = useState(false);
+
+  // Firestore Real-Time Listener for Collective Field Presence
+  useEffect(() => {
+    if (!db) return;
+
+    const fieldRef = doc(db, 'collective_field', 'global_presence');
+
+    const unsubscribe = onSnapshot(fieldRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (data.activeCount) {
+          setOnlineCount(data.activeCount);
+        }
+      } else {
+        // Initialize doc if missing
+        setDoc(fieldRef, { activeCount: 348, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      }
+    }, (error) => {
+      console.warn("Firestore collective field snapshot error:", error);
+    });
+
+    // Register active user in presence
+    if (user) {
+      setDoc(fieldRef, { 
+        activeCount: increment(1),
+        lastUser: user.displayName || user.email || 'Anônimo',
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).catch(() => {});
+    }
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Session timer countdown
+  useEffect(() => {
+    if (!isSessionActive) return;
+
+    const interval = setInterval(() => {
+      setSessionSeconds((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setIsSessionActive(false);
+          setHasCompletedSession(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isSessionActive]);
+
+  const startCollectiveMeditation = () => {
+    setIsSyncMeditationOpen(true);
+    setIsSessionActive(true);
+    setSessionSeconds(600);
+    setHasCompletedSession(false);
+  };
+
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="bg-gradient-to-r from-[var(--color-quantum-border)]/40 to-[var(--color-quantum-bg)]/80 border border-quantum-border rounded-3xl p-5 md:p-6 space-y-4 relative overflow-hidden shadow-2xl">
+      {/* Background Animated Particle Pulse */}
+      <div className="absolute top-1/2 -right-12 -translate-y-1/2 w-48 h-48 bg-neon-cyan/10 rounded-full blur-3xl pointer-events-none animate-pulse" />
+
+      {/* Header & Counter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--color-gold-amber)]/10 border border-[var(--color-gold-amber)]/30 flex items-center justify-center relative">
+            <Globe className="w-6 h-6 text-[var(--color-neon-cyan)] animate-pulse" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[var(--color-violet-purple)] rounded-full border-2 border-black animate-ping" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h3 className="text-base md:text-lg font-bold text-white">Campo Coletivo em Tempo Real</h3>
+              <span className="text-[10px] bg-[var(--color-violet-purple)]/20 text-[var(--color-violet-purple)] border border-[var(--color-violet-purple)]/40 px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
+                Sintonizado
+              </span>
+            </div>
+            <p className="text-xs text-text-muted">
+              Massa Crítica de Coerência: Conectados agora sustentando o salto de frequência.
+            </p>
+          </div>
+        </div>
+
+        {/* Action Button */}
+        <button
+          onClick={startCollectiveMeditation}
+          className="px-5 py-2.5 bg-gradient-to-r bg-[var(--color-neon-cyan)] hover:bg-[var(--color-gold-amber)] text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-[var(--color-neon-cyan)]/20 transition-all cursor-pointer transform active:scale-95"
+        >
+          <HeartHandshake className="w-4 h-4 text-white" />
+          <span>Meditar em Égrégora</span>
+        </button>
+      </div>
+
+      {/* Stats Counter Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10 relative z-10">
+        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Égrégora</span>
+          <div className="text-xl md:text-2xl font-display font-bold text-[var(--color-neon-cyan)] flex items-center gap-1.5">
+            <Users className="w-4 h-4 text-[var(--color-neon-cyan)]" />
+            <span>{onlineCount}</span>
+          </div>
+          <span className="text-[9px] text-emerald-400 mt-0.5">● Campo ativo e expandido</span>
+        </div>
+
+        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Coerência Global</span>
+          <div className="text-xl md:text-2xl font-display font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-[var(--color-text-main)]" />
+            <span>88.4%</span>
+          </div>
+          <span className="text-[9px] text-[var(--color-text-main)]/70 mt-0.5">Frequência Unificada</span>
+        </div>
+
+        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center col-span-2 sm:col-span-1">
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Intenção Coletiva</span>
+          <div className="text-xs font-bold text-[var(--color-neon-cyan)] truncate max-w-full">
+            "Abundância & Despertar"
+          </div>
+          <span className="text-[9px] text-amber-300/70 mt-0.5">Sintonizado hoje</span>
+        </div>
+      </div>
+
+      {/* Synchronized Meditation Modal */}
+      {isSyncMeditationOpen && (
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-quantum-card border border-quantum-border rounded-3xl p-6 md:p-8 max-w-md w-full space-y-6 text-center relative shadow-2xl animate-in zoom-in-95">
+            <button
+              onClick={() => setIsSyncMeditationOpen(false)}
+              className="absolute top-4 right-4 text-white/60 hover:text-white cursor-pointer"
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Pulsing Égrégora Orb */}
+            <div className="relative flex items-center justify-center my-4">
+              <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-500 to-amber-400 animate-pulse flex items-center justify-center shadow-2xl shadow-cyan-500/50">
+                <Sparkles className="w-12 h-12 text-white animate-spin" style={{ animationDuration: '8s' }} />
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-2xl font-display font-bold text-white mb-1">
+                Sintonia Coletiva em Égrégora
+              </h3>
+              <p className="text-xs text-text-muted">
+                Você está em ressonância com <strong>{onlineCount} praticantes</strong> ao redor do mundo.
+              </p>
+            </div>
+
+            {hasCompletedSession ? (
+              <div className="bg-emerald-500/20 border border-emerald-500/40 p-4 rounded-2xl space-y-2 text-emerald-200">
+                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+                <h4 className="font-bold text-sm">Sintonia Ancorada com Sucesso!</h4>
+                <p className="text-xs">Sua frequência elevou a ressonância do Campo Unificado hoje.</p>
+              </div>
+            ) : (
+              <div className="bg-black/50 p-4 rounded-2xl border border-white/10 space-y-2">
+                <div className="text-4xl font-mono font-bold text-[var(--color-neon-cyan)] tracking-wider">
+                  {formatTimer(sessionSeconds)}
+                </div>
+                <p className="text-[11px] text-white/70 italic">
+                  "Respire profundamente. Sinta a presença do campo coletivo sustentando sua transformação."
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={() => setIsSyncMeditationOpen(false)}
+              className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+            >
+              {hasCompletedSession ? 'Concluir & Voltar ao Painel' : 'Permanecer em Silêncio'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
