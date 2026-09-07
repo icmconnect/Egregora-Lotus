@@ -16,6 +16,8 @@ export interface UserProfileData {
   phone?: string;
   plan: UserPlan;
   status: UserStatus;
+  role?: string;
+  isAdmin?: boolean;
   teamMembers?: TeamMember[];
   isAnonymous?: boolean;
   lastLoginAt?: any;

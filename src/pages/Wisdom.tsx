@@ -40,65 +40,43 @@ export default function Wisdom() {
     }
   ];
 
-  const aulasCurtas = [
-    {
-      id: 1,
-      title: "Ressignificando o Medo (Algoritmo Prático)",
-      duration: "5 min",
-      thumbnail: "https://images.unsplash.com/photo-1518241353330-0f7941c2d1bd?w=800&auto=format&fit=crop&q=60",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Placeholder, replace with actual
-    },
-    {
-      id: 2,
-      title: "Limpeza da Culpa e Auto-Julgamento",
-      duration: "7 min",
-      thumbnail: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=60",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-    },
-    {
-      id: 3,
-      title: "Transmutando a Raiva em Força Motriz",
-      duration: "6 min",
-      thumbnail: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800&auto=format&fit=crop&q=60",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-    },
-    {
-      id: 4,
-      title: "Ancorando a Abundância (Saindo da Escassez)",
-      duration: "8 min",
-      thumbnail: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&auto=format&fit=crop&q=60",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-    },
-    {
-      id: 5,
-      title: "Regulação Vagal (Acalmando o Sistema Nervoso)",
-      duration: "5 min",
-      thumbnail: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800&auto=format&fit=crop&q=60",
-      url: "https://www.youtube.com/embed/dQw4w9WgXcQ"
-    }
+  const aulasModulo1 = [
+    { id: 1, title: "Aula 1 - O funcionamento do cérebro", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/TYQ2M8LNgw8" },
+    { id: 2, title: "Aula 2 - Sistema Nervoso Regulado", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/OhkPOQJU-3Q" },
+    { id: 3, title: "Aula 3 - Crenças", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/TYQ2M8LNgw8" },
+    { id: 4, title: "Aula 4 - Mapeamento da Identidade", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/OhkPOQJU-3Q" },
+    { id: 5, title: "Aula 5 - Mente Consciente", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/TYQ2M8LNgw8" },
+    { id: 6, title: "Aula 6 - Base neurocientífica da Lei da Atração", duration: "10 min", thumbnail: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=60", url: "https://youtu.be/OhkPOQJU-3Q" }
   ];
+
+  const formatYouTubeEmbedUrl = (url: string): string => {
+    if (!url) return '';
+    if (url.includes('youtube.com/embed/')) return url;
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+  };
 
   return (
     <div className="space-y-12 animate-in fade-in duration-500 max-w-5xl mx-auto px-4 pb-12">
       <header className="text-center md:text-left flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight mb-2">Decodificador Arquetípico & Aulas</h1>
-          <p className="text-text-muted">Mensagens universais e algoritmos práticos para regulação neuro-vibracional.</p>
+          <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight mb-2">Wisdom & Aulas</h1>
+          <p className="text-text-muted">Explore os fundamentos e as aulas do seu Módulo 1.</p>
         </div>
       </header>
 
-      {/* Aulas Curtas Section */}
+      {/* Aulas Modulo 1 Section */}
       <section>
         <h2 className="text-xl font-display font-bold text-white mb-6 flex items-center gap-2">
           <PlayCircle className="w-5 h-5 text-[var(--color-neon-cyan)]" />
-          Aulas Curtas e Objetivas
+          Módulo 1: A Jornada de Consciência
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {aulasCurtas.map((aula) => (
-            <div 
+          {aulasModulo1.map((aula) => (
+            <div
               key={aula.id}
-              className="bg-quantum-card border border-quantum-border rounded-2xl overflow-hidden group hover:border-[var(--color-neon-cyan)]/50 transition-colors cursor-pointer"
-              onClick={() => setActiveVideo({ url: aula.url, title: aula.title })}
+              onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(aula.url), title: aula.title })}
+              className="bg-quantum-card border border-quantum-border rounded-2xl overflow-hidden group hover:border-[var(--color-neon-cyan)]/50 transition-colors cursor-pointer block"
             >
               <div className="relative h-40 overflow-hidden">
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors z-10" />
@@ -114,7 +92,6 @@ export default function Wisdom() {
               </div>
               <div className="p-4">
                 <h3 className="font-bold text-sm text-white mb-1 group-hover:text-[var(--color-neon-cyan)] transition-colors">{aula.title}</h3>
-                <p className="text-xs text-text-muted">Prática de Regulação</p>
               </div>
             </div>
           ))}

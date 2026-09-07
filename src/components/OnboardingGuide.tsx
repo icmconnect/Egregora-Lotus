@@ -234,6 +234,16 @@ export default function OnboardingGuide() {
                 Áudios frequenciais imersivos com player de coerência diária.
               </p>
             </div>
+
+            <div className="p-3 bg-gradient-to-br from-amber-900/20 to-black border border-amber-500/20 rounded-xl">
+              <div className="flex items-center gap-2 mb-1 text-amber-400 text-xs font-bold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Oráculo Quântico</span>
+              </div>
+              <p className="text-[11px] text-text-muted leading-relaxed">
+                Acesse a qualquer momento no menu lateral para diagnósticos profundos e reprogramação de padrões limitantes.
+              </p>
+            </div>
           </div>
         </div>
       )

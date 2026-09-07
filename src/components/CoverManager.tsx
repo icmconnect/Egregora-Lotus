@@ -1,0 +1,287 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { auth } from '../lib/firebase';
+import { Image as ImageIcon, Upload, Check, AlertCircle, RefreshCw, Eye, Sparkles, Film, ArrowRight } from 'lucide-react';
+
+interface CoverTarget {
+  id: string;
+  name: string;
+  filename: string;
+  description: string;
+}
+
+const TARGETS: CoverTarget[] = [
+  { id: 'global', name: 'Capa Padrão (Todas as Aulas)', filename: 'capa-video.jpg', description: 'Usada como imagem principal para todas as aulas do Módulo 1' },
+  { id: 'aula1', name: 'Aula 1 - O cérebro', filename: 'capa-aula-1.jpg', description: 'Capa específica para Aula 1' },
+  { id: 'aula2', name: 'Aula 2 - Sistema Nervoso', filename: 'capa-aula-2.jpg', description: 'Capa específica para Aula 2' },
+  { id: 'aula3', name: 'Aula 3 - Crenças Limitantes', filename: 'capa-aula-3.jpg', description: 'Capa específica para Aula 3' },
+  { id: 'aula4', name: 'Aula 4 - Identidade e Emoção', filename: 'capa-aula-4.jpg', description: 'Capa específica para Aula 4' },
+  { id: 'aula5', name: 'Aula 5 - Mente e Intenção', filename: 'capa-aula-5.jpg', description: 'Capa específica para Aula 5' },
+  { id: 'aula6', name: 'Aula 6 - Lei da Atração', filename: 'capa-aula-6.jpg', description: 'Capa específica para Aula 6' },
+];
+
+export function CoverManager() {
+  const [selectedTarget, setSelectedTarget] = useState<string>('global');
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [base64Data, setBase64Data] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [refreshKey, setRefreshKey] = useState(Date.now());
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const activeTarget = TARGETS.find(t => t.id === selectedTarget) || TARGETS[0];
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setMessage({ type: 'error', text: 'Por favor, selecione um arquivo de imagem válido (JPG, PNG, WEBP).' });
+      return;
+    }
+
+    setSelectedFile(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      setBase64Data(result);
+      setPreviewUrl(result);
+      setMessage(null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUpload = async () => {
+    if (!base64Data) {
+      setMessage({ type: 'error', text: 'Selecione ou tire uma foto antes de fazer o upload.' });
+      return;
+    }
+
+    setUploading(true);
+    setMessage(null);
+
+    try {
+      const user = auth.currentUser;
+      if (!user) {
+        throw new Error('Você precisa estar autenticado como administrador para enviar.');
+      }
+
+      const idToken = await user.getIdToken(true);
+      const res = await fetch('/api/admin/upload-cover', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+          filename: activeTarget.filename,
+          base64Data
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Falha ao processar o upload.');
+      }
+
+      // Also save in localStorage to propagate custom per-lesson cover mapping immediately
+      try {
+        const currentCustoms = JSON.parse(localStorage.getItem('quantum_video_covers') || '{}');
+        currentCustoms[activeTarget.filename] = `${data.url}`;
+        if (activeTarget.id === 'global') {
+          currentCustoms['capa-video.jpg'] = `${data.url}`;
+        }
+        localStorage.setItem('quantum_video_covers', JSON.stringify(currentCustoms));
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+      }
+
+      setMessage({ type: 'success', text: `Capa salva com sucesso para: ${activeTarget.name}! ✨` });
+      setSelectedFile(null);
+      setBase64Data(null);
+      setPreviewUrl(null);
+      setRefreshKey(Date.now());
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (err: any) {
+      console.error('Erro no upload de capa:', err);
+      setMessage({ type: 'error', text: err.message || 'Erro ao enviar imagem. Verifique sua conexão.' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-quantum-card border border-quantum-border rounded-2xl p-5 md:p-6 shadow-xl">
+        <div className="flex items-center justify-between border-b border-quantum-border/60 pb-4 mb-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center text-neon-cyan">
+              <ImageIcon className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">
+                Gerenciador de Capas dos Vídeos
+                <span className="text-xs bg-neon-cyan/20 text-neon-cyan px-2 py-0.5 rounded-full font-mono">Admin Móvel</span>
+              </h2>
+              <p className="text-xs md:text-sm text-text-muted">
+                Envie fotos e ilustrações direto da galeria do seu celular para aplicar nos vídeos das aulas.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setRefreshKey(Date.now())}
+            className="p-2 text-text-muted hover:text-neon-cyan transition-colors rounded-lg bg-quantum-bg border border-quantum-border"
+            title="Atualizar miniaturas"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Target Selector */}
+        <div className="space-y-2 mb-6">
+          <label className="text-xs font-semibold uppercase tracking-wider text-neon-cyan flex items-center gap-1.5">
+            <Film className="w-3.5 h-3.5" /> Escolha o destino da capa:
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+            {TARGETS.map(t => {
+              const isSelected = selectedTarget === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setSelectedTarget(t.id);
+                    setMessage(null);
+                  }}
+                  className={`text-left p-3 rounded-xl border text-xs transition-all flex flex-col justify-between cursor-pointer ${
+                    isSelected
+                      ? 'bg-neon-cyan/15 border-neon-cyan text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                      : 'bg-quantum-bg/80 border-quantum-border text-text-muted hover:border-text-muted/50 hover:text-white'
+                  }`}
+                >
+                  <span className="font-bold flex items-center justify-between">
+                    {t.name}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-neon-cyan" />}
+                  </span>
+                  <span className="text-[11px] opacity-70 mt-1">{t.filename}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Upload & Preview Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          {/* Action Box */}
+          <div className="space-y-4">
+            <div className="p-4 bg-quantum-bg/60 border border-quantum-border rounded-xl space-y-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-neon-cyan" />
+                Upload para: <span className="text-neon-cyan">{activeTarget.name}</span>
+              </h3>
+              <p className="text-xs text-text-muted">
+                {activeTarget.description}. O arquivo será salvo como <code className="text-neon-cyan bg-black/40 px-1 py-0.5 rounded">{activeTarget.filename}</code>.
+              </p>
+
+              {/* Hidden File Input */}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+                id="mobile-cover-upload"
+              />
+
+              <label
+                htmlFor="mobile-cover-upload"
+                className="w-full flex flex-col items-center justify-center p-6 border-2 border-dashed border-quantum-border hover:border-neon-cyan/60 rounded-xl cursor-pointer bg-black/30 hover:bg-black/50 transition-all text-center group"
+              >
+                <Upload className="w-8 h-8 text-text-muted group-hover:text-neon-cyan transition-colors mb-2" />
+                <span className="text-sm font-bold text-white">Toque aqui para escolher foto</span>
+                <span className="text-xs text-text-muted mt-1">Abra a galeria ou tire uma foto no celular</span>
+                {selectedFile && (
+                  <span className="text-xs text-neon-cyan font-mono mt-2 bg-neon-cyan/10 px-2 py-0.5 rounded border border-neon-cyan/30">
+                    Selecionado: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(0)} KB)
+                  </span>
+                )}
+              </label>
+
+              <button
+                onClick={handleUpload}
+                disabled={uploading || !base64Data}
+                className={`w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${
+                  uploading || !base64Data
+                    ? 'bg-quantum-border/50 text-text-muted cursor-not-allowed'
+                    : 'bg-neon-cyan text-quantum-bg hover:bg-neon-cyan/90 cursor-pointer shadow-[0_0_20px_rgba(212,175,55,0.3)]'
+                }`}
+              >
+                {uploading ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    Enviando imagem...
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    Salvar e Aplicar Capa
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Alert / Feedback message */}
+            {message && (
+              <div
+                className={`p-3 rounded-xl border text-xs flex items-center gap-2.5 animate-fadeIn ${
+                  message.type === 'success'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+                }`}
+              >
+                {message.type === 'success' ? (
+                  <Check className="w-4 h-4 flex-shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                )}
+                <span>{message.text}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Live Preview Box */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                <Eye className="w-3.5 h-3.5 text-neon-cyan" />
+                {previewUrl ? 'Pré-visualização da Nova Imagem' : 'Capa Atualmente em Uso'}
+              </span>
+              <span className="text-[11px] text-text-muted font-mono">{activeTarget.filename}</span>
+            </div>
+
+            <div className="relative aspect-[3/4] max-h-[380px] w-full rounded-2xl overflow-hidden border border-quantum-border bg-black/60 flex items-center justify-center shadow-inner">
+              <img
+                src={previewUrl || `/${activeTarget.filename}?t=${refreshKey}`}
+                alt="Prévia da Capa"
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  // If specific target file not found, fallback to capa-video.jpg
+                  const target = e.target as HTMLImageElement;
+                  if (!target.src.includes('capa-video.jpg')) {
+                    target.src = `/capa-video.jpg?t=${refreshKey}`;
+                  }
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+              <div className="absolute bottom-3 left-3 right-3 text-white pointer-events-none">
+                <p className="text-xs font-bold text-neon-cyan drop-shadow">{activeTarget.name}</p>
+                <p className="text-[11px] text-white/80 drop-shadow">Como os alunos verão nos cards</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

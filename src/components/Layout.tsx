@@ -50,6 +50,7 @@ const NAV_ITEMS = [
   { path: '/app/meditacao', icon: Headphones, label: '🧘 Módulo 4: Meditações Quânticas' },
   { path: '/app/timeline', icon: Compass, label: '🔮 Timeline / Sincronicidades' },
   { path: '/app/checkin', icon: Activity, label: '📊 Check-in P+C+S' },
+  { path: '/app/oracle', icon: Sparkles, label: '🔮 Oráculo Quântico' },
   { path: '/app/historico', icon: FileText, label: '📜 Histórico Quântico' },
   { path: '/app/teste-eco', icon: ShieldAlert, label: '🧪 Teste do Eco' },
 ];
@@ -341,6 +342,16 @@ export function Layout() {
 
         {/* Direita: Notificações, Recursos e App PWA */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {isMasterAdmin && (
+            <NavLink
+              to="/app/admin?tab=covers"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 border border-violet-400/40 text-violet-200 text-xs font-bold transition-all cursor-pointer shadow-[0_0_10px_rgba(139,92,246,0.2)]"
+              title="Upload e Gestão de Capas dos Vídeos"
+            >
+              <span>📸</span>
+              <span className="hidden md:inline">Capas Vídeos</span>
+            </NavLink>
+          )}
           <NotificationBell />
           <button
             onClick={() => setShowResourcesModal(true)}
@@ -445,6 +456,35 @@ export function Layout() {
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1.5">
+          {isMasterAdmin && (
+            <div className="mb-3 p-3 bg-gradient-to-r from-violet-950/80 to-purple-900/60 border border-violet-500/40 rounded-2xl shadow-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold text-violet-300 flex items-center gap-1.5">
+                  <Shield className="w-3.5 h-3.5 text-amber-400" /> Acesso Master
+                </span>
+                <span className="text-[9px] bg-violet-500/30 text-violet-200 border border-violet-400/40 px-2 py-0.5 rounded-full font-bold">
+                  Admin
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <NavLink
+                  to="/app/admin?tab=covers"
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="px-2.5 py-2 bg-gradient-to-r from-violet-600 to-neon-cyan text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all text-center"
+                >
+                  <span>📸 Subir Capas</span>
+                </NavLink>
+                <NavLink
+                  to="/app/admin"
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="px-2.5 py-2 bg-white/10 hover:bg-white/15 text-white text-[11px] font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all text-center"
+                >
+                  <span>⚙️ Painel Geral</span>
+                </NavLink>
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => {

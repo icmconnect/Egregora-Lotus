@@ -5,14 +5,22 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAppContext } from '../context/AppContext';
 import { UserPlan, UserStatus, UserProfileData, AppState } from '../types';
-import { useNavigate } from 'react-router-dom';
-import { Search, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Search, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone, Image as ImageIcon } from 'lucide-react';
 import { calculateInactivityMetrics } from '../lib/quantumDecay';
 import { PersonaTransitionChart } from '../components/PersonaTransitionChart';
 import { NotificationBroadcast } from '../components/NotificationBroadcast';
+import { CoverManager } from '../components/CoverManager';
+
+const MASTER_ADMIN_EMAILS = [
+  'gustavomacedo.consultor@gmail.com',
+  'nataliacontilo@gmail.com'
+];
 
 const isUserAdmin = (user: any) => {
   if (!user) return false;
+  const email = (user.email || '').toLowerCase().trim();
+  if (MASTER_ADMIN_EMAILS.includes(email)) return true;
   return user.role === 'admin' || user.isAdmin === true;
 };
 
@@ -22,7 +30,19 @@ export default function Admin() {
   const [error, setError] = useState<string | null>(null);
   
   // Filters & Search
-  const [activeTab, setActiveTab] = useState<'users' | 'broadcast' | 'inactivity'>('users');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<'users' | 'broadcast' | 'inactivity' | 'covers'>(
+    initialTab === 'covers' ? 'covers' : initialTab === 'broadcast' ? 'broadcast' : initialTab === 'inactivity' ? 'inactivity' : 'users'
+  );
+
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'covers' || tabParam === 'broadcast' || tabParam === 'inactivity' || tabParam === 'users') {
+      setActiveTab(tabParam as any);
+    }
+  }, [searchParams]);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Todos' | 'Ativo' | 'Bloqueado' | 'Pendente'>('Todos');
 
@@ -143,8 +163,10 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
       }
 
       try {
+        const email = (currentUser.email || '').toLowerCase().trim();
+        const isMaster = MASTER_ADMIN_EMAILS.includes(email);
         const tokenResult = await currentUser.getIdTokenResult(true);
-        const hasAdminClaim = tokenResult.claims.admin === true;
+        const hasAdminClaim = isMaster || tokenResult.claims.admin === true;
         if (!hasAdminClaim) {
           setError(`Acesso restrito ao Administrador Master. Logado como: ${currentUser.email || 'Visitante/Anônimo'}`);
           setLoading(false);
@@ -388,7 +410,10 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
         </button>
 
         <button
-          onClick={() => setActiveTab('inactivity')}
+          onClick={() => {
+            setActiveTab('inactivity');
+            setSearchParams({ tab: 'inactivity' });
+          }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'inactivity'
               ? 'bg-gradient-to-r from-amber-600 to-red-600 text-white shadow-lg shadow-amber-600/20'
@@ -398,7 +423,29 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           <AlertTriangle className="w-4 h-4 text-amber-400" />
           <span>Inatividade & Lembretes ({users.filter(u => calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0).hasInactivityAlert).length})</span>
         </button>
+
+        <button
+          onClick={() => {
+            setActiveTab('covers');
+            setSearchParams({ tab: 'covers' });
+          }}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'covers'
+              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+          }`}
+        >
+          <ImageIcon className="w-4 h-4 text-neon-cyan" />
+          <span>Upload de Capas dos Vídeos 📸</span>
+        </button>
       </div>
+
+      {/* Tab 4: Gestão de Capas dos Vídeos */}
+      {activeTab === 'covers' && (
+        <div className="space-y-6">
+          <CoverManager />
+        </div>
+      )}
 
       {/* Tab 2: Enviar Avisos aos Alunos */}
       {activeTab === 'broadcast' && (

@@ -70,13 +70,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (firebaseUser) {
+      const email = (firebaseUser.email || '').toLowerCase().trim();
+      const isMasterEmail = email === 'gustavomacedo.consultor@gmail.com' || email === 'nataliacontilo@gmail.com';
+
       firebaseUser.getIdTokenResult(true)
         .then((tokenResult) => {
-          setIsMasterAdmin(tokenResult.claims.admin === true);
+          setIsMasterAdmin(isMasterEmail || tokenResult.claims.admin === true);
         })
         .catch((err) => {
           console.error("Error fetching custom claims:", err);
-          setIsMasterAdmin(false);
+          setIsMasterAdmin(isMasterEmail);
         });
     } else {
       setIsMasterAdmin(false);

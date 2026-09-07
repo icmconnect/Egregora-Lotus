@@ -10,7 +10,8 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: "25mb" }));
+app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
 // Load Firebase API Key for server-side ID Token verification
 let firebaseApiKey = "";
@@ -77,6 +78,46 @@ const authenticateUser = async (req: any, res: any, next: any) => {
 };
 
 // API Routes (Secured)
+app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any) => {
+  try {
+    const userEmail = (req.user?.email || "").toLowerCase();
+    const isMasterAdmin = userEmail === "gustavomacedo.consultor@gmail.com" || userEmail === "nataliacontilo@gmail.com";
+    if (!req.isAdmin && !isMasterAdmin) {
+      return res.status(403).json({ error: "Acesso não autorizado. Apenas administradores podem gerenciar capas." });
+    }
+
+    const { filename, base64Data } = req.body;
+    if (!base64Data) {
+      return res.status(400).json({ error: "Nenhum dado de imagem recebido." });
+    }
+
+    const cleanBase64 = base64Data.replace(/^data:image\/\w+;base64,/, "");
+    const buffer = Buffer.from(cleanBase64, "base64");
+
+    const safeName = filename ? path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, "") : "capa-video.jpg";
+    
+    const publicDir = path.join(process.cwd(), "public");
+    if (!fs.existsSync(publicDir)) {
+      fs.mkdirSync(publicDir, { recursive: true });
+    }
+    const targetPath = path.join(publicDir, safeName);
+    fs.writeFileSync(targetPath, buffer);
+
+    // Also write to dist/ if it exists so production builds see it immediately
+    const distDir = path.join(process.cwd(), "dist");
+    if (fs.existsSync(distDir)) {
+      const distTarget = path.join(distDir, safeName);
+      fs.writeFileSync(distTarget, buffer);
+    }
+
+    const publicUrl = `/${safeName}?v=${Date.now()}`;
+    return res.json({ success: true, url: publicUrl, filename: safeName });
+  } catch (error: any) {
+    console.error("Erro no upload de capa:", error);
+    return res.status(500).json({ error: error?.message || "Falha ao salvar a imagem no servidor." });
+  }
+});
+
 app.post("/api/gemini", authenticateUser, async (req, res) => {
   try {
     const ai = new GoogleGenAI({ 
