@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Prevenir scroll horizontal */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Prevenir scroll duplo em containers */
+#root {
+  overflow-x: hidden;
+}
+
 @layer base {
   :root {
     color-scheme: dark;

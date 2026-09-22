@@ -654,17 +654,31 @@ function getAdminDb(): FirebaseFirestore.Firestore {
 
 // Rota de DEBUG
 app.get('/api/eduzz/debug', async (req, res) => {
-  const email = req.query.email as string;
-  if (!email) return res.status(400).json({ error: 'email required' });
-  
-  const db = getAdminDb();
-  const snapshot = await db.collection('users')
-    .where('email', '==', email.toLowerCase().trim()).limit(1).get();
-  
-  res.json({
-    found: !snapshot.empty,
-    docs: snapshot.docs.map(d => ({ id: d.id, ...d.data() })),
-  });
+  try {
+    const email = (req.query.email as string)?.toLowerCase().trim();
+    if (!email) {
+      return res.status(400).json({ error: 'email query param required' });
+    }
+
+    const db = getAdminDb();
+    if (!db) {
+      return res.status(500).json({ error: 'Firestore Admin não inicializado' });
+    }
+
+    const snapshot = await db.collection('users')
+      .where('email', '==', email)
+      .limit(1)
+      .get();
+
+    return res.json({
+      found: !snapshot.empty,
+      email,
+      docs: snapshot.docs.map(d => ({ id: d.id, data: d.data() })),
+    });
+  } catch (err: any) {
+    console.error('[Debug] Erro:', err);
+    return res.status(500).json({ error: String(err?.message || err) });
+  }
 });
 
 async function updateUserSubscription(email: string, status: string, data: any) {
