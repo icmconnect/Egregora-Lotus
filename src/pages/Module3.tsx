@@ -1,13 +1,39 @@
-import React from 'react';
-import Wisdom from './Wisdom';
-import { useAppContext } from '../context/AppContext';
-import { LockOpen, Headphones } from 'lucide-react';
+import React, { useState } from 'react';
+import { useAppContext, isAdminEmail } from '../context/AppContext';
+import { LockOpen, Headphones, PlayCircle, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import BackButton from '../components/BackButton';
+import VideoModal from '../components/VideoModal';
+import { subscribeVideoCovers } from '../lib/videoCovers';
 
 export default function Module3() {
   const { unlockModule, userProfile } = useAppContext();
   const navigate = useNavigate();
-  const isUnlocked = (userProfile?.unlockedModule || 1) >= 4;
+  const [activeVideo, setActiveVideo] = useState<{ url: string; title: string } | null>(null);
+  const [customCovers, setCustomCovers] = useState<Record<string, string>>({});
+  
+  const isUnlocked = isAdminEmail(userProfile?.email) || (userProfile?.unlockedModule || 1) >= 4;
+
+  const moduleVideos = [
+    { id: 1, title: "Aula 1 - A Linguagem da Consciência e Intuição", url: "https://youtu.be/zsNUKq9d_14" },
+    { id: 2, title: "Aula 2 - Propósito e Missão Além do Ego", url: "https://youtu.be/Ay-pG_YRNJE" },
+    { id: 3, title: "Aula 3 - Ancoragem da Missão de Vida", url: "https://youtu.be/8AroW42qxRs" },
+    { id: 4, title: "Aula 4 - Sustentando o Estado de Presença na Matriz", url: "https://youtu.be/1ID3UZZZzE8" },
+  ];
+
+  const formatYouTubeEmbedUrl = (url: string): string => {
+    if (!url) return '';
+    if (url.includes('youtube.com/embed/')) return url;
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+  };
+
+  const getThumbnail = (id: number) => {
+    const specificKey = `capa-aula-m3-${id}.jpg`;
+    if (customCovers[specificKey]) return customCovers[specificKey];
+    if (customCovers['capa-video.jpg']) return customCovers['capa-video.jpg'];
+    return '/capa-video.jpg';
+  };
 
   const handleUnlockNext = async () => {
     await unlockModule(4);
@@ -16,15 +42,43 @@ export default function Module3() {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="mb-8">
+    <div className="space-y-8">
+      <BackButton />
+      <header className="mb-4">
         <h1 className="text-3xl font-display font-bold text-[var(--color-neon-cyan)] mb-2">Módulo 3: Conexão e Expansão</h1>
         <p className="text-text-muted">Aprofunde-se na linguagem da consciência, intuição, propósito e ancoragem de missão.</p>
       </header>
-      
-      <div className="bg-quantum-card p-0 rounded-2xl shadow-xl overflow-hidden border border-quantum-border">
-        {/* We use Wisdom for the spiritual content */}
-        <Wisdom />
+
+      {/* Video Section */}
+      <div className="space-y-3">
+        <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-neon-cyan" />
+          <span>Aulas do Módulo 3</span>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {moduleVideos.map((video) => (
+            <div 
+              key={video.id}
+              onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(video.url), title: video.title })}
+              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-neon-cyan/50 transition-colors group shadow-lg"
+            >
+              <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
+                <img 
+                  src={getThumbnail(video.id)} 
+                  alt={video.title} 
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 flex items-center justify-center transition-colors">
+                  <PlayCircle className="text-white w-7 h-7 group-hover:text-neon-cyan transition-colors drop-shadow" />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-neon-cyan/90 block mb-1">Aula {video.id}</span>
+                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-neon-cyan transition-colors line-clamp-2">{video.title}</h3>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Unlock Module 4 Button */}
@@ -47,6 +101,13 @@ export default function Module3() {
           </button>
         )}
       </div>
+
+      <VideoModal 
+        isOpen={!!activeVideo} 
+        onClose={() => setActiveVideo(null)} 
+        videoUrl={activeVideo?.url || ''} 
+        title={activeVideo?.title || ''} 
+      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { AppProvider, useAppContext } from './context/AppContext';
 import { MissionsProvider } from './context/MissionsContext';
 import { Layout } from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import ModulesHub from './pages/ModulesHub';
 import Module1 from './pages/Module1';
 import Module2 from './pages/Module2';
 import Module3 from './pages/Module3';
@@ -19,9 +20,12 @@ import Meditation from './pages/Meditation';
 import Admin from './pages/Admin';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
+import Oracle from './pages/Oracle';
+import Metacognition from './pages/Metacognition';
+import Identity from './pages/Identity';
 import { EchoTestPage } from './pages/EchoTestPage';
 
-function ModuleRoute({ children, requiredModule }: { children: React.ReactNode, requiredModule: number }) {
+function ModuleRoute({ children, requiredModule }: { children: React.ReactNode; requiredModule: number }) {
   const { userProfile, loading } = useAppContext();
 
   if (loading) {
@@ -31,8 +35,23 @@ function ModuleRoute({ children, requiredModule }: { children: React.ReactNode, 
   const currentLevel = userProfile?.unlockedModule || 1;
 
   if (currentLevel < requiredModule) {
-    // If they try to access a locked module, redirect to their highest unlocked module or dashboard
     return <Navigate to={`/app/modulo-${currentLevel}`} replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function IdentityRoute({ children }: { children: React.ReactNode }) {
+  const { userProfile, loading } = useAppContext();
+
+  if (loading) {
+    return <div className="min-h-screen bg-quantum-bg flex items-center justify-center text-neon-cyan">Carregando...</div>;
+  }
+
+  const currentLevel = userProfile?.unlockedModule || 1;
+
+  if (currentLevel < 3) {
+    return <Navigate to="/app" replace />;
   }
 
   return <>{children}</>;
@@ -49,6 +68,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/app" element={<Layout />}>
               <Route index element={<Dashboard />} />
+              <Route path="modulos" element={<ModulesHub />} />
               <Route path="modulo-1" element={
                 <ModuleRoute requiredModule={1}>
                   <Module1 />
@@ -64,6 +84,15 @@ export default function App() {
                   <Module3 />
                 </ModuleRoute>
               } />
+              <Route path="oracle" element={<Oracle />} />
+              <Route path="oraculo" element={<Navigate to="/app/oracle" replace />} />
+              <Route path="metacognicao" element={<Metacognition />} />
+              <Route path="identity" element={
+                <IdentityRoute>
+                  <Identity />
+                </IdentityRoute>
+              } />
+              <Route path="identidade" element={<Navigate to="/app/identity" replace />} />
               <Route path="checkin" element={<CheckIn />} />
               <Route path="historico" element={<History />} />
               <Route path="timeline" element={<Timeline />} />

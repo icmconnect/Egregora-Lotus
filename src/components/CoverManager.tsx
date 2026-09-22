@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { auth } from '../lib/firebase';
-import { Image as ImageIcon, Upload, Check, AlertCircle, RefreshCw, Eye, Sparkles, Film, ArrowRight } from 'lucide-react';
+import { auth, db } from '../lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { Image as ImageIcon, Upload, Check, AlertCircle, RefreshCw, Eye, Sparkles, Film } from 'lucide-react';
+import { uploadImage } from '../lib/uploadImage';
+import { updateVideoCover, subscribeVideoCovers } from '../lib/videoCovers';
 
 interface CoverTarget {
   id: string;
@@ -10,13 +13,22 @@ interface CoverTarget {
 }
 
 const TARGETS: CoverTarget[] = [
-  { id: 'global', name: 'Capa Padrão (Todas as Aulas)', filename: 'capa-video.jpg', description: 'Usada como imagem principal para todas as aulas do Módulo 1' },
-  { id: 'aula1', name: 'Aula 1 - O cérebro', filename: 'capa-aula-1.jpg', description: 'Capa específica para Aula 1' },
-  { id: 'aula2', name: 'Aula 2 - Sistema Nervoso', filename: 'capa-aula-2.jpg', description: 'Capa específica para Aula 2' },
-  { id: 'aula3', name: 'Aula 3 - Crenças Limitantes', filename: 'capa-aula-3.jpg', description: 'Capa específica para Aula 3' },
-  { id: 'aula4', name: 'Aula 4 - Identidade e Emoção', filename: 'capa-aula-4.jpg', description: 'Capa específica para Aula 4' },
-  { id: 'aula5', name: 'Aula 5 - Mente e Intenção', filename: 'capa-aula-5.jpg', description: 'Capa específica para Aula 5' },
-  { id: 'aula6', name: 'Aula 6 - Lei da Atração', filename: 'capa-aula-6.jpg', description: 'Capa específica para Aula 6' },
+  { id: 'global', name: 'Capa Padrão (Global)', filename: 'capa-video.jpg', description: 'Usada como imagem principal para todas as aulas sem capa específica' },
+  { id: 'aula1', name: 'Módulo 1 - Aula 1: O cérebro', filename: 'capa-aula-1.jpg', description: 'Capa específica para Módulo 1, Aula 1' },
+  { id: 'aula2', name: 'Módulo 1 - Aula 2: Sistema Nervoso', filename: 'capa-aula-2.jpg', description: 'Capa específica para Módulo 1, Aula 2' },
+  { id: 'aula3', name: 'Módulo 1 - Aula 3: Crenças Limitantes', filename: 'capa-aula-3.jpg', description: 'Capa específica para Módulo 1, Aula 3' },
+  { id: 'aula4', name: 'Módulo 1 - Aula 4: Identidade e Emoção', filename: 'capa-aula-4.jpg', description: 'Capa específica para Módulo 1, Aula 4' },
+  { id: 'aula5', name: 'Módulo 1 - Aula 5: Mente e Intenção', filename: 'capa-aula-5.jpg', description: 'Capa específica para Módulo 1, Aula 5' },
+  { id: 'aula6', name: 'Módulo 1 - Aula 6: Lei da Atração', filename: 'capa-aula-6.jpg', description: 'Capa específica para Módulo 1, Aula 6' },
+  { id: 'm2_aula1', name: 'Módulo 2 - Aula 1: Ressignificação e Matriz', filename: 'capa-aula-m2-1.jpg', description: 'Capa específica para Módulo 2, Aula 1' },
+  { id: 'm2_aula2', name: 'Módulo 2 - Aula 2: Assinatura Eletromagnética', filename: 'capa-aula-m2-2.jpg', description: 'Capa específica para Módulo 2, Aula 2' },
+  { id: 'm2_aula3', name: 'Módulo 2 - Aula 3: Ancoragem do Novo Eu', filename: 'capa-aula-m2-3.jpg', description: 'Capa específica para Módulo 2, Aula 3' },
+  { id: 'med-1', name: 'Meditação 01: Limpeza dos Chakras', filename: 'capa-med-1.jpg', description: 'Capa específica para Meditação 1' },
+  { id: 'med-2', name: 'Meditação 02: Desprogramação Celular', filename: 'capa-med-2.jpg', description: 'Capa específica para Meditação 2' },
+  { id: 'med-3', name: 'Meditação 03: Campo Possibilidades', filename: 'capa-med-3.jpg', description: 'Capa específica para Meditação 3' },
+  { id: 'med-4', name: 'Meditação 04: Recondicionar Mente', filename: 'capa-med-4.jpg', description: 'Capa específica para Meditação 4' },
+  { id: 'med-5', name: 'Meditação 05: Centros de Energia', filename: 'capa-med-5.jpg', description: 'Capa específica para Meditação 5' },
+  { id: 'med-6', name: 'Meditação 06: Acessando o Quantum', filename: 'capa-med-6.jpg', description: 'Capa específica para Meditação 6' },
 ];
 
 export function CoverManager() {
@@ -27,7 +39,15 @@ export function CoverManager() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [refreshKey, setRefreshKey] = useState(Date.now());
+  const [customCovers, setCustomCovers] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const unsubscribe = subscribeVideoCovers((covers) => {
+      setCustomCovers(covers);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const activeTarget = TARGETS.find(t => t.id === selectedTarget) || TARGETS[0];
 
@@ -52,7 +72,7 @@ export function CoverManager() {
   };
 
   const handleUpload = async () => {
-    if (!base64Data) {
+    if (!selectedFile) {
       setMessage({ type: 'error', text: 'Selecione ou tire uma foto antes de fazer o upload.' });
       return;
     }
@@ -61,42 +81,21 @@ export function CoverManager() {
     setMessage(null);
 
     try {
-      const user = auth.currentUser;
-      if (!user) {
-        throw new Error('Você precisa estar autenticado como administrador para enviar.');
-      }
-
-      const idToken = await user.getIdToken(true);
-      const res = await fetch('/api/admin/upload-cover', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${idToken}`
-        },
-        body: JSON.stringify({
-          filename: activeTarget.filename,
-          base64Data
-        })
+      const url = await uploadImage(selectedFile, {
+        folder: 'video-covers',
+        filename: `video-${activeTarget.id}`,
       });
+      
+      await setDoc(doc(db, 'app_config', 'video_covers'), {
+        [activeTarget.filename]: url,
+      }, { merge: true });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Falha ao processar o upload.');
+      await updateVideoCover(activeTarget.filename, url);
+      if (activeTarget.id === 'global') {
+        await updateVideoCover('capa-video.jpg', url);
       }
 
-      // Also save in localStorage to propagate custom per-lesson cover mapping immediately
-      try {
-        const currentCustoms = JSON.parse(localStorage.getItem('quantum_video_covers') || '{}');
-        currentCustoms[activeTarget.filename] = `${data.url}`;
-        if (activeTarget.id === 'global') {
-          currentCustoms['capa-video.jpg'] = `${data.url}`;
-        }
-        localStorage.setItem('quantum_video_covers', JSON.stringify(currentCustoms));
-      } catch (e) {
-        console.warn('LocalStorage save warning:', e);
-      }
-
-      setMessage({ type: 'success', text: `Capa salva com sucesso para: ${activeTarget.name}! ✨` });
+      setMessage({ type: 'success', text: `Capa salva e sincronizada na nuvem com sucesso para: ${activeTarget.name}! ✨` });
       setSelectedFile(null);
       setBase64Data(null);
       setPreviewUrl(null);
@@ -115,13 +114,13 @@ export function CoverManager() {
   return (
     <div className="space-y-6">
       <div className="bg-quantum-card border border-quantum-border rounded-2xl p-5 md:p-6 shadow-xl">
-        <div className="flex items-center justify-between border-b border-quantum-border/60 pb-4 mb-5">
+        <div className="flex items-center justify-between border-b border-quantum-border pb-4 mb-5">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center text-neon-cyan">
               <ImageIcon className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-lg md:text-xl font-bold text-text-main flex items-center gap-2">
                 Gerenciador de Capas dos Vídeos
                 <span className="text-xs bg-neon-cyan/20 text-neon-cyan px-2 py-0.5 rounded-full font-mono">Admin Móvel</span>
               </h2>
@@ -132,7 +131,7 @@ export function CoverManager() {
           </div>
           <button
             onClick={() => setRefreshKey(Date.now())}
-            className="p-2 text-text-muted hover:text-neon-cyan transition-colors rounded-lg bg-quantum-bg border border-quantum-border"
+            className="p-2 text-text-muted hover:text-neon-cyan transition-colors rounded-lg bg-quantum-bg border border-quantum-border cursor-pointer"
             title="Atualizar miniaturas"
           >
             <RefreshCw className="w-4 h-4" />
@@ -156,8 +155,8 @@ export function CoverManager() {
                   }}
                   className={`text-left p-3 rounded-xl border text-xs transition-all flex flex-col justify-between cursor-pointer ${
                     isSelected
-                      ? 'bg-neon-cyan/15 border-neon-cyan text-white shadow-[0_0_15px_rgba(212,175,55,0.2)]'
-                      : 'bg-quantum-bg/80 border-quantum-border text-text-muted hover:border-text-muted/50 hover:text-white'
+                      ? 'bg-neon-cyan/15 border-neon-cyan text-text-main shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                      : 'bg-quantum-elevated border-quantum-border text-text-muted hover:border-text-muted/50 hover:text-text-main'
                   }`}
                 >
                   <span className="font-bold flex items-center justify-between">
@@ -175,13 +174,13 @@ export function CoverManager() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Action Box */}
           <div className="space-y-4">
-            <div className="p-4 bg-quantum-bg/60 border border-quantum-border rounded-xl space-y-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <div className="p-4 bg-quantum-elevated border border-quantum-border rounded-xl space-y-3">
+              <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-neon-cyan" />
                 Upload para: <span className="text-neon-cyan">{activeTarget.name}</span>
               </h3>
               <p className="text-xs text-text-muted">
-                {activeTarget.description}. O arquivo será salvo como <code className="text-neon-cyan bg-black/40 px-1 py-0.5 rounded">{activeTarget.filename}</code>.
+                {activeTarget.description}. O arquivo será salvo como <code className="text-neon-cyan bg-overlay-soft px-1 py-0.5 rounded">{activeTarget.filename}</code>.
               </p>
 
               {/* Hidden File Input */}
@@ -196,10 +195,10 @@ export function CoverManager() {
 
               <label
                 htmlFor="mobile-cover-upload"
-                className="w-full flex flex-col items-center justify-center p-6 border-2 border-dashed border-quantum-border hover:border-neon-cyan/60 rounded-xl cursor-pointer bg-black/30 hover:bg-black/50 transition-all text-center group"
+                className="w-full flex flex-col items-center justify-center p-6 border-2 border-dashed border-quantum-border hover:border-neon-cyan/60 rounded-xl cursor-pointer bg-overlay-soft hover:bg-overlay-medium transition-all text-center group"
               >
                 <Upload className="w-8 h-8 text-text-muted group-hover:text-neon-cyan transition-colors mb-2" />
-                <span className="text-sm font-bold text-white">Toque aqui para escolher foto</span>
+                <span className="text-sm font-bold text-text-main">Toque aqui para escolher foto</span>
                 <span className="text-xs text-text-muted mt-1">Abra a galeria ou tire uma foto no celular</span>
                 {selectedFile && (
                   <span className="text-xs text-neon-cyan font-mono mt-2 bg-neon-cyan/10 px-2 py-0.5 rounded border border-neon-cyan/30">
@@ -260,16 +259,16 @@ export function CoverManager() {
               <span className="text-[11px] text-text-muted font-mono">{activeTarget.filename}</span>
             </div>
 
-            <div className="relative aspect-[3/4] max-h-[380px] w-full rounded-2xl overflow-hidden border border-quantum-border bg-black/60 flex items-center justify-center shadow-inner">
+            <div className="relative aspect-[3/4] max-h-[380px] w-full rounded-2xl overflow-hidden border border-quantum-border bg-overlay-soft flex items-center justify-center shadow-inner">
               <img
-                src={previewUrl || `/${activeTarget.filename}?t=${refreshKey}`}
+                src={previewUrl || customCovers[activeTarget.filename] || `/${activeTarget.filename}?t=${refreshKey}`}
                 alt="Prévia da Capa"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   // If specific target file not found, fallback to capa-video.jpg
                   const target = e.target as HTMLImageElement;
                   if (!target.src.includes('capa-video.jpg')) {
-                    target.src = `/capa-video.jpg?t=${refreshKey}`;
+                    target.src = customCovers['capa-video.jpg'] || `/capa-video.jpg?t=${refreshKey}`;
                   }
                 }}
               />

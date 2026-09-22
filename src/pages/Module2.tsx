@@ -1,27 +1,136 @@
-import React from 'react';
-import Identity from './Identity';
-import { useAppContext } from '../context/AppContext';
-import { LockOpen } from 'lucide-react';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useAppContext, isAdminEmail } from '../context/AppContext';
+import { LockOpen, PlayCircle, Image as ImageIcon, Sparkles, Lock } from 'lucide-react';
+import VideoModal from '../components/VideoModal';
+import { subscribeVideoCovers } from '../lib/videoCovers';
+import BackButton from '../components/BackButton';
 
 export default function Module2() {
   const { unlockModule, userProfile } = useAppContext();
+  const [activeVideo, setActiveVideo] = useState<{ url: string; title: string } | null>(null);
+  const [customCovers, setCustomCovers] = useState<Record<string, string>>({});
 
-  const isUnlocked = (userProfile?.unlockedModule || 1) >= 3;
+  const isUnlocked = isAdminEmail(userProfile?.email) || (userProfile?.unlockedModule || 1) >= 3;
+  // Mock progress for UI demonstration (Task 5)
+  const videoProgress: Record<string, { watchedSeconds: number, duration: number, completed: boolean }> = {
+    '1': { watchedSeconds: 920, duration: 920, completed: true },
+    'm2_1': { watchedSeconds: 1155, duration: 1155, completed: true },
+    'm3_1': { watchedSeconds: 1105, duration: 1105, completed: true },
+  };
+  const isMasterAdmin = userProfile?.email === 'gustavomacedo.consultor@gmail.com' || 
+                        userProfile?.email === 'nataliacontilo@gmail.com' || 
+                        userProfile?.role === 'admin' || 
+                        userProfile?.isAdmin === true;
+
+  useEffect(() => {
+    const unsubscribe = subscribeVideoCovers((covers) => {
+      setCustomCovers(covers);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const formatYouTubeEmbedUrl = (url: string): string => {
+    if (!url) return '';
+    if (url.includes('youtube.com/embed/')) return url;
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+  };
+
+  const getThumbnail = (id: number) => {
+    const specificKey = `capa-aula-m2-${id}.jpg`;
+    if (customCovers[specificKey]) return customCovers[specificKey];
+    if (customCovers['capa-video.jpg']) return customCovers['capa-video.jpg'];
+    return '/capa-video.jpg';
+  };
+
+  const moduleVideos = [
+    { id: 1, title: "Aula 1 - Ressignificação e Matriz Quântica", url: "https://youtu.be/cHbs2rMekVM" },
+    { id: 2, title: "Aula 2 - Assinatura Eletromagnética e Mudança de Frequência", url: "https://youtu.be/aDlq80Cj2NA" },
+    { id: 3, title: "Aula 3 - Ancoragem do Novo Eu e Colapso da Linha de Tempo", url: "https://youtu.be/OqCzGtYmL88" },
+    { id: 4, title: "Aula 4 - O Mecanismo da Transição Frequencial", url: "https://youtu.be/o7EXRACRQVs" },
+    { id: 5, title: "Aula 5 - Identificando e Drenando Ruído da Persona A", url: "https://youtu.be/r-pk41Nm74E" },
+    { id: 6, title: "Aula 6 - Engenharia de Frequência na Prática", url: "https://youtu.be/u_NFLtSxepI" },
+  ];
 
   const handleUnlockNext = async () => {
     await unlockModule(3);
-    alert('Módulo 3 desbloqueado com sucesso! Acesse pelo menu lateral.');
+    alert('Módulo 3 (Conexão e Expansão) desbloqueado com sucesso! Acesse pelo menu lateral.');
   };
 
   return (
-    <div className="space-y-6">
-      <header className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-neon-cyan mb-2">Módulo 2: Reconfiguração do Campo</h1>
-        <p className="text-text-muted">Compreenda a linguagem do universo e faça o Mapeamento da sua Persona.</p>
+    <div className="space-y-8">
+      <BackButton />
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-neon-cyan mb-2">Módulo 2: Reconfiguração do Campo</h1>
+          <p className="text-text-muted">Aprenda a mecânica da assinatura eletromagnética e mapeie a transição da Persona A para a Persona B.</p>
+        </div>
+        {isMasterAdmin && (
+          <Link
+            to="/app/admin?tab=covers"
+            className="self-start md:self-auto inline-flex items-center gap-2 bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/40 text-neon-cyan text-xs font-bold px-3.5 py-2 rounded-xl transition-all shadow-sm"
+          >
+            <ImageIcon className="w-4 h-4" />
+            <span>Gerenciar Capas das Aulas (Admin)</span>
+          </Link>
+        )}
       </header>
+
+      {/* Video Section with 3 Master Classes */}
+      <div className="space-y-3">
+        <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-neon-cyan" />
+          <span>Aulas do Módulo 2</span>
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {moduleVideos.map((video) => (
+            <div 
+              key={video.id}
+              onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(video.url), title: video.title })}
+              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-neon-cyan/50 transition-colors group shadow-lg"
+            >
+              <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
+                <img 
+                  src={getThumbnail(video.id)} 
+                  alt={video.title} 
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    if (!target.src.endsWith('/capa-video.jpg')) {
+                      target.src = '/capa-video.jpg';
+                    }
+                  }}
+                />
+                <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 flex items-center justify-center transition-colors">
+                  <PlayCircle className="text-white w-7 h-7 group-hover:text-neon-cyan transition-colors drop-shadow" />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-neon-cyan/90 block mb-1">Aula {video.id}</span>
+                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-neon-cyan transition-colors line-clamp-2">{video.title}</h3>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
       
-      <div className="bg-quantum-card p-0 rounded-2xl shadow-xl overflow-hidden border border-quantum-border">
-        <Identity />
+      {/* Ferramenta em preparação / Desbloqueio do Mapeamento de Identidade */}
+      <div className="bg-quantum-card border border-quantum-border/60 rounded-2xl p-6 flex items-start gap-4 shadow-lg">
+        <div className="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center flex-shrink-0">
+          <Lock className="w-5 h-5 text-neon-cyan" />
+        </div>
+        <div>
+          <h3 className="text-text-main font-bold mb-1">Ferramenta em preparação</h3>
+          <p className="text-text-muted text-sm leading-relaxed">
+            Ao concluir este módulo, o <strong className="text-neon-cyan">Mapeamento de Identidade</strong> será liberado no menu lateral para você mapear sua assinatura eletromagnética e a transição Persona A → Persona B.
+          </p>
+        </div>
       </div>
 
       {/* Unlock Module 3 Button */}
@@ -40,6 +149,13 @@ export default function Module2() {
           </p>
         )}
       </div>
+
+      <VideoModal 
+        isOpen={!!activeVideo} 
+        onClose={() => setActiveVideo(null)} 
+        videoUrl={activeVideo?.url || ''} 
+        title={activeVideo?.title || ''} 
+      />
     </div>
   );
 }

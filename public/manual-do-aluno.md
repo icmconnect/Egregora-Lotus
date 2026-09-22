@@ -1,14 +1,14 @@
-# 🔮 Égrégora Lotus — Manual do Aluno e Guia de Uso Oficial
+# 🔮 Egrégora Lotus — Manual do Aluno e Guia de Uso Oficial
 > **Versão 1.0.0** • *Guia de Integração Neuro-Vibracional, Expansão Frequencial e Prática Diária*
 
-Bem-vindo ao **Manual de Instruções Oficial da Égrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
+Bem-vindo ao **Manual de Instruções Oficial da Egrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
 
 Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecossistema, os rituais biológicos de regulação vagal e as instruções técnicas necessárias para tirar o máximo proveito de sua plataforma quântica.
 
 ---
 
 ## 🗺️ Sumário Geral
-1. [Introdução à Égrégora Lotus](#1-introdução-à-égrégora-lotus)
+1. [Introdução à Egrégora Lotus](#1-introdução-à-égrégora-lotus)
 2. [A Landing Page Pública & Conexões Externas](#2-a-landing-page-pública--conexões-externas)
 3. [O Portal Quântico (Ritual de Entrada)](#3-o-portal-quântico-ritual-de-entrada)
 4. [Dashboard Principal & Interface de Navegação](#4-dashboard-principal--interface-de-navegação)
@@ -20,9 +20,9 @@ Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecoss
 
 ---
 
-## 1. Introdução à Égrégora Lotus
+## 1. Introdução à Egrégora Lotus
 
-A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
+A **Egrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
 
 ### 🌟 Propósito do Ecossistema
 * **Coerência Quântica:** Conectar as intenções mentais com as reações fisiológicas corporais, acelerando a transição de frequência da *Persona A* (antigos padrões limitantes) para a *Persona B* (o Eu idealizado e integrado).
@@ -37,11 +37,11 @@ A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma platafor
 
 ## 2. A Landing Page Pública & Conexões Externas
 
-A face pública da **Égrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
+A face pública da **Egrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  [Logo Lotus]  Égrégora Lotus          [Acessar Portal]│
+│  [Logo Lotus]  Egrégora Lotus          [Acessar Portal]│
 ├────────────────────────────────────────────────────────┤
 │                                                        │
 │               EXPANSÃO DE CONSCIÊNCIA                  │
@@ -60,7 +60,7 @@ A face pública da **Égrégora Lotus** foi estruturada como um convite estétic
 ### 💬 Suporte Via WhatsApp (Público)
 No canto inferior direito da Landing Page, há um botão flutuante estilizado do WhatsApp. Ele permite que visitantes tirem dúvidas sobre inscrições diretamente com a equipe de facilitadores.
 * **Mensagem Padrão de Envio:**
-  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Égrégora Lotus."*
+  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Egrégora Lotus."*
 
 ---
 
@@ -119,7 +119,7 @@ Localizado no cabeçalho superior (tanto em desktops quanto em barras de cabeça
 ### 💬 Suporte via WhatsApp (Interno para Alunos)
 Para usuários autenticados, o botão de suporte do WhatsApp envia dados customizados do aluno logado, agilizando o atendimento técnico e o acolhimento terapêutico.
 * **Mensagem Padrão de Envio:**
-  > *"Olá, sou aluno da Égrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
+  > *"Olá, sou aluno da Egrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
 
 ---
 
@@ -231,7 +231,7 @@ O ecossistema foi construído utilizando a tecnologia **PWA (Progressive Web App
 1. Abra o link da plataforma obrigatoriamente através do navegador nativo **Safari**.
 2. Na barra inferior do aparelho, clique no botão **Compartilhar** (ícone quadrado com uma seta apontando para cima: `[↑]`).
 3. Role as opções de compartilhamento para baixo até encontrar e clicar em **"Adicionar à Tela de Início"** (ícone com um sinal de mais `[+]`).
-4. Altere o nome para "Égrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
+4. Altere o nome para "Egrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
 5. O aplicativo estará na tela de aplicativos do seu iPhone, pronto para rodar em tela cheia sem barras de navegação!
 
 ---

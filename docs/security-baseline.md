@@ -1,6 +1,6 @@
 # Diretrizes de Segurança e Linha de Base (Security Baseline)
 
-Este documento define as diretrizes obrigatórias de segurança que devem ser respeitadas em futuras modificações de código e novas implementações no projeto **Égrégora Lotus**.
+Este documento define as diretrizes obrigatórias de segurança que devem ser respeitadas em futuras modificações de código e novas implementações no projeto **Egrégora Lotus**.
 
 ---
 

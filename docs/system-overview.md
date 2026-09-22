@@ -1,4 +1,4 @@
-# Visão Geral do Sistema - Égrégora Lotus
+# Visão Geral do Sistema - Egrégora Lotus
 
 ## Objetivo
 Plataforma quântica de transformação pessoal, focado em reprogramação neuro-vibracional.

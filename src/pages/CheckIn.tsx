@@ -5,6 +5,7 @@ import { CheckCircle, SlidersHorizontal, Sparkles, HeartPulse, ShieldCheck, Shar
 import { format } from 'date-fns';
 import { generateQuantumInsight } from '../lib/gemini';
 import DecreeCardModal from '../components/DecreeCardModal';
+import BackButton from '../components/BackButton';
 
 export default function CheckIn() {
   const { addCheckIn, userLevel } = useAppContext();
@@ -103,9 +104,9 @@ export default function CheckIn() {
       <div className="space-y-8 animate-in fade-in duration-500 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-[60vh]">
         <div className="w-full bg-quantum-card border border-quantum-border rounded-3xl p-8 text-center relative overflow-hidden">
           <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[radial-gradient(ellipse_at_center,rgba(0,242,255,0.1)_0%,transparent_50%)] pointer-events-none" />
-          <Sparkles className="w-12 h-12 text-[#00f2ff] mx-auto mb-6" />
-          <h2 className="text-2xl font-display font-bold mb-4">Mentor Quântico</h2>
-          <div className="text-white/80 whitespace-pre-wrap text-left bg-white/5 p-6 rounded-xl text-sm italic border border-white/10 mb-8">
+          <Sparkles className="w-12 h-12 text-neon-cyan mx-auto mb-6" />
+          <h2 className="text-2xl font-display font-bold mb-4 text-text-main">Mentor Quântico</h2>
+          <div className="text-text-main whitespace-pre-wrap text-left bg-overlay-soft p-6 rounded-xl text-sm italic border border-quantum-border mb-8">
             {insight}
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
@@ -118,7 +119,7 @@ export default function CheckIn() {
             </button>
             <button 
               onClick={finish}
-              className="flex-1 py-4 bg-white text-black hover:bg-white/90 rounded-xl font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-4 bg-neon-cyan text-quantum-bg hover:bg-gold-amber rounded-xl font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <CheckCircle className="w-5 h-5" />
               Integrar e Concluir
@@ -138,27 +139,28 @@ export default function CheckIn() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-2xl mx-auto">
+      <BackButton />
       <header className="mb-6 text-center space-y-2">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neon-cyan/10 border border-neon-cyan/30 text-neon-cyan text-xs font-mono font-medium">
           <ShieldCheck className="w-3.5 h-3.5" />
           <span>{levelInfo.badge}</span>
         </div>
-        <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight">{levelInfo.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-text-main">{levelInfo.title}</h1>
         <p className="text-text-muted">Ajuste Frequencial • {today}</p>
       </header>
 
       {userLevel === 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="bg-gold-amber/10 border border-gold-amber/30 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <HeartPulse className="w-6 h-6 text-amber-400 shrink-0" />
-            <p className="text-xs md:text-sm text-amber-200">
+            <HeartPulse className="w-6 h-6 text-gold-amber shrink-0" />
+            <p className="text-xs md:text-sm text-text-main">
               Sentindo estresse ou agitação no corpo? Faça 1 minuto de Respiração SOS antes de preencher.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate('/app/meditacao')}
-            className="shrink-0 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs rounded-xl transition-colors"
+            className="shrink-0 px-3 py-1.5 bg-gold-amber hover:opacity-90 text-quantum-bg font-semibold text-xs rounded-xl transition-colors cursor-pointer"
           >
             Acessar SOS
           </button>
@@ -174,7 +176,7 @@ export default function CheckIn() {
           {/* P - Pensamento */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-lg font-medium text-white flex items-center gap-2">
+              <label className="text-lg font-medium text-text-main flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-neon-cyan/20 text-neon-cyan flex items-center justify-center font-display font-bold text-sm">P</span>
                 {levelInfo.pLabel}
               </label>
@@ -191,7 +193,7 @@ export default function CheckIn() {
           {/* C - Comportamento */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-lg font-medium text-white flex items-center gap-2">
+              <label className="text-lg font-medium text-text-main flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-gold-amber/20 text-gold-amber flex items-center justify-center font-display font-bold text-sm">C</span>
                 {levelInfo.cLabel}
               </label>
@@ -208,7 +210,7 @@ export default function CheckIn() {
           {/* S - Sentimento */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-lg font-medium text-white flex items-center gap-2">
+              <label className="text-lg font-medium text-text-main flex items-center gap-2">
                 <span className="w-8 h-8 rounded-full bg-violet-purple/20 text-violet-purple flex items-center justify-center font-display font-bold text-sm">S</span>
                 {levelInfo.sLabel}
               </label>
@@ -222,7 +224,7 @@ export default function CheckIn() {
             />
           </div>
 
-          <div className="pt-6 border-t border-white/10 space-y-6">
+          <div className="pt-6 border-t border-quantum-border space-y-6">
             <div>
               <label className="block text-sm font-medium text-text-muted mb-4">
                 Qual ação consciente/alinhada você tomou hoje?
@@ -231,7 +233,7 @@ export default function CheckIn() {
                 required
                 value={decision}
                 onChange={(e) => setDecision(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30 h-24 resize-none"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan h-24 resize-none"
                 placeholder={levelInfo.actionPlaceholder}
               />
             </div>
@@ -244,7 +246,7 @@ export default function CheckIn() {
                 required
                 value={gratitude}
                 onChange={(e) => setGratitude(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30 h-24 resize-none"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan h-24 resize-none"
                 placeholder="Ex: Sou grato por ter saúde, paz interior e novas oportunidades de crescimento..."
               />
             </div>
@@ -257,14 +259,14 @@ export default function CheckIn() {
                 required
                 value={intentions}
                 onChange={(e) => setIntentions(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30 h-24 resize-none"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan h-24 resize-none"
                 placeholder="Ex: Minha intenção hoje é ser a calma que preserva o equilíbrio em qualquer situação..."
               />
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 space-y-6">
-            <h3 className="text-xl font-display font-bold text-[#00f2ff] flex items-center gap-2">
+          <div className="pt-6 border-t border-quantum-border space-y-6">
+            <h3 className="text-xl font-display font-bold text-neon-cyan flex items-center gap-2">
               <Sparkles className="w-5 h-5" />
               Diário de Gratidão Quântica
             </h3>
@@ -276,7 +278,7 @@ export default function CheckIn() {
                 required
                 value={quantumGratitude1}
                 onChange={(e) => setQuantumGratitude1(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan"
                 placeholder="1. Minha primeira intenção/gratidão..."
               />
               <input 
@@ -284,7 +286,7 @@ export default function CheckIn() {
                 required
                 value={quantumGratitude2}
                 onChange={(e) => setQuantumGratitude2(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan"
                 placeholder="2. Minha segunda intenção/gratidão..."
               />
               <input 
@@ -292,7 +294,7 @@ export default function CheckIn() {
                 required
                 value={quantumGratitude3}
                 onChange={(e) => setQuantumGratitude3(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-white/30"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-4 text-text-main focus:outline-none focus:border-neon-cyan"
                 placeholder="3. Minha terceira intenção/gratidão..."
               />
             </div>
@@ -301,7 +303,7 @@ export default function CheckIn() {
           <button 
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 bg-white text-black hover:bg-white/90 rounded-xl font-medium transition-all flex items-center justify-center gap-2 text-lg disabled:opacity-50"
+            className="w-full py-4 bg-neon-cyan text-quantum-bg hover:bg-gold-amber rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-lg disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <span className="animate-pulse">Sincronizando com o Campo...</span>

@@ -16,6 +16,7 @@ import {
   Filter
 } from 'lucide-react';
 import BeliefMatrixGraph from '../components/BeliefMatrixGraph';
+import BackButton from '../components/BackButton';
 import { 
   AreaChart, 
   Area, 
@@ -188,10 +189,11 @@ export default function History() {
 
   return (
     <div className="space-y-6 md:space-y-8 animate-in fade-in duration-500 max-w-5xl mx-auto px-4 pb-16">
+      <BackButton />
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-6">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-quantum-border pb-6">
         <div>
-          <h1 className="text-2xl md:text-4xl font-display font-bold tracking-tight mb-2 text-white">
+          <h1 className="text-2xl md:text-4xl font-display font-bold tracking-tight mb-2 text-text-main">
             Histórico & Evolução Frequencial
           </h1>
           <p className="text-text-muted text-sm md:text-base">
@@ -221,7 +223,7 @@ export default function History() {
 
           <button 
             onClick={() => window.print()}
-            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-overlay-soft hover:bg-overlay-medium text-text-main border border-quantum-border rounded-xl transition-colors text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <Calendar className="w-3.5 h-3.5 text-neon-cyan" />
             <span>Imprimir PDF</span>
@@ -234,7 +236,7 @@ export default function History() {
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
           <span className="text-[10px] uppercase tracking-wider text-text-muted mb-1 font-semibold">Coerência Média</span>
           <div className="text-2xl font-display font-bold text-neon-cyan">{stats.avgCoherence}%</div>
-          <span className="text-[10px] text-white/40 mt-1">Geral no período</span>
+          <span className="text-[10px] text-text-muted mt-1">Geral no período</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
@@ -246,19 +248,19 @@ export default function History() {
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
           <span className="text-[10px] uppercase tracking-wider text-[#00f2ff] mb-1 font-semibold">Pensamento (P)</span>
           <div className="text-2xl font-display font-bold text-[#00f2ff]">{stats.avgP}</div>
-          <span className="text-[10px] text-white/40 mt-1">Média / 10</span>
+          <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
           <span className="text-[10px] uppercase tracking-wider text-[#bc13fe] mb-1 font-semibold">Sentimento (C)</span>
           <div className="text-2xl font-display font-bold text-[#bc13fe]">{stats.avgC}</div>
-          <span className="text-[10px] text-white/40 mt-1">Média / 10</span>
+          <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
           <span className="text-[10px] uppercase tracking-wider text-[#fb923c] mb-1 font-semibold">Sabedoria (S)</span>
           <div className="text-2xl font-display font-bold text-[#fb923c]">{stats.avgS}</div>
-          <span className="text-[10px] text-white/40 mt-1">Média / 10</span>
+          <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center col-span-2 sm:col-span-1">
@@ -274,15 +276,15 @@ export default function History() {
       {/* Main Interactive Recharts Chart Panel */}
       <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 md:p-6 space-y-5">
         {/* Chart Controls Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-quantum-border pb-4">
           {/* Chart Type Selector */}
-          <div className="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-full md:w-auto">
+          <div className="flex p-1 bg-overlay-soft rounded-2xl border border-quantum-border w-full md:w-auto">
             <button
               onClick={() => setChartType('coherence')}
-              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 chartType === 'coherence'
-                  ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                  : 'text-text-muted hover:text-white'
+                  ? 'bg-overlay-medium text-text-main shadow-sm border border-quantum-border'
+                  : 'text-text-muted hover:text-text-main'
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5 text-neon-cyan" />
@@ -291,10 +293,10 @@ export default function History() {
 
             <button
               onClick={() => setChartType('triad')}
-              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 chartType === 'triad'
-                  ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                  : 'text-text-muted hover:text-white'
+                  ? 'bg-overlay-medium text-text-main shadow-sm border border-quantum-border'
+                  : 'text-text-muted hover:text-text-main'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5 text-violet-purple" />
@@ -303,10 +305,10 @@ export default function History() {
 
             <button
               onClick={() => setChartType('distribution')}
-              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 md:flex-none px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 chartType === 'distribution'
-                  ? 'bg-white/15 text-white shadow-sm border border-white/10'
-                  : 'text-text-muted hover:text-white'
+                  ? 'bg-overlay-medium text-text-main shadow-sm border border-quantum-border'
+                  : 'text-text-muted hover:text-text-main'
               }`}
             >
               <Layers className="w-3.5 h-3.5 text-amber-400" />
@@ -315,16 +317,16 @@ export default function History() {
           </div>
 
           {/* Time Range Selector */}
-          <div className="flex items-center gap-1.5 self-end md:self-auto bg-black/30 p-1 rounded-xl border border-white/5">
+          <div className="flex items-center gap-1.5 self-end md:self-auto bg-overlay-soft p-1 rounded-xl border border-quantum-border">
             <Filter className="w-3.5 h-3.5 text-text-muted ml-2 mr-1 hidden sm:inline" />
             {(['7d', '30d', '90d', 'all'] as TimeRange[]).map((range) => (
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                   timeRange === range
                     ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40'
-                    : 'text-text-muted hover:text-white'
+                    : 'text-text-muted hover:text-text-main'
                 }`}
               >
                 {range === 'all' ? 'Tudo' : range}
@@ -335,10 +337,10 @@ export default function History() {
 
         {/* Recharts Canvas */}
         {chartData.length === 0 ? (
-          <div className="py-16 text-center text-xs text-text-muted bg-black/20 rounded-2xl border border-white/5 space-y-2">
-            <Activity className="w-8 h-8 text-white/20 mx-auto" />
-            <p className="font-semibold text-white/70">Nenhum registro encontrado para este período.</p>
-            <p className="text-[11px] text-white/40 max-w-sm mx-auto">
+          <div className="py-16 text-center text-xs text-text-muted bg-overlay-soft rounded-2xl border border-quantum-border space-y-2">
+            <Activity className="w-8 h-8 text-text-muted mx-auto" />
+            <p className="font-semibold text-text-main">Nenhum registro encontrado para este período.</p>
+            <p className="text-[11px] text-text-muted max-w-sm mx-auto">
               Realize check-ins diários na aba P+C+S para alimentar seu gráfico de evolução frequencial.
             </p>
           </div>
@@ -353,16 +355,16 @@ export default function History() {
                       <stop offset="95%" stopColor="#bc13fe" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
-                  <XAxis dataKey="dateFormatted" stroke="#ffffff40" fontSize={11} tickLine={false} />
-                  <YAxis domain={[0, 100]} stroke="#ffffff40" fontSize={11} tickLine={false} unit="%" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--quantum-border)" />
+                  <XAxis dataKey="dateFormatted" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis domain={[0, 100]} stroke="var(--text-secondary)" fontSize={11} tickLine={false} unit="%" />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="bg-black/90 border border-quantum-border p-3.5 rounded-2xl text-xs space-y-1.5 shadow-2xl backdrop-blur-md">
-                            <p className="font-bold text-white border-b border-white/10 pb-1 flex items-center justify-between gap-4">
+                          <div className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl text-xs space-y-1.5 shadow-2xl backdrop-blur-md">
+                            <p className="font-bold text-text-main border-b border-quantum-border pb-1 flex items-center justify-between gap-4">
                               <span>{data.dateFormatted}</span>
                               <span className="text-neon-cyan">{data.coherence}% Coerência</span>
                             </p>
@@ -372,7 +374,7 @@ export default function History() {
                               <span className="text-[#fb923c]">S: {data.scoreS}/10</span>
                             </div>
                             {data.decision && (
-                              <p className="text-white/80 text-[11px] italic pt-1 border-t border-white/10">
+                              <p className="text-text-main text-[11px] italic pt-1 border-t border-quantum-border">
                                 "{data.decision}"
                               </p>
                             )}
@@ -396,16 +398,16 @@ export default function History() {
                 </AreaChart>
               ) : chartType === 'triad' ? (
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
-                  <XAxis dataKey="dateFormatted" stroke="#ffffff40" fontSize={11} tickLine={false} />
-                  <YAxis domain={[0, 10]} stroke="#ffffff40" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--quantum-border)" />
+                  <XAxis dataKey="dateFormatted" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis domain={[0, 10]} stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="bg-black/90 border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
-                            <p className="font-bold text-white border-b border-white/10 pb-1">{data.dateFormatted}</p>
+                          <div className="bg-quantum-card border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
+                            <p className="font-bold text-text-main border-b border-quantum-border pb-1">{data.dateFormatted}</p>
                             <p className="text-[#00f2ff]">🧠 Pensamento (P): <strong>{data.scoreP}/10</strong></p>
                             <p className="text-[#bc13fe]">❤️ Sentimento (C): <strong>{data.scoreC}/10</strong></p>
                             <p className="text-[#fb923c]">⚡ Sabedoria (S): <strong>{data.scoreS}/10</strong></p>
@@ -422,15 +424,15 @@ export default function History() {
                 </BarChart>
               ) : (
                 <BarChart data={distributionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" />
-                  <XAxis dataKey="name" stroke="#ffffff60" fontSize={11} tickLine={false} />
-                  <YAxis allowDecimals={false} stroke="#ffffff40" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--quantum-border)" />
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <YAxis allowDecimals={false} stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                          <div className="bg-black/90 border border-quantum-border p-3 rounded-xl text-xs font-bold text-white">
+                          <div className="bg-quantum-card border border-quantum-border p-3 rounded-xl text-xs font-bold text-text-main">
                             {data.name}: {data.total} check-in(s)
                           </div>
                         );
@@ -453,29 +455,29 @@ export default function History() {
       {/* Check-In Timeline List & Search */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-bold text-white flex items-center gap-2">
+          <h2 className="text-xl font-display font-bold text-text-main flex items-center gap-2">
             <Zap className="w-5 h-5 text-neon-cyan" />
             <span>Diário Temporal de Check-ins</span>
           </h2>
 
           {/* Search Box */}
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Buscar intenções ou palavras..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-neon-cyan/50"
+              className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50"
             />
           </div>
         </div>
 
         <div className="space-y-4">
           {sortedCheckInsDesc.length === 0 ? (
-            <div className="text-center p-12 bg-white/5 border border-white/10 rounded-3xl text-text-muted">
-              <Calendar className="w-10 h-10 mx-auto mb-3 text-white/30" />
-              <p className="text-sm text-white/70">Nenhum registro encontrado para o filtro selecionado.</p>
+            <div className="text-center p-12 bg-overlay-soft border border-quantum-border rounded-3xl text-text-muted">
+              <Calendar className="w-10 h-10 mx-auto mb-3 text-text-muted" />
+              <p className="text-sm text-text-main">Nenhum registro encontrado para o filtro selecionado.</p>
             </div>
           ) : (
             sortedCheckInsDesc.map((checkin) => {
@@ -489,12 +491,12 @@ export default function History() {
               return (
                 <div 
                   key={checkin.id} 
-                  className="bg-quantum-card border border-quantum-border hover:border-white/20 transition-all rounded-3xl p-5 md:p-6 flex flex-col md:flex-row gap-5 relative overflow-hidden"
+                  className="bg-quantum-card border border-quantum-border hover:border-neon-cyan/40 transition-all rounded-3xl p-5 md:p-6 flex flex-col md:flex-row gap-5 relative overflow-hidden"
                 >
                   {/* Coherence & Triad Badge */}
-                  <div className="flex-shrink-0 flex flex-col items-center justify-center w-full md:w-32 bg-black/40 rounded-2xl p-4 border border-white/5">
+                  <div className="flex-shrink-0 flex flex-col items-center justify-center w-full md:w-32 bg-overlay-soft rounded-2xl p-4 border border-quantum-border">
                     <div className="text-3xl font-display font-bold text-neon-cyan mb-0.5">{checkin.coherence}%</div>
-                    <div className="text-[10px] uppercase tracking-widest text-white/50 text-center font-semibold">Coerência</div>
+                    <div className="text-[10px] uppercase tracking-widest text-text-muted text-center font-semibold">Coerência</div>
                     
                     <div className="flex gap-2 mt-3 text-xs font-bold font-mono">
                       <span className="text-[#00f2ff]">P:{checkin.scoreP}</span>
@@ -506,7 +508,7 @@ export default function History() {
                   {/* Content Body */}
                   <div className="flex-1 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-white/50 flex items-center gap-1.5">
+                      <span className="text-xs font-medium text-text-muted flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-neon-cyan/70" />
                         <span>{formattedDate}</span>
                       </span>
@@ -515,21 +517,21 @@ export default function History() {
                     {checkin.decision && (
                       <div>
                         <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#bc13fe] mb-1">Ação Alinhada</h4>
-                        <p className="text-white/90 text-sm leading-relaxed">{checkin.decision}</p>
+                        <p className="text-text-main text-sm leading-relaxed">{checkin.decision}</p>
                       </div>
                     )}
                     
                     {checkin.gratitude && (
                       <div>
                         <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#fb923c] mb-1">Gratidão do Dia</h4>
-                        <p className="text-white/80 text-sm leading-relaxed">{checkin.gratitude}</p>
+                        <p className="text-text-main text-sm leading-relaxed">{checkin.gratitude}</p>
                       </div>
                     )}
                     
                     {checkin.intentions && (
                       <div>
                         <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#00f2ff] mb-1">Intenção</h4>
-                        <p className="text-white/80 text-sm leading-relaxed">{checkin.intentions}</p>
+                        <p className="text-text-main text-sm leading-relaxed">{checkin.intentions}</p>
                       </div>
                     )}
                   </div>

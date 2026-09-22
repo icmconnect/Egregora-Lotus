@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { db, auth } from '../lib/firebase';
-import { collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
+import { setDoc, arrayUnion, arrayRemove, collection, onSnapshot, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAppContext } from '../context/AppContext';
 import { UserPlan, UserStatus, UserProfileData, AppState } from '../types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone, Image as ImageIcon } from 'lucide-react';
+import { Search, Edit, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone, Image as ImageIcon, Headphones } from 'lucide-react';
 import { calculateInactivityMetrics } from '../lib/quantumDecay';
 import { PersonaTransitionChart } from '../components/PersonaTransitionChart';
 import { NotificationBroadcast } from '../components/NotificationBroadcast';
 import { CoverManager } from '../components/CoverManager';
+import { MeditationCoverManager } from '../components/MeditationCoverManager';
+import BackButton from '../components/BackButton';
 
 const MASTER_ADMIN_EMAILS = [
   'gustavomacedo.consultor@gmail.com',
@@ -32,13 +34,15 @@ export default function Admin() {
   // Filters & Search
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState<'users' | 'broadcast' | 'inactivity' | 'covers'>(
-    initialTab === 'covers' ? 'covers' : initialTab === 'broadcast' ? 'broadcast' : initialTab === 'inactivity' ? 'inactivity' : 'users'
+  const [activeTab, setActiveTab] = useState<'users' | 'broadcast' | 'inactivity' | 'covers' | 'meditation-covers' | 'meditation_covers'>(
+    (initialTab === 'meditation-covers' || initialTab === 'meditation_covers') ? 'meditation-covers' : initialTab === 'covers' ? 'covers' : initialTab === 'broadcast' ? 'broadcast' : initialTab === 'inactivity' ? 'inactivity' : 'users'
   );
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam === 'covers' || tabParam === 'broadcast' || tabParam === 'inactivity' || tabParam === 'users') {
+    if (tabParam === 'meditation-covers' || tabParam === 'meditation_covers') {
+      setActiveTab('meditation-covers');
+    } else if (tabParam === 'covers' || tabParam === 'broadcast' || tabParam === 'inactivity' || tabParam === 'users') {
       setActiveTab(tabParam as any);
     }
   }, [searchParams]);
@@ -86,7 +90,7 @@ export default function Admin() {
     if (!reportUser || !reportUser.profile) return;
     const p = reportUser.profile;
 
-    const message = `✨ *Lembrete Frequencial - Égrégora Lotus*
+    const message = `✨ *Lembrete Frequencial - Egrégora Lotus*
 
 Olá, *${p.displayName}*! Tudo bem? 🌟
 
@@ -97,7 +101,7 @@ Lembre-se de que a constância é a chave para cristalizar sua Persona B e não 
 Acesse o aplicativo agora para reancorar seu alinhamento:
 https://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app
 
-Um abraço vibracional da equipe Égrégora Lotus!⚡`;
+Um abraço vibracional da equipe Egrégora Lotus!⚡`;
 
     navigator.clipboard.writeText(message);
     setCopiedReminder(true);
@@ -145,7 +149,7 @@ Status: ${p.status || 'Ativo'}
 ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento'}
 
 ---
-Égrégora Lotus - Gestão Frequencial`;
+Egrégora Lotus - Gestão Frequencial`;
 
     navigator.clipboard.writeText(text);
     setCopiedReport(true);
@@ -351,11 +355,21 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-6xl mx-auto px-4 pb-12">
+      <BackButton
+        onBack={() => {
+          if (activeTab !== 'users') {
+            setActiveTab('users');
+          } else {
+            navigate('/app');
+          }
+        }}
+        label={activeTab !== 'users' ? 'Voltar para Gestão de Alunos' : 'Voltar ao Painel'}
+      />
       {/* Page Header */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-quantum-border pb-6">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-white">Painel de Gestão Administrativa</h1>
+            <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight text-text-main">Painel de Gestão Administrativa</h1>
             <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
               👑 Admin Master
             </span>
@@ -377,20 +391,20 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
       </header>
 
       {error && (
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl text-sm text-red-200 flex items-center gap-3">
-          <ShieldAlert className="w-5 h-5 text-red-400 shrink-0" />
+        <div className="p-4 bg-danger-red/10 border border-danger-red/20 rounded-2xl text-sm text-danger-red flex items-center gap-3">
+          <ShieldAlert className="w-5 h-5 text-danger-red shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Admin Menu Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-quantum-border pb-4">
         <button
           onClick={() => setActiveTab('users')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'users'
               ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
-              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+              : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -402,7 +416,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'broadcast'
               ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
-              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+              : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
           <Megaphone className="w-4 h-4 text-neon-cyan" />
@@ -417,10 +431,10 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'inactivity'
               ? 'bg-gradient-to-r from-amber-600 to-red-600 text-white shadow-lg shadow-amber-600/20'
-              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+              : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
-          <AlertTriangle className="w-4 h-4 text-amber-400" />
+          <AlertTriangle className="w-4 h-4 text-gold-amber" />
           <span>Inatividade & Lembretes ({users.filter(u => calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0).hasInactivityAlert).length})</span>
         </button>
 
@@ -432,11 +446,26 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'covers'
               ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
-              : 'bg-white/5 hover:bg-white/10 text-white/70 hover:text-white'
+              : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
           <ImageIcon className="w-4 h-4 text-neon-cyan" />
           <span>Upload de Capas dos Vídeos 📸</span>
+        </button>
+        
+        <button
+          onClick={() => {
+            setActiveTab('meditation-covers');
+            setSearchParams({ tab: 'meditation-covers' });
+          }}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            activeTab === 'meditation-covers' || activeTab === 'meditation_covers'
+              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
+          }`}
+        >
+          <Headphones className="w-4 h-4 text-neon-cyan" />
+          <span>Capas das Meditações 🧘</span>
         </button>
       </div>
 
@@ -446,8 +475,14 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           <CoverManager />
         </div>
       )}
+      
+      {/* Tab Meditação: Gestão de Capas das Meditações */}
+      {(activeTab === 'meditation-covers' || activeTab === 'meditation_covers') && (
+        <div className="space-y-6">
+          <MeditationCoverManager />
+        </div>
+      )}
 
-      {/* Tab 2: Enviar Avisos aos Alunos */}
       {activeTab === 'broadcast' && (
         <div className="space-y-6">
           <NotificationBroadcast />
@@ -463,7 +498,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                 <AlertTriangle className="w-6 h-6 animate-pulse" />
               </div>
               <div>
-                <h2 className="text-xl font-display font-bold text-white">Alunos com Alerta de Inatividade</h2>
+                <h2 className="text-xl font-display font-bold text-text-main">Alunos com Alerta de Inatividade</h2>
                 <p className="text-xs text-text-muted">Alunos com mais de 2 dias sem acesso sofrem declínio gradual de coerência no Salto Quântico.</p>
               </div>
             </div>
@@ -473,9 +508,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
               if (inactiveUsers.length === 0) {
                 return (
-                  <div className="p-8 text-center bg-black/20 rounded-2xl border border-white/5 space-y-2">
-                    <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                    <p className="text-sm font-bold text-white">Nenhum aluno inativo no momento!</p>
+                  <div className="p-8 text-center bg-overlay-soft rounded-2xl border border-quantum-border space-y-2">
+                    <CheckCircle2 className="w-8 h-8 text-success-green mx-auto" />
+                    <p className="text-sm font-bold text-text-main">Nenhum aluno inativo no momento!</p>
                     <p className="text-xs text-text-muted">Todos os alunos estão ativos e mantendo a constância do campo frequencial.</p>
                   </div>
                 );
@@ -486,27 +521,27 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                   {inactiveUsers.map((u) => {
                     const inact = calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0);
                     return (
-                      <div key={u.id} className="bg-black/40 border border-amber-500/30 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div key={u.id} className="bg-quantum-elevated border border-amber-500/30 p-4 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-white text-sm">{u.displayName}</span>
+                            <span className="font-bold text-text-main text-sm">{u.displayName}</span>
                             <span className="text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded font-bold">
                               {inact.daysInactive} dias sem acesso
                             </span>
-                            <span className="text-[10px] font-mono bg-red-500/20 text-red-300 border border-red-500/40 px-2 py-0.5 rounded font-bold">
+                            <span className="text-[10px] font-mono bg-danger-red/20 text-danger-red border border-danger-red/40 px-2 py-0.5 rounded font-bold">
                               Perda: -{inact.decayPercent}%
                             </span>
                           </div>
-                          <p className="text-xs text-white/50 font-mono mt-0.5">{u.email} {u.phone ? `• ${u.phone}` : ''}</p>
-                          <p className="text-xs text-amber-200/90 mt-1">
-                            Coerência original: <strong>{u.avgCoherence || 0}%</strong> ➔ Coerência após declínio: <strong className="text-amber-400">{inact.effectiveCoherence}%</strong>
+                          <p className="text-xs text-text-muted font-mono mt-0.5">{u.email} {u.phone ? `• ${u.phone}` : ''}</p>
+                          <p className="text-xs text-amber-400/90 mt-1">
+                            Coerência original: <strong>{u.avgCoherence || 0}%</strong> ➔ Coerência após declínio: <strong className="text-gold-amber">{inact.effectiveCoherence}%</strong>
                           </p>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handleOpenReport(u)}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition-all cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neon-cyan/15 hover:bg-neon-cyan/25 border border-neon-cyan/30 text-neon-cyan text-xs font-bold transition-all cursor-pointer"
                           >
                             <FileText className="w-3.5 h-3.5" />
                             <span>Ver Relatório</span>
@@ -514,11 +549,11 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
                           <button
                             onClick={() => {
-                              const message = `✨ *Lembrete Frequencial - Égrégora Lotus*\n\nOlá, *${u.displayName}*! Tudo bem? 🌟\n\nPassando para te lembrar da sua jornada de transformação. Notamos que você está há *${inact.daysInactive} dias* sem registrar suas frequências e seu Salto Quântico teve uma retração de -${inact.decayPercent}%.\n\nAcesse o aplicativo para reancorar sua Persona B hoje:\nhttps://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app\n\nUm abraço vibracional!⚡`;
+                              const message = `✨ *Lembrete Frequencial - Egrégora Lotus*\n\nOlá, *${u.displayName}*! Tudo bem? 🌟\n\nPassando para te lembrar da sua jornada de transformação. Notamos que você está há *${inact.daysInactive} dias* sem registrar suas frequências e seu Salto Quântico teve uma retração de -${inact.decayPercent}%.\n\nAcesse o aplicativo para reancorar sua Persona B hoje:\nhttps://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app\n\nUm abraço vibracional!⚡`;
                               navigator.clipboard.writeText(message);
                               alert(`Mensagem copiada para o WhatsApp de ${u.displayName}!`);
                             }}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-success-green/20 hover:bg-success-green/30 border border-success-green/40 text-success-green text-xs font-bold transition-all cursor-pointer"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
                             <span>Copiar WhatsApp</span>
@@ -542,9 +577,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
             <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
               <div>
                 <p className="text-xs text-text-muted font-medium">Total de Usuários</p>
-                <p className="text-2xl font-bold font-display text-white mt-0.5">{users.length}</p>
+                <p className="text-2xl font-bold font-display text-text-main mt-0.5">{users.length}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-violet-purple/20 border border-violet-purple/30 flex items-center justify-center text-violet-300">
+              <div className="w-10 h-10 rounded-xl bg-violet-purple/20 border border-violet-purple/30 flex items-center justify-center text-violet-purple">
                 <Users className="w-5 h-5" />
               </div>
             </div>
@@ -552,9 +587,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
             <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
               <div>
                 <p className="text-xs text-text-muted font-medium">Assinaturas Ativas</p>
-                <p className="text-2xl font-bold font-display text-emerald-400 mt-0.5">{activeCount}</p>
+                <p className="text-2xl font-bold font-display text-success-green mt-0.5">{activeCount}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300">
+              <div className="w-10 h-10 rounded-xl bg-success-green/20 border border-success-green/30 flex items-center justify-center text-success-green">
                 <UserCheck className="w-5 h-5" />
               </div>
             </div>
@@ -562,9 +597,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
             <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
               <div>
                 <p className="text-xs text-text-muted font-medium">Bloqueados</p>
-                <p className="text-2xl font-bold font-display text-red-400 mt-0.5">{blockedCount}</p>
+                <p className="text-2xl font-bold font-display text-danger-red mt-0.5">{blockedCount}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/30 flex items-center justify-center text-red-300">
+              <div className="w-10 h-10 rounded-xl bg-danger-red/20 border border-danger-red/30 flex items-center justify-center text-danger-red">
                 <Ban className="w-5 h-5" />
               </div>
             </div>
@@ -572,9 +607,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
             <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex items-center justify-between">
               <div>
                 <p className="text-xs text-text-muted font-medium">Pendentes</p>
-                <p className="text-2xl font-bold font-display text-amber-400 mt-0.5">{pendingCount}</p>
+                <p className="text-2xl font-bold font-display text-gold-amber mt-0.5">{pendingCount}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300">
+              <div className="w-10 h-10 rounded-xl bg-gold-amber/20 border border-gold-amber/30 flex items-center justify-center text-gold-amber">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
             </div>
@@ -583,18 +618,18 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
           {/* Search and Filter Controls */}
           <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Buscar por nome, email ou telefone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50 placeholder-white/30"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-10 pr-4 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 placeholder-text-muted"
               />
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-              <span className="text-xs text-white/50 font-medium shrink-0">Status:</span>
+              <span className="text-xs text-text-muted font-medium shrink-0">Status:</span>
               {(['Todos', 'Ativo', 'Bloqueado', 'Pendente'] as const).map((st) => (
                 <button
                   key={st}
@@ -602,7 +637,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     statusFilter === st
                       ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40'
-                      : 'bg-white/5 text-text-muted hover:bg-white/10'
+                      : 'bg-overlay-soft text-text-muted hover:bg-overlay-medium hover:text-text-main'
                   }`}
                 >
                   {st}
@@ -614,27 +649,27 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
       {/* Main Table */}
       {loading ? (
         <div className="text-center p-12 bg-quantum-card border border-quantum-border rounded-3xl">
-          <p className="text-white/50 animate-pulse">Sintonizando lista de usuários do Firestore...</p>
+          <p className="text-text-muted animate-pulse">Sintonizando lista de usuários do Firestore...</p>
         </div>
       ) : !error && (
         <div className="bg-quantum-card border border-quantum-border rounded-3xl overflow-hidden shadow-2xl">
           {filteredUsers.length === 0 ? (
-            <div className="text-center p-12 text-white/40">
+            <div className="text-center p-12 text-text-muted">
               Nenhum usuário encontrado para os filtros selecionados.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.03]">
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Usuário</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Contato</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Último Login</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Plano de Assinatura</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Progresso</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Status</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50">Equipe</th>
-                    <th className="p-4 text-xs font-mono uppercase text-white/50 text-right">Ações</th>
+                  <tr className="border-b border-quantum-border bg-overlay-soft">
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Usuário</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Contato</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Último Login</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Plano de Assinatura</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Progresso</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Status</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted">Equipe</th>
+                    <th className="p-4 text-xs font-mono uppercase text-text-muted text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -642,10 +677,10 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                     const isMaster = isUserAdmin(u);
 
                     return (
-                      <tr key={u.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                      <tr key={u.id} className="border-b border-quantum-border/60 hover:bg-overlay-soft transition-colors">
                         {/* User Display Name & Badges */}
                         <td className="p-4">
-                          <div className="font-semibold text-white text-sm flex items-center gap-2">
+                          <div className="font-semibold text-text-main text-sm flex items-center gap-2">
                             {u.displayName}
                             {isMaster && (
                               <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">
@@ -653,15 +688,15 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-white/50 font-mono mt-0.5 break-all">{u.email}</div>
+                          <div className="text-xs text-text-muted font-mono mt-0.5 break-all">{u.email}</div>
                         </td>
 
                         {/* Contact */}
-                        <td className="p-4 text-xs text-white/70">
+                        <td className="p-4 text-xs text-text-muted">
                           {u.phone ? (
-                            <span className="font-mono text-emerald-300">{u.phone}</span>
+                            <span className="font-mono text-emerald-400">{u.phone}</span>
                           ) : (
-                            <span className="text-white/30 italic">Não informado</span>
+                            <span className="text-text-muted italic">Não informado</span>
                           )}
                         </td>
 
@@ -671,12 +706,12 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                             const inactivity = calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0);
                             return (
                               <div className="flex flex-col gap-1 items-start">
-                                <span className="font-mono text-amber-300 font-medium bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-md inline-block">
+                                <span className="font-mono text-gold-amber font-medium bg-gold-amber/10 border border-gold-amber/20 px-2 py-1 rounded-md inline-block">
                                   {formatLastLogin(u.lastLoginAt)}
                                 </span>
                                 {inactivity.hasInactivityAlert && (
-                                  <span className="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1 animate-pulse">
-                                    <AlertTriangle className="w-3 h-3 text-amber-400" />
+                                  <span className="text-[10px] font-mono font-bold text-gold-amber bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 rounded flex items-center gap-1 animate-pulse">
+                                    <AlertTriangle className="w-3 h-3 text-gold-amber" />
                                     Inativo há {inactivity.daysInactive}d (-{inactivity.decayPercent}%)
                                   </span>
                                 )}
@@ -690,7 +725,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                           <select
                             value={u.plan || 'Plano Básico'}
                             onChange={(e) => handleUpdatePlan(u.id, e.target.value as UserPlan)}
-                            className="bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-neon-cyan/50 font-medium cursor-pointer w-full"
+                            className="bg-quantum-bg border border-quantum-border rounded-lg px-2.5 py-1.5 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50 font-medium cursor-pointer w-full"
                           >
                             <option value="Plano Básico">Básico</option>
                             <option value="Plano Intermediário">Intermediário</option>
@@ -701,16 +736,16 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                         {/* Progress / Activity Summary */}
                         <td className="p-4 text-xs">
                           <div className="flex flex-col gap-1">
-                            <span className="text-white/80 font-medium">Check-ins: <span className="text-white font-bold">{u.totalCheckIns || 0}</span></span>
-                            <span className="text-white/80 font-medium">Coerência: <span className="text-cyan-400 font-bold">{u.avgCoherence || 0}%</span></span>
-                            <span className="text-[10px] text-white/40">{u.hasIdentity ? '✅ Ident. Mapeada' : '⏳ Ident. Pendente'}</span>
+                            <span className="text-text-muted font-medium">Check-ins: <span className="text-text-main font-bold">{u.totalCheckIns || 0}</span></span>
+                            <span className="text-text-muted font-medium">Coerência: <span className="text-neon-cyan font-bold">{u.avgCoherence || 0}%</span></span>
+                            <span className="text-[10px] text-text-muted">{u.hasIdentity ? '✅ Ident. Mapeada' : '⏳ Ident. Pendente'}</span>
                           </div>
                         </td>
 
                         {/* Status Selection / Toggle */}
                         <td className="p-4">
                           {isMaster ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-success-green/20 text-success-green border border-success-green/30">
                               <CheckCircle2 className="w-3 h-3" /> Imune / Ativo
                             </span>
                           ) : (
@@ -719,10 +754,10 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                               onChange={(e) => handleUpdateStatus(u, e.target.value as UserStatus)}
                               className={`rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none cursor-pointer border ${
                                 u.status === 'Ativo'
-                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                                  ? 'bg-success-green/20 text-success-green border-success-green/30'
                                   : u.status === 'Bloqueado'
-                                  ? 'bg-red-500/20 text-red-300 border-red-500/30'
-                                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                  ? 'bg-danger-red/20 text-danger-red border-danger-red/30'
+                                  : 'bg-gold-amber/20 text-gold-amber border-gold-amber/30'
                               }`}
                             >
                               <option value="Ativo">Ativo</option>
@@ -733,11 +768,11 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                         </td>
 
                         {/* Team Member Count */}
-                        <td className="p-4 text-xs text-white/70">
-                          <span className="font-mono font-semibold text-white">
+                        <td className="p-4 text-xs text-text-muted">
+                          <span className="font-mono font-semibold text-text-main">
                             {(u.teamMembers || []).length}
                           </span>
-                          <span className="text-white/40"> auxiliares</span>
+                          <span className="text-text-muted"> auxiliares</span>
                         </td>
 
                         {/* Actions */}
@@ -747,7 +782,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                             <button
                               onClick={() => handleOpenReport(u)}
                               title="Análise do Mês e Relatório do Aluno"
-                              className="flex items-center gap-1 text-xs font-bold text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-sm"
+                              className="flex items-center gap-1 text-xs font-bold text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-sm"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Relatório</span>
@@ -757,7 +792,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                             <button
                               onClick={() => handlePersonify(u)}
                               title="Visualizar Painel como este Usuário"
-                              className="flex items-center gap-1 text-xs font-bold text-violet-300 bg-violet-purple/20 hover:bg-violet-purple/35 border border-violet-purple/40 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex items-center gap-1 text-xs font-bold text-violet-purple bg-violet-purple/20 hover:bg-violet-purple/35 border border-violet-purple/40 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Acessar Painel</span>
@@ -767,7 +802,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                             <button
                               onClick={() => handleOpenEdit(u)}
                               title="Editar Dados Cadastrais"
-                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/80 border border-white/10 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main border border-quantum-border transition-all cursor-pointer"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -787,49 +822,49 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
       {/* Edit User Modal */}
       {editingUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-quantum-backdrop backdrop-blur-md">
           <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-md w-full shadow-2xl relative animate-in zoom-in-95">
-            <h3 className="text-xl font-display font-bold text-white mb-1">Editar Dados do Usuário</h3>
+            <h3 className="text-xl font-display font-bold text-text-main mb-1">Editar Dados do Usuário</h3>
             <p className="text-xs text-text-muted mb-6">Altere detalhes cadastrais, plano e permissões diretamente no Firestore.</p>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">Nome Completo</label>
+                <label className="block text-xs font-semibold text-text-muted mb-1">Nome Completo</label>
                 <input
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">E-mail de Login</label>
+                <label className="block text-xs font-semibold text-text-muted mb-1">E-mail de Login</label>
                 <input
                   type="email"
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50 font-mono"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">Telefone / WhatsApp</label>
+                <label className="block text-xs font-semibold text-text-muted mb-1">Telefone / WhatsApp</label>
                 <input
                   type="text"
                   placeholder="(11) 99999-9999"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">Plano de Assinatura</label>
+                <label className="block text-xs font-semibold text-text-muted mb-1">Plano de Assinatura</label>
                 <select
                   value={editPlan}
                   onChange={(e) => setEditPlan(e.target.value as UserPlan)}
-                  className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
                 >
                   <option value="Plano Básico">Plano Básico (até 2 auxiliares)</option>
                   <option value="Plano Intermediário">Plano Intermediário (até 5 auxiliares)</option>
@@ -838,7 +873,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-white/70 mb-1">Status de Acesso</label>
+                <label className="block text-xs font-semibold text-text-muted mb-1">Status de Acesso</label>
                 {isUserAdmin(editingUser) ? (
                   <p className="text-xs text-amber-300 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20 font-medium">
                     👑 Admin Master possui Imunidade Total (Sempre Ativo).
@@ -847,7 +882,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as UserStatus)}
-                    className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-neon-cyan/50"
+                    className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
                   >
                     <option value="Ativo">Ativo</option>
                     <option value="Bloqueado">Bloqueado (Inadimplente)</option>
@@ -857,11 +892,11 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-white/10">
+            <div className="flex justify-end gap-3 mt-8 pt-4 border-t border-quantum-border">
               <button
                 type="button"
                 onClick={() => setEditingUser(null)}
-                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-colors"
+                className="px-4 py-2 rounded-xl bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main text-xs font-medium transition-colors"
               >
                 Cancelar
               </button>
@@ -880,19 +915,19 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
       {/* Student Monthly Report Modal */}
       {reportUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-quantum-backdrop backdrop-blur-md overflow-y-auto">
           <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-3xl w-full shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-quantum-border">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                  <span className="p-1.5 rounded-lg bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30">
                     <BarChart3 className="w-5 h-5" />
                   </span>
-                  <h3 className="text-xl font-display font-bold text-white">Relatório de Transição do Aluno</h3>
+                  <h3 className="text-xl font-display font-bold text-text-main">Relatório de Transição do Aluno</h3>
                 </div>
                 <p className="text-xs text-text-muted mt-1">
-                  Análise consolidada do mês para <strong className="text-white">{reportUser.profile?.displayName}</strong> ({reportUser.profile?.email})
+                  Análise consolidada do mês para <strong className="text-text-main">{reportUser.profile?.displayName}</strong> ({reportUser.profile?.email})
                 </p>
               </div>
 
@@ -900,9 +935,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                 <button
                   type="button"
                   onClick={handleCopyReportText}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-overlay-soft hover:bg-overlay-medium text-text-main text-xs font-semibold border border-quantum-border transition-all cursor-pointer"
                 >
-                  {copiedReport ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4 text-cyan-300" />}
+                  {copiedReport ? <Check className="w-4 h-4 text-success-green" /> : <Share2 className="w-4 h-4 text-neon-cyan" />}
                   <span>{copiedReport ? 'Copiado!' : 'Copiar Resumo'}</span>
                 </button>
 
@@ -913,7 +948,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                     setReportUser(null);
                     handlePersonify(u);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-purple/30 hover:bg-violet-purple/50 text-violet-200 text-xs font-bold border border-violet-purple/40 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-purple/20 hover:bg-violet-purple/35 text-violet-purple text-xs font-bold border border-violet-purple/40 transition-all cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Acessar Painel</span>
@@ -922,7 +957,7 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                 <button
                   type="button"
                   onClick={() => setReportUser(null)}
-                  className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/60 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -930,8 +965,8 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
             </div>
 
             {reportUser.loading ? (
-              <div className="py-16 text-center text-white/50 flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+              <div className="py-16 text-center text-text-muted flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-neon-cyan border-t-transparent rounded-full animate-spin" />
                 <p className="text-xs font-mono">Carregando dados frequenciais do aluno no Firestore...</p>
               </div>
             ) : (
@@ -956,59 +991,59 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                   return (
                     <>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
-                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
-                            <Activity className="w-3.5 h-3.5 text-cyan-400" /> Coerência
+                        <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
+                            <Activity className="w-3.5 h-3.5 text-neon-cyan" /> Coerência
                           </div>
-                          <div className="text-2xl font-display font-bold text-cyan-300">
+                          <div className="text-2xl font-display font-bold text-neon-cyan">
                             {inactivity.hasInactivityAlert ? inactivity.effectiveCoherence : avgCoherence}%
                           </div>
-                          <div className="text-[10px] text-white/40 mt-1">
+                          <div className="text-[10px] text-text-muted mt-1">
                             {inactivity.hasInactivityAlert ? `Base: ${avgCoherence}% (-${inactivity.decayPercent}%)` : 'Alinhamento em dia'}
                           </div>
                         </div>
 
-                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
-                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-amber-400" /> Check-ins
+                        <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-gold-amber" /> Check-ins
                           </div>
-                          <div className="text-2xl font-display font-bold text-amber-300">{totalCheckIns}</div>
-                          <div className="text-[10px] text-white/40 mt-1">Registros no Diário</div>
+                          <div className="text-2xl font-display font-bold text-gold-amber">{totalCheckIns}</div>
+                          <div className="text-[10px] text-text-muted mt-1">Registros no Diário</div>
                         </div>
 
-                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
-                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-violet-400" /> Sincronicidades
+                        <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5 text-violet-purple" /> Sincronicidades
                           </div>
-                          <div className="text-2xl font-display font-bold text-violet-300">{syncsCount}</div>
-                          <div className="text-[10px] text-white/40 mt-1">Sinais Mapeados</div>
+                          <div className="text-2xl font-display font-bold text-violet-purple">{syncsCount}</div>
+                          <div className="text-[10px] text-text-muted mt-1">Sinais Mapeados</div>
                         </div>
 
-                        <div className="bg-black/40 border border-white/10 p-4 rounded-2xl">
-                          <div className="text-[11px] font-mono uppercase text-white/50 mb-1 flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-emerald-400" /> Passado Reescrito
+                        <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
+                          <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
+                            <Clock className="w-3.5 h-3.5 text-success-green" /> Passado Reescrito
                           </div>
-                          <div className="text-2xl font-display font-bold text-emerald-300">{rewritesCount}</div>
-                          <div className="text-[10px] text-white/40 mt-1">Eventos Ressignificados</div>
+                          <div className="text-2xl font-display font-bold text-success-green">{rewritesCount}</div>
+                          <div className="text-[10px] text-text-muted mt-1">Eventos Ressignificados</div>
                         </div>
                       </div>
 
                       {/* Alerta de Inatividade e Declínio de Salto (Adimo) */}
                       {inactivity.hasInactivityAlert && (
-                        <div className="bg-gradient-to-r from-amber-950/80 to-red-950/80 border border-amber-500/40 p-4 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div className="bg-amber-500/10 border border-amber-500/40 p-4 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                           <div className="flex items-start gap-3">
                             <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">
                               <AlertTriangle className="w-5 h-5 animate-pulse" />
                             </div>
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-amber-300 uppercase font-mono">Alerta Adimo: Inatividade Detectada</span>
-                                <span className="text-[10px] bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded font-mono font-bold">
+                                <span className="text-xs font-bold text-gold-amber uppercase font-mono">Alerta Adimo: Inatividade Detectada</span>
+                                <span className="text-[10px] bg-amber-500/20 text-gold-amber px-2 py-0.5 rounded font-mono font-bold">
                                   {inactivity.daysInactive} dias sem acesso
                                 </span>
                               </div>
-                              <p className="text-xs text-white/80">
-                                O aluno está perdendo a ancoragem da Persona B. O Salto Quântico regrediu <strong className="text-amber-300">-{inactivity.decayPercent}%</strong> (Coerência atual: {inactivity.effectiveCoherence}%).
+                              <p className="text-xs text-text-main/80">
+                                O aluno está perdendo a ancoragem da Persona B. O Salto Quântico regrediu <strong className="text-gold-amber">-{inactivity.decayPercent}%</strong> (Coerência atual: {inactivity.effectiveCoherence}%).
                               </p>
                             </div>
                           </div>
@@ -1016,9 +1051,9 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                           <button
                             type="button"
                             onClick={() => handleCopyPoliteReminder(inactivity.daysInactive, inactivity.decayPercent)}
-                            className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shrink-0"
+                            className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-gold-amber text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shrink-0"
                           >
-                            <MessageCircle className="w-4 h-4 text-amber-300" />
+                            <MessageCircle className="w-4 h-4 text-gold-amber" />
                             <span>{copiedReminder ? 'Lembrete Copiado!' : 'Copiar Lembrete no WhatsApp'}</span>
                           </button>
                         </div>
@@ -1029,20 +1064,20 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
 
                       {/* Diagnóstico de Crenças Limitantes (Teste do Eco) */}
                       <div className="bg-amber-500/10 border border-amber-500/25 p-5 rounded-2xl space-y-3">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-300">
-                          <Brain className="w-4 h-4 text-amber-300" />
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-amber">
+                          <Brain className="w-4 h-4 text-gold-amber" />
                           <span>Diagnóstico Provável da Crença Limitante (Teste do Eco)</span>
                         </div>
 
                         {echoTest?.egoResistancePattern ? (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                            <div className="bg-black/40 p-3 rounded-xl border border-white/10">
-                              <span className="block text-[10px] font-mono text-amber-400 uppercase font-bold mb-1">Padrão de Autossabotagem Mapeado:</span>
-                              <p className="text-white/90 leading-relaxed italic">"{echoTest.egoResistancePattern}"</p>
+                            <div className="bg-quantum-bg p-3 rounded-xl border border-quantum-border">
+                              <span className="block text-[10px] font-mono text-gold-amber uppercase font-bold mb-1">Padrão de Autossabotagem Mapeado:</span>
+                              <p className="text-text-main leading-relaxed italic">"{echoTest.egoResistancePattern}"</p>
                             </div>
-                            <div className="bg-black/40 p-3 rounded-xl border border-white/10">
-                              <span className="block text-[10px] font-mono text-emerald-400 uppercase font-bold mb-1">Comando de Contra-Ataque Consciente:</span>
-                              <p className="text-emerald-200 leading-relaxed italic">"{echoTest.counterAttackCommand || 'Não configurado'}"</p>
+                            <div className="bg-quantum-bg p-3 rounded-xl border border-quantum-border">
+                              <span className="block text-[10px] font-mono text-success-green uppercase font-bold mb-1">Comando de Contra-Ataque Consciente:</span>
+                              <p className="text-success-green leading-relaxed italic">"{echoTest.counterAttackCommand || 'Não configurado'}"</p>
                             </div>
                           </div>
                         ) : (
@@ -1053,38 +1088,38 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
                       </div>
 
                       {/* Mapeamento de Transição: Persona A vs Persona B */}
-                      <div className="bg-black/30 border border-white/10 p-5 rounded-2xl space-y-3">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                          <Zap className="w-4 h-4 text-cyan-300" />
+                      <div className="bg-quantum-elevated border border-quantum-border p-5 rounded-2xl space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neon-cyan">
+                          <Zap className="w-4 h-4 text-neon-cyan" />
                           <span>Mapeamento de Transição de Identidade (Persona A ➔ Persona B)</span>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                           {/* Persona A */}
-                          <div className="bg-red-500/10 border border-red-500/20 p-4 rounded-xl space-y-2">
-                            <span className="block font-bold text-red-300 text-xs border-b border-red-500/20 pb-1 uppercase">Persona A (Velho Eu / Limitação)</span>
-                            <p className="text-white/80"><strong>Narrativa:</strong> {d?.personaA?.narrative || 'Não preenchida'}</p>
-                            <p className="text-white/70 text-[11px]"><strong>Pensamentos:</strong> {d?.personaA?.thoughts || 'N/A'}</p>
-                            <p className="text-white/70 text-[11px]"><strong>Sentimentos:</strong> {d?.personaA?.feelings || 'N/A'}</p>
+                          <div className="bg-danger-red/10 border border-danger-red/20 p-4 rounded-xl space-y-2">
+                            <span className="block font-bold text-danger-red text-xs border-b border-danger-red/20 pb-1 uppercase">Persona A (Velho Eu / Limitação)</span>
+                            <p className="text-text-main"><strong>Narrativa:</strong> {d?.personaA?.narrative || 'Não preenchida'}</p>
+                            <p className="text-text-muted text-[11px]"><strong>Pensamentos:</strong> {d?.personaA?.thoughts || 'N/A'}</p>
+                            <p className="text-text-muted text-[11px]"><strong>Sentimentos:</strong> {d?.personaA?.feelings || 'N/A'}</p>
                           </div>
 
                           {/* Persona B */}
-                          <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl space-y-2">
-                            <span className="block font-bold text-emerald-300 text-xs border-b border-emerald-500/20 pb-1 uppercase">Persona B (Novo Eu / Expansão)</span>
-                            <p className="text-white/80"><strong>Narrativa:</strong> {d?.personaB?.narrative || 'Não preenchida'}</p>
-                            <p className="text-white/70 text-[11px]"><strong>Pensamentos:</strong> {d?.personaB?.thoughts || 'N/A'}</p>
-                            <p className="text-white/70 text-[11px]"><strong>Sentimentos:</strong> {d?.personaB?.feelings || 'N/A'}</p>
+                          <div className="bg-success-green/10 border border-success-green/20 p-4 rounded-xl space-y-2">
+                            <span className="block font-bold text-success-green text-xs border-b border-success-green/20 pb-1 uppercase">Persona B (Novo Eu / Expansão)</span>
+                            <p className="text-text-main"><strong>Narrativa:</strong> {d?.personaB?.narrative || 'Não preenchida'}</p>
+                            <p className="text-text-muted text-[11px]"><strong>Pensamentos:</strong> {d?.personaB?.thoughts || 'N/A'}</p>
+                            <p className="text-text-muted text-[11px]"><strong>Sentimentos:</strong> {d?.personaB?.feelings || 'N/A'}</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Análise Mensal & Recomendações do Facilitador */}
-                      <div className="bg-violet-900/20 border border-violet-500/30 p-5 rounded-2xl space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
-                          <TrendingUp className="w-4 h-4 text-violet-300" />
+                      <div className="bg-violet-purple/10 border border-violet-purple/20 p-5 rounded-2xl space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-purple">
+                          <TrendingUp className="w-4 h-4 text-violet-purple" />
                           <span>Síntese de Acompanhamento Mensal</span>
                         </div>
-                        <p className="text-xs text-white/80 leading-relaxed">
+                        <p className="text-xs text-text-main leading-relaxed">
                           {totalCheckIns >= 5
                             ? `O aluno apresenta constância positiva com ${totalCheckIns} check-ins e coerência média de ${avgCoherence}%. Recomendado reforçar a ancoragem no Comando de Contra-Ataque da crença limitante.`
                             : `O aluno realizou apenas ${totalCheckIns} check-in(s) no período. Orientação recomendada: incentivar o hábito de registro diário do Diário Frequencial para estabilizar o Índice de Coerência Quântica.`}
@@ -1096,11 +1131,11 @@ ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento
               </div>
             )}
 
-            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-white/10">
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-quantum-border">
               <button
                 type="button"
                 onClick={() => setReportUser(null)}
-                className="px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-overlay-soft hover:bg-overlay-medium text-text-main text-xs font-bold transition-colors cursor-pointer"
               >
                 Fechar Relatório
               </button>

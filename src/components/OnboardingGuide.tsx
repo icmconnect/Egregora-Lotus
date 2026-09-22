@@ -20,13 +20,23 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import LifeWheel from './LifeWheel';
+import QuantumVideoPlayer from './QuantumVideoPlayer';
 import { useAppContext } from '../context/AppContext';
 
 function formatYouTubeEmbedUrl(url: string): string {
-  if (!url) return 'https://www.youtube.com/embed/jfKfPfyJRdk';
-  if (url.includes('youtube.com/embed/')) return url;
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
-  return match ? `https://www.youtube.com/embed/${match[1]}` : url;
+  if (!url) return 'https://www.youtube.com/embed/qeBZ6Y4kja8';
+  const trimmed = url.trim();
+  if (trimmed.includes('youtube.com/embed/')) return trimmed;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)([\w-]{11})/,
+    /youtube\.com\/shorts\/([\w-]{11})/,
+    /youtube\.com\/live\/([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = trimmed.match(p);
+    if (m) return `https://www.youtube.com/embed/${m[1]}`;
+  }
+  return trimmed;
 }
 
 export default function OnboardingGuide() {
@@ -36,7 +46,11 @@ export default function OnboardingGuide() {
 
   // YouTube Video hosting / URL configuration
   const [videoUrl, setVideoUrl] = useState(() => {
-    return localStorage.getItem('egregora_welcome_video_url') || 'https://www.youtube.com/embed/jfKfPfyJRdk';
+    const saved = localStorage.getItem('egregora_welcome_video_url');
+    if (saved && !saved.includes('jfKfPfyJRdk')) {
+      return saved;
+    }
+    return 'https://www.youtube.com/embed/qeBZ6Y4kja8';
   });
   const [showVideoConfig, setShowVideoConfig] = useState(false);
   const [tempVideoUrl, setTempVideoUrl] = useState(videoUrl);
@@ -126,20 +140,17 @@ export default function OnboardingGuide() {
   const steps = [
     {
       id: 'video1',
-      title: 'Bem-vindo(a) à Égrégora Lotus',
+      title: 'Bem-vindo(a) à Egrégora Lotus',
       subtitle: 'Visão Geral dos 4 Módulos da Sua Transformação',
       content: (
         <div className="space-y-4">
           {/* YouTube Video Player */}
-          <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-            <iframe 
-              src={videoUrl} 
-              className="w-full h-full border-0 absolute top-0 left-0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              title="Vídeo de Boas-Vindas da Égrégora"
+          <div className="rounded-2xl overflow-hidden border border-quantum-border shadow-2xl">
+            <QuantumVideoPlayer 
+              key={`welcome-video-${videoUrl}`}
+              videoUrl={videoUrl}
+              title="Vídeo de Boas-Vindas da Egrégora"
             />
-            <div className="absolute inset-0 border-2 border-neon-cyan/20 rounded-2xl pointer-events-none" />
           </div>
 
           {/* Option to customize/host YouTube video */}
@@ -195,7 +206,7 @@ export default function OnboardingGuide() {
 
           {/* Modules Overview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl">
+            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
               <div className="flex items-center gap-2 mb-1 text-neon-cyan text-xs font-bold">
                 <BrainCircuit className="w-3.5 h-3.5" />
                 <span>Módulo 1: Desbloqueio Biológico</span>
@@ -205,7 +216,7 @@ export default function OnboardingGuide() {
               </p>
             </div>
 
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl">
+            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
               <div className="flex items-center gap-2 mb-1 text-violet-purple text-xs font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Módulo 2: Reconfiguração do Campo</span>
@@ -215,7 +226,7 @@ export default function OnboardingGuide() {
               </p>
             </div>
 
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl">
+            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
               <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Módulo 3: Conexão e Expansão</span>
@@ -225,7 +236,7 @@ export default function OnboardingGuide() {
               </p>
             </div>
 
-            <div className="p-3 bg-white/5 border border-white/10 rounded-xl">
+            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
               <div className="flex items-center gap-2 mb-1 text-emerald-400 text-xs font-bold">
                 <Headphones className="w-3.5 h-3.5" />
                 <span>Módulo 4: Meditações Quânticas</span>
@@ -235,8 +246,8 @@ export default function OnboardingGuide() {
               </p>
             </div>
 
-            <div className="p-3 bg-gradient-to-br from-amber-900/20 to-black border border-amber-500/20 rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-amber-400 text-xs font-bold">
+            <div className="p-3 bg-quantum-bg/70 border border-gold-amber/30 rounded-xl hover:border-gold-amber/50 transition-all">
+              <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Oráculo Quântico</span>
               </div>
@@ -254,15 +265,12 @@ export default function OnboardingGuide() {
       subtitle: 'Mapeando seu ponto de partida para o Salto Quântico',
       content: (
         <div className="space-y-4">
-          <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-            <iframe 
-              src={videoUrl} 
-              className="w-full h-full border-0 absolute top-0 left-0" 
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              title="Diagnóstico da Égrégora"
+          <div className="rounded-2xl overflow-hidden border border-quantum-border shadow-2xl">
+            <QuantumVideoPlayer 
+              key="diagnostico-video"
+              videoUrl="https://www.youtube.com/embed/vQto6iumNgQ"
+              title="Diagnóstico da Egrégora"
             />
-            <div className="absolute inset-0 border-2 border-gold-amber/20 rounded-2xl pointer-events-none" />
           </div>
 
           <div className="bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-xs text-text-muted leading-relaxed space-y-2">
@@ -308,8 +316,8 @@ export default function OnboardingGuide() {
                 onClick={() => handleViceToggle(vice)}
                 className={`text-left text-xs p-3 border rounded-xl transition-all cursor-pointer ${
                   selectedVices.includes(vice)
-                    ? 'border-neon-cyan bg-neon-cyan/15 text-neon-cyan font-bold shadow-[0_0_15px_rgba(34,211,238,0.15)]'
-                    : 'border-white/10 bg-white/5 text-text-muted hover:border-white/20 hover:text-white'
+                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-500 font-bold shadow-[0_0_15px_rgba(244,63,94,0.15)]'
+                    : 'border-quantum-border bg-quantum-bg text-text-muted hover:border-quantum-border hover:text-text-main'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -344,13 +352,15 @@ export default function OnboardingGuide() {
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
-          className="bg-quantum-card border border-quantum-border rounded-3xl p-5 md:p-8 max-w-2xl w-full space-y-5 relative shadow-[0_20px_60px_rgba(0,0,0,0.9)] my-auto"
+          className="bg-quantum-card border border-quantum-border rounded-3xl p-5 md:p-8 max-w-2xl w-full space-y-5 relative shadow-[0_20px_60px_rgba(0,0,0,0.9)] my-auto h-auto max-h-[90vh] overflow-y-auto"
         >
           {/* Close Button */}
           <button
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="absolute top-5 right-5 text-white/50 hover:text-white p-2 rounded-full bg-white/5 hover:bg-white/10 transition-all cursor-pointer"
+            className="absolute top-5 right-5 p-2.5 rounded-full bg-quantum-bg/90 hover:bg-quantum-elevated border border-quantum-border text-text-main hover:text-gold-amber transition-all cursor-pointer shadow-md z-20"
             title="Fechar Guia"
+            aria-label="Fechar Guia"
           >
             <X className="w-5 h-5" />
           </button>

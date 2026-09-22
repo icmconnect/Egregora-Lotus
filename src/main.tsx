@@ -2,6 +2,15 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { applyTheme, getStoredTheme } from './lib/theme';
+
+// Limpar chave antiga (one-shot)
+try {
+  localStorage.removeItem('lotus-theme');
+} catch {}
+
+// Apply saved or system theme immediately before rendering
+applyTheme(getStoredTheme());
 
 // TypeScript global window declarations
 declare global {

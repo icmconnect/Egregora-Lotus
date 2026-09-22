@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import LotusLogo from './LotusLogo';
+import LotusLogo from '../LotusLogo';
 
 interface PortalLoaderProps {
   onComplete: () => void;

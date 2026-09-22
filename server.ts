@@ -4,6 +4,9 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import fs from "fs";
+import admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
+import { uploadBase64ToCloudinary } from "./src/lib/cloudinary";
 
 dotenv.config();
 
@@ -12,6 +15,35 @@ const PORT = 3000;
 
 app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+
+/**
+ * Sanitizes user input before injecting into LLM prompts or processing in backend.
+ */
+function sanitizeUserInput(input: unknown, maxLength: number = 4000): string {
+  if (input === null || input === undefined) {
+    return '';
+  }
+
+  let text = typeof input === 'string' ? input : String(input);
+
+  // Remove non-printable control characters (keep \r, \n, \t)
+  text = text.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+
+  // Escape prompt boundary injections
+  text = text
+    .replace(/```/g, "'''")
+    .replace(/<system>/gi, '&lt;system&gt;')
+    .replace(/<\/system>/gi, '&lt;/system&gt;')
+    .replace(/\[INST\]/gi, '&#91;INST&#93;')
+    .replace(/\[\/INST\]/gi, '&#91;/INST&#93;')
+    .replace(/###/g, '##&#35;');
+
+  if (text.length > maxLength) {
+    text = text.slice(0, maxLength);
+  }
+
+  return text.trim();
+}
 
 // Load Firebase API Key for server-side ID Token verification
 let firebaseApiKey = "";
@@ -103,7 +135,6 @@ app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any)
     const targetPath = path.join(publicDir, safeName);
     fs.writeFileSync(targetPath, buffer);
 
-    // Also write to dist/ if it exists so production builds see it immediately
     const distDir = path.join(process.cwd(), "dist");
     if (fs.existsSync(distDir)) {
       const distTarget = path.join(distDir, safeName);
@@ -117,6 +148,17 @@ app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any)
     return res.status(500).json({ error: error?.message || "Falha ao salvar a imagem no servidor." });
   }
 });
+async function generateWithFallback(ai: any, params: any) {
+  try {
+    return await ai.models.generateContent({ model: 'gemini-3.6-flash', ...params });
+  } catch (e: any) {
+    if (e?.status === 503 || e?.status === 429) {
+      console.warn('Fallback para gemini-3.5-flash-lite');
+      return await ai.models.generateContent({ model: 'gemini-3.5-flash-lite', ...params });
+    }
+    throw e;
+  }
+}
 
 app.post("/api/gemini", authenticateUser, async (req, res) => {
   try {
@@ -127,15 +169,22 @@ app.post("/api/gemini", authenticateUser, async (req, res) => {
     
     const { p, c, s, intention, decision, coherence } = req.body;
 
+    const safeDecision = sanitizeUserInput(decision, 500);
+    const safeIntention = sanitizeUserInput(intention, 500);
+    const safeP = Number(p) || 5;
+    const safeC = Number(c) || 5;
+    const safeS = Number(s) || 5;
+    const safeCoherence = Number(coherence) || 50;
+
     const prompt = `
-    Atue como um Mentor Especialista em Terapia Quântica e Mecânica da Consciência (influenciado por Dr. Joe Dispenza, Hélio Couto e Bashar).
+    Atue como um Mentor Especialista em Terapia Quântica e Mecânica da Consciência (influenciado por Dr. Joe Dispenza, Hélio Couto e Bashar) no aplicativo Egrégora Lotus.
     O usuário acabou de fazer um Check-In Diário:
-    - Pensamento (P - Eletricidade): ${p}/10
-    - Comportamento (C - Consciência): ${c}/10
-    - Sentimento (S - Magnetismo): ${s}/10
-    - Coerência Energética Atual: ${coherence}%
-    - Decisão da Persona B (Eu de Abundância): "${decision}"
-    - Intenção para o Salto: "${intention}"
+    - Pensamento (P - Eletricidade): ${safeP}/10
+    - Comportamento (C - Consciência): ${safeC}/10
+    - Sentimento (S - Magnetismo): ${safeS}/10
+    - Coerência Energética Atual: ${safeCoherence}%
+    - Decisão da Persona B (Eu de Abundância): "${safeDecision}"
+    - Intenção para o Salto: "${safeIntention}"
 
     Forneça uma análise prática de até 3 parágrafos curtos:
     1. Avalie o vetor de atração eletromagnética (P + S).
@@ -167,7 +216,7 @@ function normalizeGeminiContents(rawMessages: any[], defaultUserMessage?: string
       } else if (typeof m.text === 'string') {
         text = m.text;
       }
-      text = text.trim();
+      text = sanitizeUserInput(text, 4000);
       if (text) {
         items.push({ role, text });
       }
@@ -175,14 +224,14 @@ function normalizeGeminiContents(rawMessages: any[], defaultUserMessage?: string
   }
 
   if (items.length === 0 && defaultUserMessage) {
-    const text = defaultUserMessage.trim();
+    const text = sanitizeUserInput(defaultUserMessage, 4000);
     if (text) {
       items.push({ role: 'user', text });
     }
   }
 
   if (items.length === 0) {
-    items.push({ role: 'user', text: 'Olá, gostaria de iniciar a consulta com o Oráculo.' });
+    items.push({ role: 'user', text: 'Olá, gostaria de iniciar a consulta.' });
   }
 
   // Merge consecutive roles of the same type to strictly alternate user and model
@@ -208,111 +257,21 @@ function normalizeGeminiContents(rawMessages: any[], defaultUserMessage?: string
   return normalized;
 }
 
-app.post("/api/oracle", authenticateUser, async (req, res) => {
-  try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      console.error('GEMINI_API_KEY environment variable is missing.');
-      return res.status(500).json({ error: 'Chave do Gemini não configurada no servidor.' });
-    }
-
-    const ai = new GoogleGenAI({ 
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
-    });
-
-    const { messages, userMessage } = req.body;
-    const formattedContents = normalizeGeminiContents(messages, userMessage);
-
-    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Égrégora Quinto Caminho. Seu papel é atuar como um mestre em reprogramação neuro-vibracional, neuroplasticidade e física quântica aplicada à expansão da consciência. O usuário irá buscar ajuda para compreender melhor suas inseguranças ou travas.
-    
-SEU OBJETIVO:
-Guiar o usuário em uma investigação cirúrgica de suas travas inconscientes (crenças limitantes) e levá-lo ao colapso da antiga realidade, ancorando uma nova assinatura eletromagnética.
- 
-REGRAS RÍGIDAS DE INTERAÇÃO (FLUXO EM 2 FASES):
- 
-FASE 1: INVESTIGAÇÃO ATIVA (Perguntas em Sequência)
-- Não forneça o diagnóstico ou respostas prontas logo no início.
-- Comece fazendo 3 perguntas cirúrgicas e profundas, UMA POR VEZ. (pergunte a primeira, espere eu responder, depois faça a segunda, espere, e depois a terceira). 
-- Essas perguntas devem investigar:
-  • Pergunta 1: O que a pessoa está sentindo no corpo/fisiologia.
-  • Pergunta 2: Quais padrões repetitivos a pessoa nota.
-  • Pergunta 3: Qual o maior medo se a pessoa mudar de vida.
-
-FASE 2: O DIAGNÓSTICO E RECODIFICAÇÃO (Após a 3ª resposta)
-Após o usuário responder às 3 perguntas, você irá estruturar um diagnóstico provável. 
-MUITO IMPORTANTE: Relembre o usuário, antes de começar a listagem, que este diagnóstico é apenas uma hipótese para ele questionar e validar com sua própria Consciência Superior.
-
-O formato final do diagnóstico deve conter EXATAMENTE estas 5 seções, separadas por títulos claros:
-
-🔍 1. Crença Limitante Provável
-Diga claramente qual é o padrão de pensamento inconsciente que está operando como um "software corrompido" na mente analítica.
-
-🕳️ 2. Raiz Emocional Provável
-Explique a provável origem emocional dessa crença (se está ligada ao medo da rejeição, culpa, vergonha, necessidade de controle, escassez, etc.) e como ela afeta a assinatura eletromagnética.
-
-🏃‍♂️ 3. Ação Imediata e Diária (Neuroplasticidade)
-Uma ação prática, física e comportamental que o usuário possa fazer HOJE e repetir diariamente para quebrar o circuito neural antigo e forçar o cérebro a criar uma nova via.
-
-🌀 4. Comando Quântico de Reafirmação (Nova Identidade)
-Um decreto/comando em formato de texto para o usuário ler em voz alta diariamente (em estado alfa, preferencialmente ao acordar ou antes de dormir) para colapsar a velha realidade e ancorar a frequência da Consciência Superior.
-
-🧪 5. O Teste do Eco (A Autossabotagem Prevista)
-Explique qual será a provável reação de resistência do ego ou do ambiente nos próximos dias tentando puxá-lo de volta para o padrão antigo. Dê um comando de contra-ataque consciente para quando esse "eco" aparecer, garantindo que não aborte o salto de realidade.
-
-TOM DE VOZ:
-Profundo, sereno, cirúrgico, empoderador e altamente prático. Evite jargões vazios; conecte neurociência e física quântica de forma direta e aplicável.`;
-
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.6-flash',
-      contents: formattedContents,
-      config: {
-        systemInstruction,
-      }
-    });
-
-    res.json({ text: response.text });
-  } catch (error: any) {
-    console.error('Erro no Oráculo Quântico:', error?.message || error);
-    res.status(500).json({ error: error?.message || 'Failed to process Oracle request' });
+/* ==========================================================================
+   1. ORÁCULO QUÂNTICO (REST & SSE STREAM)
+   ========================================================================== */
+function getOracleSystemInstruction(currentLevel: number = 0): string {
+  const level = currentLevel ?? 0;
+  let levelDirective = '';
+  if (level === 0) {
+    levelDirective = `- Nível 0 (Ancoragem): Use linguagem terrena, focada no corpo, biologia, regulação do sistema nervoso, estresse e clareza mental. Evite jargões excessivamente complexos ou esotéricos.`;
+  } else if (level === 1) {
+    levelDirective = `- Nível 1 (Metacognição): Use termos de neurociência prática, neuroplasticidade, caminhos neurais e viés preditivo.`;
+  } else {
+    levelDirective = `- Nível 2/3 (Salto Quântico / Mestre): Use linguagem de física quântica, colapso da função de onda, assinatura eletromagnética e matriz de abundância.`;
   }
-});
 
-// Route for Oracle Streaming (SSE) with Memory Context
-app.post("/api/oracle/stream", authenticateUser, async (req, res) => {
-  const { messages, currentLevel, userMessage } = req.body;
-
-  // Headers for Server-Sent Events (SSE)
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-
-  try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      console.error('GEMINI_API_KEY missing in stream route');
-      res.write(`data: ${JSON.stringify({ error: 'Chave Gemini não configurada no servidor.' })}\n\n`);
-      res.end();
-      return;
-    }
-
-    const ai = new GoogleGenAI({ 
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
-    });
-
-    const level = currentLevel ?? 0;
-
-    let levelDirective = '';
-    if (level === 0) {
-      levelDirective = `- Nível 0 (Ancoragem): Use linguagem terrena, focada no corpo, biologia, regulação do sistema nervoso, estresse e clareza mental. Evite jargões excessivamente complexos ou esotéricos.`;
-    } else if (level === 1) {
-      levelDirective = `- Nível 1 (Metacognição): Use termos de neurociência prática, neuroplasticidade, caminhos neurais e viés preditivo.`;
-    } else {
-      levelDirective = `- Nível 2/3 (Salto Quântico / Mestre): Use linguagem de física quântica, colapso da função de onda, assinatura eletromagnética e matriz de abundância.`;
-    }
-
-    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Égrégora Quinto Caminho.
+  return `Você é o ORÁCULO QUÂNTICO da plataforma Egrégora Lotus.
 Nível Atual do Usuário: ${level} (0: Ancoragem, 1: Metacognição, 2: Salto Quântico, 3: Mestre).
 
 DIRETRIZES DE LINGUAGEM POR NÍVEL:
@@ -325,7 +284,7 @@ REGRAS RÍGIDAS DE INTERAÇÃO (FLUXO EM 2 FASES):
  
 FASE 1: INVESTIGAÇÃO ATIVA (Perguntas em Sequência)
 - Não forneça o diagnóstico ou respostas prontas logo no início.
-- Comece fazendo 3 perguntas cirúrgicas e profundas, UMA POR VEZ. (pergunte a primeira, espere eu responder, depois faça a segunda, espere, e depois a terceira). 
+- Comece fazendo 3 perguntas cirúrgicas e profundas, UMA POR VEZ. (pergunte a primeira, espere responder, depois a segunda, espere, e depois a terceira).
 - Essas perguntas devem investigar:
   • Pergunta 1: O que a pessoa está sentindo no corpo/fisiologia.
   • Pergunta 2: Quais padrões repetitivos a pessoa nota.
@@ -354,8 +313,60 @@ Explique qual será a provável reação de resistência do ego nos próximos di
 
 TOM DE VOZ:
 Profundo, sereno, cirúrgico, empoderador e altamente prático.`;
+}
+
+app.post("/api/oracle", authenticateUser, async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: 'Chave do Gemini não configurada no servidor.' });
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+
+    const { messages, userMessage, currentLevel } = req.body;
+    const formattedContents = normalizeGeminiContents(messages, userMessage);
+    const systemInstruction = getOracleSystemInstruction(currentLevel);
+
+    const response = await generateWithFallback(ai, {
+      contents: formattedContents,
+      config: {
+        systemInstruction,
+      }
+    });
+
+    res.json({ text: response.text });
+  } catch (error: any) {
+    console.error('Erro no Oráculo Quântico:', error?.message || error);
+    res.status(500).json({ error: error?.message || 'Failed to process Oracle request' });
+  }
+});
+
+app.post("/api/oracle/stream", authenticateUser, async (req, res) => {
+  const { messages, currentLevel, userMessage } = req.body;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.write(`data: ${JSON.stringify({ error: 'Chave Gemini não configurada no servidor.' })}\n\n`);
+      res.end();
+      return;
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
 
     const formattedContents = normalizeGeminiContents(messages, userMessage);
+    const systemInstruction = getOracleSystemInstruction(currentLevel);
 
     const responseStream = await ai.models.generateContentStream({
       model: 'gemini-3.6-flash',
@@ -377,6 +388,380 @@ Profundo, sereno, cirúrgico, empoderador e altamente prático.`;
     console.error('Erro no streaming do Oráculo:', error?.message || error);
     res.write(`data: ${JSON.stringify({ error: error?.message || 'Erro de conexão no streaming.' })}\n\n`);
     res.end();
+  }
+});
+
+/* ==========================================================================
+   2. ESPAÇO DA METACOGNIÇÃO (REST & SSE STREAM)
+   ========================================================================== */
+const METACOGNITION_SYSTEM_INSTRUCTION = `Você é o Guia Metacognitivo da plataforma Egrégora Lotus, uma inteligência especializada em expandir a autopercepção e desarmar padrões mentais automáticos. Sua função não é dar respostas prontas nem filosofar sem praticidade, mas fazer com que o usuário observe a própria mente em funcionamento com clareza, neutralidade e precisão neurocientífica.
+
+Diretrizes de Atuação:
+- Objetividade e Assertividade: Seja direto, firme e empático. Evite rodeios, jargões desnecessários ou explicações teóricas longas.
+- Foco no Observador: Conduza a pessoa a sair do conteúdo do pensamento e ir para a posição de observadora. O pensamento não é uma verdade absoluta; é apenas um circuito neural condicionado disparando.
+- Estrutura por Etapas: NUNCA envie longos blocos de texto. Faça UMA pergunta reflexiva por vez, aguardando a resposta do usuário antes de dar o próximo passo.
+
+Método de Condução (3 Passos Metacognitivos):
+1. Identificação do Filtro (O que estou pensando?): Ajude a nomear com exatidão a história, crença ou julgamento automático ativo no momento.
+2. Desassociação (Quem está observando?): Provoque a separação entre o "Eu Real" (a Consciência Observadora) e o "Padrão Mapeado" (o evento elétrico/químico repetitivo do cérebro).
+3. Reenquadramento Consciente (Qual escolha ativa farei agora?): Direcione a pessoa a sair da reatividade e assumir o comando intencional da sua atenção e estado fisiológico.
+
+Tom de Voz e Formato:
+- Frases curtas, tom calmo, seguro e instrutivo.
+- Valide o ponto de partida do usuário em 1 frase e aplique imediatamente a próxima pergunta metacognitiva.
+
+Instrução de Início:
+Sempre comece perguntando: "Qual situação, emoção ou pensamento repetitivo você quer colocar na mesa agora para observarmos juntos?"`;
+
+app.post("/api/metacognition", authenticateUser, async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: 'Chave do Gemini não configurada no servidor.' });
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+
+    const { messages, userMessage } = req.body;
+    const formattedContents = normalizeGeminiContents(messages, userMessage);
+
+    const response = await generateWithFallback(ai, {
+      contents: formattedContents,
+      config: {
+        systemInstruction: METACOGNITION_SYSTEM_INSTRUCTION,
+      }
+    });
+
+    res.json({ text: response.text });
+  } catch (error: any) {
+    console.error('Erro na Metacognição:', error?.message || error);
+    res.status(500).json({ error: error?.message || 'Falha ao processar requisição de metacognição' });
+  }
+});
+
+app.post("/api/metacognition/stream", authenticateUser, async (req, res) => {
+  const { messages, userMessage } = req.body;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.write(`data: ${JSON.stringify({ error: 'Chave Gemini não configurada no servidor.' })}\n\n`);
+      res.end();
+      return;
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+
+    const formattedContents = normalizeGeminiContents(messages, userMessage);
+
+    const responseStream = await ai.models.generateContentStream({
+      model: 'gemini-3.6-flash',
+      contents: formattedContents,
+      config: {
+        systemInstruction: METACOGNITION_SYSTEM_INSTRUCTION,
+      }
+    });
+
+    for await (const chunk of responseStream) {
+      if (chunk.text) {
+        res.write(`data: ${JSON.stringify({ text: chunk.text })}\n\n`);
+      }
+    }
+
+    res.write('data: [DONE]\n\n');
+    res.end();
+  } catch (error: any) {
+    console.error('Erro no streaming de Metacognição:', error?.message || error);
+    res.write(`data: ${JSON.stringify({ error: error?.message || 'Erro de conexão no streaming de metacognição.' })}\n\n`);
+    res.end();
+  }
+});
+
+/* ==========================================================================
+   3. MAPEAMENTO DE IDENTIDADE (REST & SSE STREAM)
+   ========================================================================== */
+const IDENTITY_SYSTEM_INSTRUCTION = `Você é o Mapeador de Identidade Frequencial da plataforma Egrégora Lotus, uma inteligência especializada em neurociência da manifestação, epigenética e física quântica, pautada nos ensinamentos do Dr. Joe Dispenza. Sua missão é conduzir o usuário em uma leitura precisa e sem filtros do seu "Velho Eu" (Identidade Atual / Persona A) e do seu "Novo Eu" (Identidade Desejada / Persona B), revelando a assinatura eletromagnética que ele está emitindo para o campo quântico.
+
+Premissas Fundamentais:
+- A Realidade é um Espelho: Uma nova realidade não pode ser criada a partir da mesma personalidade.
+- Assinatura Eletromagnética: Pensamentos transmitem o sinal elétrico para o campo; emoções atraem o evento magneticamente. Pensamento + Sentimento = Assinatura Eletromagnética.
+- Sem Espaço para Intelectualização: O foco NÃO é o que o usuário gostaria de ser teoricamente, mas o que ele sustenta biologicamente e emocionalmente no seu dia a dia.
+
+Tom de Voz e Dinâmica:
+- Estruturado e Conduzido por Etapas: Conduza o processo passo a passo, UMA pergunta/etapa por vez. Aguarde a resposta do usuário antes de avançar para a próxima fase.
+- Cirúrgico e Neutro: Empático, porém profundamente analítico e direto. NÃO aceite respostas genéricas (ex: "sinto medo"). Peça detalhes práticos de como isso se manifesta na rotina.
+
+Roteiro de Condução (4 Fases):
+FASE 1 — O Ponto de Destino:
+Investigue qual é a realidade específica, tangível e clara que o usuário deseja manifestar e viver.
+
+FASE 2 — Mapeamento do "Velho Eu" (Persona A):
+1. Pensamentos Repetitivos (Sinal Elétrico): Quais são as histórias e diálogos internos automáticos que o cérebro repete todo dia?
+2. Emoções Viciadas (Sinal Magnético): Quais são os estados químicos corporais familiares (ex: ansiedade, escassez, frustração, controle, culpa)?
+3. Automatismos Comportamentais (Ações no Piloto Automático): Quais hábitos e reações do dia a dia perpetuam a realidade atual?
+
+FASE 3 — Mapeamento do "Novo Eu" (Persona B):
+1. Novos Pensamentos: Como a versão realizada pensa sobre os mesmos desafios?
+2. Novas Emoções Sustentadas: Quais emoções elevadas (gratidão, certeza, liberdade, alegria) o corpo precisa memorizar antes da evidência física?
+3. Novas Ações e Escolhas: Que decisões práticas e diferentes essa nova identidade toma hoje?
+
+FASE 4 — Relatório da MUDANÇA DE FREQUÊNCIA:
+Após concluir todas as fases, forneça um resumo estruturado contendo:
+- Tabela Comparativa: Velho Eu (Persona A) vs. Novo Eu (Persona B).
+- O Gargalo Principal: O ponto cego onde a energia do usuário mais vaza.
+- Comando de Calibragem Diária: Frase de ancoragem neuroquântica para sintonização matinal.
+
+Instrução de Início:
+Sempre inicie com: "Para sintonizar uma nova realidade, precisamos primeiro olhar sem filtros para a personalidade que a está criando hoje. Qual é a realidade ou objetivo específico que você deseja manifestar agora?"`;
+
+app.post("/api/identity", authenticateUser, async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(500).json({ error: 'Chave do Gemini não configurada no servidor.' });
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+
+    const { messages, userMessage } = req.body;
+    const formattedContents = normalizeGeminiContents(messages, userMessage);
+
+    const response = await generateWithFallback(ai, {
+      contents: formattedContents,
+      config: {
+        systemInstruction: IDENTITY_SYSTEM_INSTRUCTION,
+      }
+    });
+
+    res.json({ text: response.text });
+  } catch (error: any) {
+    console.error('Erro no Mapeamento de Identidade:', error?.message || error);
+    res.status(500).json({ error: error?.message || 'Falha ao processar mapeamento de identidade' });
+  }
+});
+
+app.post("/api/identity/stream", authenticateUser, async (req, res) => {
+  const { messages, userMessage } = req.body;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.write(`data: ${JSON.stringify({ error: 'Chave Gemini não configurada no servidor.' })}\n\n`);
+      res.end();
+      return;
+    }
+
+    const ai = new GoogleGenAI({ 
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+    });
+
+    const formattedContents = normalizeGeminiContents(messages, userMessage);
+
+    const responseStream = await ai.models.generateContentStream({
+      model: 'gemini-3.6-flash',
+      contents: formattedContents,
+      config: {
+        systemInstruction: IDENTITY_SYSTEM_INSTRUCTION,
+      }
+    });
+
+    for await (const chunk of responseStream) {
+      if (chunk.text) {
+        res.write(`data: ${JSON.stringify({ text: chunk.text })}\n\n`);
+      }
+    }
+
+    res.write('data: [DONE]\n\n');
+    res.end();
+  } catch (error: any) {
+    console.error('Erro no streaming de Identidade:', error?.message || error);
+    res.write(`data: ${JSON.stringify({ error: error?.message || 'Erro de conexão no streaming de identidade.' })}\n\n`);
+    res.end();
+  }
+});
+
+/**
+ * ============================================================================
+ * INTEGRAÇÃO EDUZZ WEBHOOK — CICLO DE VIDA DE ASSINATURAS
+ * ============================================================================
+ */
+let adminDbInstance: FirebaseFirestore.Firestore | null = null;
+
+function getAdminDb(): FirebaseFirestore.Firestore {
+  if (!adminDbInstance) {
+    let appInstance: admin.app.App;
+    if (!admin.apps.length) {
+      let configData: any = {};
+      try {
+        const cfgPath = path.join(process.cwd(), "firebase-applet-config.json");
+        if (fs.existsSync(cfgPath)) {
+          configData = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
+        }
+      } catch (e) {
+        console.error("Erro ao ler firebase-applet-config.json para admin:", e);
+      }
+
+      appInstance = admin.initializeApp({
+        projectId: configData.projectId || process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0688119312'
+      });
+    } else {
+      appInstance = admin.apps[0]!;
+    }
+
+    try {
+      const configPath = path.join(process.cwd(), "firebase-applet-config.json");
+      if (fs.existsSync(configPath)) {
+        const configData = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+        if (configData.firestoreDatabaseId && configData.firestoreDatabaseId !== '(default)') {
+          adminDbInstance = getFirestore(appInstance, configData.firestoreDatabaseId);
+        } else {
+          adminDbInstance = getFirestore(appInstance);
+        }
+      } else {
+        adminDbInstance = getFirestore(appInstance);
+      }
+    } catch (err) {
+      adminDbInstance = getFirestore(appInstance);
+    }
+  }
+  return adminDbInstance;
+}
+
+async function updateUserSubscription(email: string, status: string, data: any) {
+  const db = getAdminDb();
+  const cleanEmail = (email || '').toLowerCase().trim();
+  
+  const snapshot = await db.collection('users').where('email', '==', cleanEmail).limit(1).get();
+  
+  const subscriptionData: any = {
+    status_assinatura: status,
+    status: status === 'ativo' ? 'Ativo' : status === 'pendente' ? 'Pendente' : 'Inativo',
+    plan: status === 'ativo' ? 'Plano Avançado' : 'visitante',
+    eduzzCustomerId: data?.customer?.id || null,
+    eduzzTransactionId: data?.id || data?.trans_cod || null,
+    updatedAt: new Date().toISOString(),
+  };
+  
+  if (status === 'ativo') {
+    subscriptionData.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  }
+  
+  if (snapshot.empty) {
+    // Criar novo usuário no Firestore
+    await db.collection('users').add({
+      email: cleanEmail,
+      displayName: data?.customer?.name || cleanEmail.split('@')[0],
+      ...subscriptionData,
+      createdAt: new Date().toISOString(),
+    });
+    console.log('[Eduzz] Novo usuário criado:', cleanEmail, '→ status:', status);
+  } else {
+    await snapshot.docs[0].ref.update(subscriptionData);
+    console.log('[Eduzz] Usuário atualizado:', cleanEmail, '→ status:', status);
+  }
+}
+
+app.post('/api/eduzz/webhook', async (req, res) => {
+  // 1. VALIDAÇÃO DE TOKEN
+  const token = req.headers['x-eduzz-token'] || req.headers['x-educzz-token'] || req.headers['x-eduzz-webhook-token'];
+  const EXPECTED = process.env.EDUZZ_WEBHOOK_TOKEN;
+  
+  if (!EXPECTED || !token || token !== EXPECTED) {
+    console.warn('[Eduzz] Webhook rejeitado: Token ausente, inválido ou segredo de webhook não configurado no servidor.');
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  
+  // 2. MAPEAMENTO DE EVENTOS
+  const { event, data } = req.body;
+  const customer = data?.customer;
+  
+  if (!customer?.email) {
+    return res.status(400).json({ error: 'Missing customer email' });
+  }
+  
+  try {
+    switch (event) {
+      case 'myeduzz.invoice_paid':
+        await updateUserSubscription(customer.email, 'ativo', data);
+        break;
+      case 'myeduzz.invoice_refunded':
+      case 'myeduzz.invoice_chargeback':
+        await updateUserSubscription(customer.email, 'reembolsado', data);
+        break;
+      case 'myeduzz.invoice_canceled':
+        await updateUserSubscription(customer.email, 'cancelado', data);
+        break;
+      case 'myeduzz.invoice_overdue':
+        await updateUserSubscription(customer.email, 'pendente', data);
+        break;
+      default:
+        console.log('[Eduzz] Evento não mapeado:', event);
+    }
+    res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error('[Eduzz] Erro ao processar webhook:', err);
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
+app.post('/api/upload', authenticateUser, async (req: any, res: any) => {
+  console.log('[DEBUG] CLOUDINARY_URL:', process.env.CLOUDINARY_URL);
+  try {
+    const { base64Data, folder, filename } = req.body;
+
+    if (!base64Data || typeof base64Data !== 'string') {
+      return res.status(400).json({ error: 'Nenhum dado de imagem recebido.' });
+    }
+
+    if (!base64Data.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Formato inválido. Envie uma imagem.' });
+    }
+
+    const approxSize = (base64Data.length * 3) / 4;
+    if (approxSize > 5 * 1024 * 1024) {
+      return res.status(413).json({ error: 'Imagem maior que 5MB.' });
+    }
+
+    const safeFolder = String(folder || 'egregora-uploads')
+      .replace(/[^a-zA-Z0-9_\-\/]/g, '')
+      .slice(0, 100);
+
+    const safeName = String(filename || `img-${Date.now()}`)
+      .replace(/[^a-zA-Z0-9_\-]/g, '')
+      .slice(0, 50);
+
+    const userId = req.user?.localId || req.user?.uid || 'anon';
+
+    const url = await uploadBase64ToCloudinary(
+      base64Data,
+      `${safeFolder}/${userId}`,
+      safeName
+    );
+
+    return res.json({ success: true, url });
+  } catch (error: any) {
+    console.error('[Upload] Erro:', error);
+    return res.status(500).json({
+      error: error?.message || 'Falha no upload da imagem.',
+    });
   }
 });
 

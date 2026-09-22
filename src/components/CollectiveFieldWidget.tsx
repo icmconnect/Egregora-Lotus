@@ -122,14 +122,14 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
           className="px-5 py-2.5 bg-gradient-to-r bg-[var(--color-neon-cyan)] hover:bg-[var(--color-gold-amber)] text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-[var(--color-neon-cyan)]/20 transition-all cursor-pointer transform active:scale-95"
         >
           <HeartHandshake className="w-4 h-4 text-white" />
-          <span>Meditar em Égrégora</span>
+          <span>Meditar em Egrégora</span>
         </button>
       </div>
 
       {/* Stats Counter Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10 relative z-10">
         <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Égrégora</span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Egrégora</span>
           <div className="text-xl md:text-2xl font-display font-bold text-[var(--color-neon-cyan)] flex items-center gap-1.5">
             <Users className="w-4 h-4 text-[var(--color-neon-cyan)]" />
             <span>{onlineCount}</span>
@@ -166,7 +166,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
               <X className="w-6 h-6" />
             </button>
 
-            {/* Pulsing Égrégora Orb */}
+            {/* Pulsing Egrégora Orb */}
             <div className="relative flex items-center justify-center my-4">
               <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-500 to-amber-400 animate-pulse flex items-center justify-center shadow-2xl shadow-cyan-500/50">
                 <Sparkles className="w-12 h-12 text-white animate-spin" style={{ animationDuration: '8s' }} />
@@ -175,10 +175,10 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
 
             <div>
               <h3 className="text-2xl font-display font-bold text-white mb-1">
-                Sintonia Coletiva em Égrégora
+                Sintonia Coletiva em Egrégora
               </h3>
               <p className="text-xs text-text-muted">
-                Você está em ressonância com <strong>{onlineCount} praticantes</strong> ao redor do mundo.
+                Você está em ressonância com <strong>{onlineCount} {onlineCount === 1 ? 'praticante' : 'praticantes'}</strong> ao redor do mundo.
               </p>
             </div>
 

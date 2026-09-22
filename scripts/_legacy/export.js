@@ -6,7 +6,7 @@ const ignoreDirs = ['node_modules', 'dist', '.git', '.aistudio', 'assets'];
 const includeExts = ['.ts', '.tsx', '.html', '.css', '.json', '.md', '.rules'];
 const ignoreFiles = ['package-lock.json', 'bun.lock', 'project-export.txt'];
 
-let content = '# Égrégora Quinto Caminho - Full Project Codebase\nGenerated for AI Context Analysis\n\n';
+let content = '# Egrégora Quinto Caminho - Full Project Codebase\nGenerated for AI Context Analysis\n\n';
 
 function walkDir(dir, callback) {
     fs.readdirSync(dir).forEach(f => {
@@ -25,7 +25,7 @@ function walkDir(dir, callback) {
 const filesToInclude = [];
 walkDir('.', function(filePath) {
     if (ignoreFiles.includes(path.basename(filePath))) return;
-    if (includeExts.includes(path.extname(filePath)) || path.basename(filePath) === 'firestore.rules') {
+    if (includeExts.includes(path.extname(filePath)) || filePath === 'firestore.rules') {
         filesToInclude.push(filePath);
     }
 });

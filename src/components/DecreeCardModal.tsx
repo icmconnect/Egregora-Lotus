@@ -18,6 +18,7 @@ interface Props {
   coherenceScore?: number;
   isOpen: boolean;
   onClose: () => void;
+  personaB?: any;
 }
 
 export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, onClose }: Props) {
@@ -187,7 +188,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
 
   // Copy Formatted Text for WhatsApp
   const copyTextForWhatsApp = () => {
-    const message = `✨ *DECRETO DO EU QUÂNTICO* ✨\n\n"${activeDecree}"\n\n⚡ Coerência: ${activeCoherence}%\n📅 ${formattedDate}\n\n*Égrégora Lotus*`;
+    const message = `✨ *DECRETO DO EU QUÂNTICO* ✨\n\n"${activeDecree}"\n\n⚡ Coerência: ${activeCoherence}%\n📅 ${formattedDate}\n\n*Egrégora Lotus*`;
     navigator.clipboard.writeText(message);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -198,13 +199,13 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
       <div className="bg-quantum-card border border-quantum-border rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-5 relative shadow-2xl animate-in zoom-in-95 my-8">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-white/60 hover:text-white cursor-pointer"
+          className="absolute top-4 right-4 text-text-muted hover:text-text-main cursor-pointer"
         >
           <X className="w-6 h-6" />
         </button>
 
         <div className="text-center space-y-1">
-          <h3 className="text-xl font-display font-bold text-white flex items-center justify-center gap-2">
+          <h3 className="text-xl font-display font-bold text-text-main flex items-center justify-center gap-2">
             <ImageIcon className="w-5 h-5 text-neon-cyan" />
             <span>Card do Decreto Diário</span>
           </h3>
@@ -214,7 +215,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
         </div>
 
         {/* Theme Selector */}
-        <div className="flex items-center justify-center gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/10">
+        <div className="flex items-center justify-center gap-2 bg-overlay-soft p-1.5 rounded-2xl border border-quantum-border">
           {[
             { id: 'nebula', label: 'Nébula', color: '#00f2ff' },
             { id: 'gold', label: 'Dourado', color: '#facc15' },
@@ -226,8 +227,8 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
               onClick={() => setSelectedTheme(theme.id as any)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 selectedTheme === theme.id 
-                  ? 'bg-white/20 text-white border border-white/30 shadow-sm' 
-                  : 'text-white/60 hover:text-white'
+                  ? 'bg-overlay-medium text-text-main border border-quantum-border shadow-sm' 
+                  : 'text-text-muted hover:text-text-main'
               }`}
             >
               <span className="w-2.5 h-2.5 rounded-full inline-block mr-1.5" style={{ backgroundColor: theme.color }} />
@@ -237,7 +238,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
         </div>
 
         {/* Hidden Canvas & Live Preview */}
-        <div className="flex justify-center bg-black/60 rounded-2xl p-2 border border-white/10 overflow-hidden">
+        <div className="flex justify-center bg-overlay-strong rounded-2xl p-2 border border-quantum-border overflow-hidden">
           <canvas ref={canvasRef} className="w-full max-w-[320px] rounded-xl shadow-2xl" />
         </div>
 
@@ -253,7 +254,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
 
           <button
             onClick={copyTextForWhatsApp}
-            className="py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+            className="py-3 bg-overlay-soft hover:bg-overlay-medium text-text-main border border-quantum-border font-bold rounded-2xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-gold-amber" />}
             <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>

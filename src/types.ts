@@ -1,4 +1,4 @@
-export type UserPlan = 'Plano Básico' | 'Plano Intermediário' | 'Plano Avançado';
+export type UserPlan = 'Plano Básico' | 'Plano Intermediário' | 'Plano Avançado' | 'visitante';
 export type UserStatus = 'Ativo' | 'Bloqueado' | 'Pendente';
 
 export interface TeamMember {
@@ -123,5 +123,9 @@ export type AppState = {
   timeline: TimelineEvent[];
   latestEchoTest?: EchoTest;
   oracleMessages?: OracleMessage[];
+  metacognitionMessages?: OracleMessage[];
+  identityMessages?: OracleMessage[];
+  identityReport?: string;
   lifeWheel?: LifeWheelData;
 };
+

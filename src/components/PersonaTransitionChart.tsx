@@ -65,9 +65,9 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
   return (
     <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 md:p-6 space-y-4">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-quantum-border pb-4">
         <div>
-          <h4 className="text-base font-display font-bold text-white flex items-center gap-2">
+          <h4 className="text-base font-display font-bold text-text-main flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-neon-cyan" />
             <span>{title}</span>
           </h4>
@@ -76,15 +76,15 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
 
         {/* Current Metrics Pills */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="bg-cyan-500/10 border border-cyan-500/30 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5">
+          <div className="bg-neon-cyan/10 border border-neon-cyan/30 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-neon-cyan" />
             <span className="text-text-muted">Alinhamento Persona B:</span>
             <strong className="text-neon-cyan font-mono">{currentAlignment}%</strong>
           </div>
 
           {inactivity.hasInactivityAlert && (
-            <div className="bg-amber-500/15 border border-amber-500/40 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5 text-amber-300 animate-pulse">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+            <div className="bg-amber-500/15 border border-amber-500/40 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5 text-gold-amber animate-pulse">
+              <AlertTriangle className="w-3.5 h-3.5 text-gold-amber" />
               <span>Inativo há {inactivity.daysInactive}d (-{inactivity.decayPercent}%)</span>
             </div>
           )}
@@ -93,10 +93,10 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
 
       {/* Chart Canvas */}
       {chartData.length === 0 ? (
-        <div className="py-12 text-center text-xs text-text-muted bg-black/20 rounded-2xl border border-white/5 space-y-2">
-          <Activity className="w-6 h-6 text-white/30 mx-auto" />
+        <div className="py-12 text-center text-xs text-text-muted bg-overlay-soft rounded-2xl border border-quantum-border space-y-2">
+          <Activity className="w-6 h-6 text-text-muted mx-auto" />
           <p>Nenhum check-in diário registrado ainda.</p>
-          <p className="text-[11px] text-white/40">Realize seus check-ins no Diário Frequencial para alimentar o gráfico de transição para a Persona B.</p>
+          <p className="text-[11px] text-text-muted">Realize seus check-ins no Diário Frequencial para alimentar o gráfico de transição para a Persona B.</p>
         </div>
       ) : (
         <div className="h-64 w-full">
@@ -113,24 +113,24 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
                 </linearGradient>
               </defs>
 
-              <XAxis dataKey="dateFormatted" stroke="#ffffff40" fontSize={11} tickLine={false} />
-              <YAxis domain={[0, 100]} stroke="#ffffff40" fontSize={11} tickLine={false} unit="%" />
+              <XAxis dataKey="dateFormatted" stroke="#88888880" fontSize={11} tickLine={false} />
+              <YAxis domain={[0, 100]} stroke="#88888880" fontSize={11} tickLine={false} unit="%" />
 
               <Tooltip
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
                     return (
-                      <div className="bg-black/90 border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
-                        <p className="font-bold text-white border-b border-white/10 pb-1 mb-1">{data.dateFormatted}</p>
+                      <div className="bg-quantum-card border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
+                        <p className="font-bold text-text-main border-b border-quantum-border pb-1 mb-1">{data.dateFormatted}</p>
                         <p className="text-neon-cyan">
                           ⚡ Alinhamento Persona B: <strong>{data.personaBAlignment}%</strong>
                         </p>
-                        <p className="text-violet-300">
+                        <p className="text-violet-purple">
                           📊 Coerência Diária: <strong>{data.coherence}%</strong>
                         </p>
                         {data.id === 'inactivity-decay' && (
-                          <p className="text-amber-400 font-bold text-[10px] mt-1 pt-1 border-t border-amber-500/30">
+                          <p className="text-gold-amber font-bold text-[10px] mt-1 pt-1 border-t border-gold-amber/30">
                             ⚠️ Perda frequencial por inatividade
                           </p>
                         )}
@@ -169,16 +169,16 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
       )}
 
       {/* Legend & Zone Explanation */}
-      <div className="grid grid-cols-3 gap-2 pt-2 text-[11px] border-t border-white/5 text-center">
-        <div className="p-2 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300">
+      <div className="grid grid-cols-3 gap-2 pt-2 text-[11px] border-t border-quantum-border text-center">
+        <div className="p-2 bg-danger-red/10 border border-danger-red/20 rounded-xl text-danger-red">
           <strong className="block font-bold">0% - 35%</strong>
           <span>Persona A (Apego/Velho Eu)</span>
         </div>
-        <div className="p-2 bg-violet-500/10 border border-violet-500/20 rounded-xl text-violet-300">
+        <div className="p-2 bg-violet-purple/10 border border-violet-purple/20 rounded-xl text-violet-purple">
           <strong className="block font-bold">35% - 70%</strong>
           <span>Salto / Transição Frequencial</span>
         </div>
-        <div className="p-2 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-300">
+        <div className="p-2 bg-success-green/10 border border-success-green/20 rounded-xl text-success-green">
           <strong className="block font-bold">70% - 100%</strong>
           <span>Persona B (Ancoragem Expandida)</span>
         </div>

@@ -1,4 +1,4 @@
-# Hostinger / Apache configuration for Égrégora Lotus SPA
+# Hostinger / Apache configuration for Egrégora Lotus SPA
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /

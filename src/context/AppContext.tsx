@@ -1,17 +1,21 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, CheckIn, Persona, TimelineEvent, UserProfileData, UserPlan, TeamMember, EchoTest, EchoTestLog, OracleMessage, LifeWheelData } from '../types';
 import { useAuthState } from 'react-firebase-hooks/auth';
-import { auth, db } from '../lib/firebase';
+import { auth, db, logout } from '../lib/firebase';
 import { doc, setDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 
 export const isUserAdmin = (data: any) => {
   return data?.role === 'admin' || data?.isAdmin === true;
 };
 
+export const ADMIN_EMAILS = ['gustavomacedo.consultor@gmail.com', 'nataliacontilo@gmail.com'];
+export const isAdminEmail = (email?: string | null) => !!email && ADMIN_EMAILS.includes(email.toLowerCase());
+
 export const PLAN_LIMITS: Record<UserPlan, number> = {
   'Plano Básico': 2,
   'Plano Intermediário': 5,
   'Plano Avançado': 10,
+  'visitante': 0,
 };
 
 interface AppContextProps {
@@ -20,11 +24,16 @@ interface AppContextProps {
   updatePersonaB: (persona: Partial<Persona>) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'coherence'>) => void;
   addTimelineEvent: (event: Omit<TimelineEvent, 'id'>) => void;
-  updateEchoTest: (echoTest: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => void;
+  updateEchoTest: (echoTest: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => Promise<void>; // Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => void;
   updateLifeWheel: (data: Partial<LifeWheelData>) => void;
   recordEchoTestResponse: (status: 'countered' | 'observed' | 'relapsed', notes?: string) => void;
   saveOracleMessages: (messages: OracleMessage[]) => void;
   clearOracleMessages: () => void;
+  saveMetacognitionMessages: (messages: OracleMessage[]) => void;
+  clearMetacognitionMessages: () => void;
+  saveIdentityMessages: (messages: OracleMessage[]) => void;
+  clearIdentityMessages: () => void;
+  saveIdentityReport: (report: string) => void;
   resetState: () => void;
   user: any;
   loading: boolean;
@@ -139,6 +148,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => unsubscribe();
   }, [user, impersonatedUser, isMasterAdmin]);
 
+  // Sincronização em tempo real de assinatura (Eduzz)
+  useEffect(() => {
+    if (!user || isMasterAdmin) return;
+    
+    const unsub = onSnapshot(doc(db, 'users', user.uid), (snap) => {
+      const data = snap.data();
+      if (!data) return;
+      
+      const blocked = ['suspenso', 'cancelado', 'reembolsado'].includes(data.status_assinatura);
+      
+      if (blocked) {
+        alert('Sua assinatura foi cancelada. Acesso encerrado.');
+        logout().then(() => {
+          window.location.href = '/login';
+        });
+        return;
+      }
+      
+      if (data.expiresAt && new Date(data.expiresAt) < new Date()) {
+        alert('Sua assinatura expirou. Renove para continuar.');
+        logout().then(() => {
+          window.location.href = '/login';
+        });
+        return;
+      }
+    });
+    
+    return () => unsub();
+  }, [user, isMasterAdmin]);
+
   // Record last login date whenever user logs in
   useEffect(() => {
     if (user?.uid) {
@@ -245,7 +284,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
-  const updateEchoTest = (echoTestData: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => {
+  const updateEchoTest = async (echoTestData: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => {
     const newEchoTest: EchoTest = {
       id: echoTestData.id || crypto.randomUUID(),
       createdAt: echoTestData.createdAt || new Date().toISOString(),
@@ -257,11 +296,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       lastNotifiedAt: echoTestData.lastNotifiedAt || state.latestEchoTest?.lastNotifiedAt,
     };
 
-    setState((prev) => {
-      const newState = { ...prev, latestEchoTest: newEchoTest };
-      saveToFirebase(newState);
-      return newState;
-    });
+    const newState = { ...state, latestEchoTest: newEchoTest };
+    setState(newState);
+    await saveToFirebase(newState);
   };
 
   const recordEchoTestResponse = (status: 'countered' | 'observed' | 'relapsed', notes?: string) => {
@@ -316,6 +353,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const saveMetacognitionMessages = (messages: OracleMessage[]) => {
+    setState((prev) => {
+      const newState = { ...prev, metacognitionMessages: messages };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const clearMetacognitionMessages = () => {
+    setState((prev) => {
+      const newState = { ...prev, metacognitionMessages: [] };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const saveIdentityMessages = (messages: OracleMessage[]) => {
+    setState((prev) => {
+      const newState = { ...prev, identityMessages: messages };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const clearIdentityMessages = () => {
+    setState((prev) => {
+      const newState = { ...prev, identityMessages: [] };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
+  const saveIdentityReport = (report: string) => {
+    setState((prev) => {
+      const newState = { ...prev, identityReport: report };
+      saveToFirebase(newState);
+      return newState;
+    });
+  };
+
   const resetState = () => {
     if (confirm('Tem certeza que deseja apagar todos os dados e recomeçar o processo?')) {
       setState(defaultState);
@@ -337,8 +414,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!userProfile) return;
     // Only upgrade the level, never downgrade
     const currentMax = userProfile.unlockedModule || 1;
-    if (moduleNumber > currentMax) {
-      await updateUserProfile({ unlockedModule: moduleNumber });
+    const next = Math.max(currentMax, moduleNumber) as 1 | 2 | 3 | 4;
+    if (next > currentMax) {
+      await updateUserProfile({ unlockedModule: next });
+      setUserProfile(prev => prev ? { ...prev, unlockedModule: next } : prev);
     }
   };
 
@@ -402,6 +481,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const userLevel = calculateLevel();
 
+  const effectiveUserProfile = userProfile ? {
+    ...userProfile,
+    unlockedModule: isAdminEmail(userProfile.email) ? 4 : userProfile.unlockedModule
+  } as UserProfileData : userProfile;
+
   return (
     <AppContext.Provider 
       value={{ 
@@ -415,10 +499,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         recordEchoTestResponse,
         saveOracleMessages,
         clearOracleMessages,
+        saveMetacognitionMessages,
+        clearMetacognitionMessages,
+        saveIdentityMessages,
+        clearIdentityMessages,
+        saveIdentityReport,
         resetState, 
         user, 
         loading, 
-        userProfile, 
+        userProfile: effectiveUserProfile, 
         impersonatedUser, 
         setImpersonatedUser, 
         addTeamMember, 

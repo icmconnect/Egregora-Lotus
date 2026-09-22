@@ -1,4 +1,4 @@
-# Égrégora Quinto Caminho - Full Project Codebase
+# Egrégora Lotus - Full Project Codebase
 Generated for AI Context Analysis
 
 ## File Tree
@@ -69,10 +69,10 @@ vite.config.ts
 
 ### File: AGENTS.md
 ```
-# AGENTS.md - Regras e Documentação do Projeto Égrégora Quinto Caminho
+# AGENTS.md - Regras e Documentação do Projeto Egrégora Lotus
 
 ## 📌 Visão Geral do Aplicativo
-O aplicativo **Égrégora Quinto Caminho** é uma plataforma quântica de transformação pessoal, dividida em 4 fases arquetípicas da jornada de consciência.
+O aplicativo **Egrégora Lotus** é uma plataforma quântica de transformação pessoal, dividida em 4 fases arquetípicas da jornada de consciência.
 
 ## 👑 Regras de Acesso e Administração Master
 - **Administradores Master:**
@@ -260,7 +260,7 @@ Este documento detalha a arquitetura, estrutura de arquivos e todas as funcional
 
 ### 3. Campo Coletivo em Tempo Real (`CollectiveFieldWidget.tsx` & `Dashboard.tsx`)
 - **Presença Coletiva via Firestore**: Sincronização em tempo real via `onSnapshot` na coleção `collective_field/global_presence` para contar a quantidade de praticantes conectados no applet.
-- **Meditação em Égrégora Sincronizada**: Modal de meditação coletiva com sincronização visual e contagem de praticantes em estado de ressonância.
+- **Meditação em Egrégora Sincronizada**: Modal de meditação coletiva com sincronização visual e contagem de praticantes em estado de ressonância.
 
 ### 4. Gerador e Compartilhamento de Cards de Decreto (`DecreeCardModal.tsx`)
 - **Renderização Dinâmica em HTML Canvas API**: Conversão instantânea de decretos, intenções e scores de coerência quântica em imagens PNG estilizadas em estilo luxo quântico com gradientes escuros e fios de ouro.
@@ -277,7 +277,7 @@ Ao ler essa estrutura, sinta-se à vontade para sugerir expansões nos módulos,
 
 ### File: JORNADA_APP.md
 ```
-# Documentação da Arquitetura e Jornada do App: Égrégora Quinto Caminho
+# Documentação da Arquitetura e Jornada do App: Egrégora Lotus
 
 Este documento mapeia as 4 Grandes Fases Arquetípicas do **"Mapa da Jornada: Do Colapso Humano ao Criador Consciente"**, detalhando a arquitetura técnica, as funcionalidades implementadas sem regressão e o roadmap de evolução contínua. Você pode copiar e utilizar este documento com IAs externas para análise ou expansão.
 
@@ -381,7 +381,7 @@ O aplicativo calcula dinamicamente o **Nível de Consciência do Usuário (Níve
    - **Alertas do Adimo & Push Notifications:** Disparo de notificação Web Push e banner de aviso no Dashboard do aluno (`InactivityAlert.tsx`), alertando com gentileza e clareza que a ausência de registros está provocando a retração da sua frequência e da Persona B.
    - **Mapeamento Visual no Painel Admin:** No Painel `/app/admin`, usuários inativos são sinalizados com uma badge em destaque (`⚠️ Inativo há Xd (-Y%)`). O Relatório do Aluno apresenta a seção de inatividade e botão de "Copiar Lembrete no WhatsApp".
    - **Gráfico Temporal de Transição de Persona:** Componente interativo com Recharts (`PersonaTransitionChart.tsx`) integrado ao Painel Principal e ao Relatório de Aluno no Admin, visualizando a trajetória rumo a 100% da Persona B com limites de apego (Persona A: 0-35%), transição (35-70%) e ancoragem (70-100%).
-10. **Super App Quântico - Frequências, Matriz de Crenças, Égrégora Coletiva & Cards de Decreto:**
+10. **Super App Quântico - Frequências, Matriz de Crenças, Egrégora Coletiva & Cards de Decreto:**
    - **Player de Frequências Solfeggio & Binaurais (`QuantumFrequencyPlayer.tsx`):** Gerador nativo com Web Audio API para tons de 174Hz a 963Hz e pulsos binaurais por canal de áudio estéreo.
    - **Grafo de Nós da Matriz de Crenças (`BeliefMatrixGraph.tsx`):** Grafo dinâmico em SVG/Canvas visualizando a transmutação das crenças da Persona A para decretos da Persona B.
    - **Widget do Campo Coletivo (`CollectiveFieldWidget.tsx`):** Monitor de presença global em tempo real via Firestore e modal de meditação sincronizada em égrégora.
@@ -393,17 +393,17 @@ O aplicativo calcula dinamicamente o **Nível de Consciência do Usuário (Níve
 
 ### File: MANUAL.md
 ```
-# 🔮 Égrégora Lotus — Manual do Aluno e Guia de Uso Oficial
+# 🔮 Egrégora Lotus — Manual do Aluno e Guia de Uso Oficial
 > **Versão 1.0.0** • *Guia de Integração Neuro-Vibracional, Expansão Frequencial e Prática Diária*
 
-Bem-vindo ao **Manual de Instruções Oficial da Égrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
+Bem-vindo ao **Manual de Instruções Oficial da Egrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
 
 Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecossistema, os rituais biológicos de regulação vagal e as instruções técnicas necessárias para tirar o máximo proveito de sua plataforma quântica.
 
 ---
 
 ## 🗺️ Sumário Geral
-1. [Introdução à Égrégora Lotus](#1-introdução-à-égrégora-lotus)
+1. [Introdução à Egrégora Lotus](#1-introdução-à-égrégora-lotus)
 2. [A Landing Page Pública & Conexões Externas](#2-a-landing-page-pública--conexões-externas)
 3. [O Portal Quântico (Ritual de Entrada)](#3-o-portal-quântico-ritual-de-entrada)
 4. [Dashboard Principal & Interface de Navegação](#4-dashboard-principal--interface-de-navegação)
@@ -415,9 +415,9 @@ Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecoss
 
 ---
 
-## 1. Introdução à Égrégora Lotus
+## 1. Introdução à Egrégora Lotus
 
-A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
+A **Egrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
 
 ### 🌟 Propósito do Ecossistema
 * **Coerência Quântica:** Conectar as intenções mentais com as reações fisiológicas corporais, acelerando a transição de frequência da *Persona A* (antigos padrões limitantes) para a *Persona B* (o Eu idealizado e integrado).
@@ -432,11 +432,11 @@ A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma platafor
 
 ## 2. A Landing Page Pública & Conexões Externas
 
-A face pública da **Égrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
+A face pública da **Egrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  [Logo Lotus]  Égrégora Lotus          [Acessar Portal]│
+│  [Logo Lotus]  Egrégora Lotus          [Acessar Portal]│
 ├────────────────────────────────────────────────────────┤
 │                                                        │
 │               EXPANSÃO DE CONSCIÊNCIA                  │
@@ -455,7 +455,7 @@ A face pública da **Égrégora Lotus** foi estruturada como um convite estétic
 ### 💬 Suporte Via WhatsApp (Público)
 No canto inferior direito da Landing Page, há um botão flutuante estilizado do WhatsApp. Ele permite que visitantes tirem dúvidas sobre inscrições diretamente com a equipe de facilitadores.
 * **Mensagem Padrão de Envio:**
-  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Égrégora Lotus."*
+  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Egrégora Lotus."*
 
 ---
 
@@ -514,7 +514,7 @@ Localizado no cabeçalho superior (tanto em desktops quanto em barras de cabeça
 ### 💬 Suporte via WhatsApp (Interno para Alunos)
 Para usuários autenticados, o botão de suporte do WhatsApp envia dados customizados do aluno logado, agilizando o atendimento técnico e o acolhimento terapêutico.
 * **Mensagem Padrão de Envio:**
-  > *"Olá, sou aluno da Égrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
+  > *"Olá, sou aluno da Egrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
 
 ---
 
@@ -626,7 +626,7 @@ O ecossistema foi construído utilizando a tecnologia **PWA (Progressive Web App
 1. Abra o link da plataforma obrigatoriamente através do navegador nativo **Safari**.
 2. Na barra inferior do aparelho, clique no botão **Compartilhar** (ícone quadrado com uma seta apontando para cima: `[↑]`).
 3. Role as opções de compartilhamento para baixo até encontrar e clicar em **"Adicionar à Tela de Início"** (ícone com um sinal de mais `[+]`).
-4. Altere o nome para "Égrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
+4. Altere o nome para "Egrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
 5. O aplicativo estará na tela de aplicativos do seu iPhone, pronto para rodar em tela cheia sem barras de navegação!
 
 ---
@@ -781,10 +781,10 @@ service cloud.firestore {
     <!-- iOS / Apple Standalone App Support -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Égrégora Lotus" />
+    <meta name="apple-mobile-web-app-title" content="Egrégora Lotus" />
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22lotusGold%22%20x1%3D%22100%22%20y1%3D%2220%22%20x2%3D%22100%22%20y2%3D%22180%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23FDE047%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23F59E0B%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23D97706%22%20%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22lotusMagenta%22%20x1%3D%2220%22%20y1%3D%2250%22%20x2%3D%22180%22%20y2%3D%22170%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23F472B6%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%23EC4899%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23BE185D%22%20%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22lotusViolet%22%20x1%3D%22100%22%20y1%3D%2240%22%20x2%3D%22100%22%20y2%3D%22190%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23C084FC%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%238B5CF6%22%20%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%235B21B6%22%20%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2288%22%20stroke%3D%22url(%23lotusGold)%22%20stroke-width%3D%221.5%22%20stroke-dasharray%3D%224%204%22%20opacity%3D%220.4%22%20%2F%3E%0A%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2276%22%20stroke%3D%22url(%23lotusMagenta)%22%20stroke-width%3D%221%22%20opacity%3D%220.3%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%2025%20125%20C%2020%20155%2070%20170%20100%20170%20C%20130%20170%20180%20155%20175%20125%20C%20150%20145%20115%20145%20100%20145%20C%2085%20145%2050%20145%2025%20125%20Z%22%20fill%3D%22url(%23lotusViolet)%22%20opacity%3D%220.85%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%2020%20100%20C%2020%20135%2065%20145%20100%20145%20C%2065%20130%2045%20105%2040%2080%20C%2025%2085%2020%2092%2020%20100%20Z%22%20fill%3D%22url(%23lotusMagenta)%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%20180%20100%20C%20180%20135%20135%20145%20100%20145%20C%20135%20130%20155%20105%20160%2080%20C%20175%2085%20180%2092%20180%20100%20Z%22%20fill%3D%22url(%23lotusMagenta)%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%20100%20145%20C%2060%20135%2045%2095%2055%2060%20C%2070%2090%2085%20115%20100%20130%20C%20115%20115%20130%2090%20145%2060%20C%20155%2095%20140%20135%20100%20145%20Z%22%20fill%3D%22url(%23lotusViolet)%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%20100%20135%20C%2075%20120%2068%2085%2075%2045%20C%2088%2075%2095%2098%20100%20110%20C%20105%2098%20112%2075%20125%2045%20C%20132%2085%20125%20120%20100%20135%20Z%22%20fill%3D%22url(%23lotusMagenta)%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%20100%2030%20C%2088%2065%2092%20100%20100%20120%20C%20108%20100%20112%2065%20100%2030%20Z%22%20fill%3D%22url(%23lotusGold)%22%20%2F%3E%0A%20%20%3Cpath%20d%3D%22M%20100%2075%20L%20103%2090%20L%20118%2093%20L%20103%2096%20L%20100%20111%20L%2097%2096%20L%2082%2093%20L%2097%2090%20Z%22%20fill%3D%22%23FFFFFF%22%20%2F%3E%0A%3C%2Fsvg%3E" />
     
-    <title>Égrégora Lotus</title>
+    <title>Egrégora Lotus</title>
   </head>
   <body>
     <div id="root"></div>
@@ -871,8 +871,8 @@ service cloud.firestore {
 ### File: public/manifest.json
 ```
 {
-  "short_name": "Égrégora Lotus",
-  "name": "Égrégora Lotus - Reprogramação Neuro-vibracional",
+  "short_name": "Egrégora Lotus",
+  "name": "Egrégora Lotus - Reprogramação Neuro-vibracional",
   "icons": [
     {
       "src": "/icon.svg",
@@ -907,7 +907,7 @@ service cloud.firestore {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manual do Aluno — Égrégora Lotus</title>
+    <title>Manual do Aluno — Egrégora Lotus</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -1277,7 +1277,7 @@ service cloud.firestore {
     <header>
         <div class="header-container">
             <span class="lotus-icon">🪷</span>
-            <h1>Égrégora Lotus</h1>
+            <h1>Egrégora Lotus</h1>
             <p class="subtitle">Manual do Aluno e Guia de Uso Oficial</p>
             <span class="version-badge">Versão 1.0.0</span>
         </div>
@@ -1312,8 +1312,8 @@ service cloud.firestore {
 
         <main class="content">
             <section id="introducao">
-                <h2>🔮 1. Introdução à Égrégora Lotus</h2>
-                <p>A <strong>Égrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong>ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.</p>
+                <h2>🔮 1. Introdução à Egrégora Lotus</h2>
+                <p>A <strong>Egrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong>ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.</p>
                 
                 <h3>🌟 Propósito do Ecossistema</h3>
                 <ul>
@@ -1331,11 +1331,11 @@ service cloud.firestore {
 
             <section id="landing-page">
                 <h2>🌐 2. A Landing Page Pública & Conexões Externas</h2>
-                <p>A face pública da <strong>Égrégora Lotus</strong> foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.</p>
+                <p>A face pública da <strong>Egrégora Lotus</strong> foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.</p>
 
                 <pre>
 ┌────────────────────────────────────────────────────────┐
-│  [Logo Lotus]  Égrégora Lotus          [Acessar Portal]│
+│  [Logo Lotus]  Egrégora Lotus          [Acessar Portal]│
 ├────────────────────────────────────────────────────────┤
 │                                                        │
 │               EXPANSÃO DE CONSCIÊNCIA                  │
@@ -1356,7 +1356,7 @@ service cloud.firestore {
                 <p>No canto inferior direito da Landing Page, há um botão flutuante estilizado do WhatsApp. Ele permite que visitantes tirem dúvidas sobre inscrições diretamente com a equipe de facilitadores.</p>
                 <blockquote>
                     <p><strong>Mensagem Padrão de Envio:</strong><br>
-                    <em>"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Égrégora Lotus."</em></p>
+                    <em>"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Egrégora Lotus."</em></p>
                 </blockquote>
             </section>
 
@@ -1420,7 +1420,7 @@ service cloud.firestore {
                 <p>Para usuários autenticados, o botão de suporte do WhatsApp envia dados customizados do aluno logado, agilizando o atendimento técnico e o acolhimento terapêutico.</p>
                 <blockquote>
                     <p><strong>Mensagem Padrão de Envio:</strong><br>
-                    <em>"Olá, sou aluno da Égrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."</em></p>
+                    <em>"Olá, sou aluno da Egrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."</em></p>
                 </blockquote>
             </section>
 
@@ -1538,7 +1538,7 @@ service cloud.firestore {
                         <li>Abra o link da plataforma obrigatoriamente através do navegador nativo <strong>Safari</strong>.</li>
                         <li>Na barra inferior do aparelho, clique no botão <strong>Compartilhar</strong> (ícone quadrado com uma seta apontando para cima: <code>[↑]</code>).</li>
                         <li>Role as opções de compartilhamento para baixo até encontrar e clicar em <strong>"Adicionar à Tela de Início"</strong> (ícone com um sinal de mais <code>[+]</code>).</li>
-                        <li>Altere o nome para "Égrégora Lotus" se desejar e toque em <strong>"Adicionar"</strong> no canto superior direito.</li>
+                        <li>Altere o nome para "Egrégora Lotus" se desejar e toque em <strong>"Adicionar"</strong> no canto superior direito.</li>
                         <li>O aplicativo estará na tela de aplicativos do seu iPhone, pronto para rodar em tela cheia sem barras de navegação!</li>
                     </ol>
                 </div>
@@ -1553,7 +1553,7 @@ service cloud.firestore {
     </div>
 
     <footer class="footer">
-        <p>&copy; 2026 Égrégora Lotus. Todos os direitos reservados.</p>
+        <p>&copy; 2026 Egrégora Lotus. Todos os direitos reservados.</p>
         <p>Plataforma Quântica de Transformação Pessoal e Expansão de Consciência.</p>
     </footer>
 
@@ -1564,17 +1564,17 @@ service cloud.firestore {
 
 ### File: public/manual-do-aluno.md
 ```
-# 🔮 Égrégora Lotus — Manual do Aluno e Guia de Uso Oficial
+# 🔮 Egrégora Lotus — Manual do Aluno e Guia de Uso Oficial
 > **Versão 1.0.0** • *Guia de Integração Neuro-Vibracional, Expansão Frequencial e Prática Diária*
 
-Bem-vindo ao **Manual de Instruções Oficial da Égrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
+Bem-vindo ao **Manual de Instruções Oficial da Egrégora Lotus**. Este documento foi elaborado com o objetivo de servir como bússola para a sua jornada de transformação pessoal e expansão de consciência. 
 
 Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecossistema, os rituais biológicos de regulação vagal e as instruções técnicas necessárias para tirar o máximo proveito de sua plataforma quântica.
 
 ---
 
 ## 🗺️ Sumário Geral
-1. [Introdução à Égrégora Lotus](#1-introdução-à-égrégora-lotus)
+1. [Introdução à Egrégora Lotus](#1-introdução-à-égrégora-lotus)
 2. [A Landing Page Pública & Conexões Externas](#2-a-landing-page-pública--conexões-externas)
 3. [O Portal Quântico (Ritual de Entrada)](#3-o-portal-quântico-ritual-de-entrada)
 4. [Dashboard Principal & Interface de Navegação](#4-dashboard-principal--interface-de-navegação)
@@ -1586,9 +1586,9 @@ Abaixo, você encontrará o mapeamento detalhado de cada funcionalidade do ecoss
 
 ---
 
-## 1. Introdução à Égrégora Lotus
+## 1. Introdução à Egrégora Lotus
 
-A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
+A **Egrégora Lotus** não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um **ambiente fechado de reprogramação neuro-vibracional**, projetado matematicamente sob os princípios de alinhamento entre **Pensamento (P), Sentimento (S) e Comportamento (C)**.
 
 ### 🌟 Propósito do Ecossistema
 * **Coerência Quântica:** Conectar as intenções mentais com as reações fisiológicas corporais, acelerando a transição de frequência da *Persona A* (antigos padrões limitantes) para a *Persona B* (o Eu idealizado e integrado).
@@ -1603,11 +1603,11 @@ A **Égrégora Lotus** não é apenas um gerenciador de hábitos ou uma platafor
 
 ## 2. A Landing Page Pública & Conexões Externas
 
-A face pública da **Égrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
+A face pública da **Egrégora Lotus** foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, minimalismo e alta performance.
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  [Logo Lotus]  Égrégora Lotus          [Acessar Portal]│
+│  [Logo Lotus]  Egrégora Lotus          [Acessar Portal]│
 ├────────────────────────────────────────────────────────┤
 │                                                        │
 │               EXPANSÃO DE CONSCIÊNCIA                  │
@@ -1626,7 +1626,7 @@ A face pública da **Égrégora Lotus** foi estruturada como um convite estétic
 ### 💬 Suporte Via WhatsApp (Público)
 No canto inferior direito da Landing Page, há um botão flutuante estilizado do WhatsApp. Ele permite que visitantes tirem dúvidas sobre inscrições diretamente com a equipe de facilitadores.
 * **Mensagem Padrão de Envio:**
-  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Égrégora Lotus."*
+  > *"Olá! Gostaria de saber mais sobre o Plano Matriz e como funciona o processo de transição frequencial da Egrégora Lotus."*
 
 ---
 
@@ -1685,7 +1685,7 @@ Localizado no cabeçalho superior (tanto em desktops quanto em barras de cabeça
 ### 💬 Suporte via WhatsApp (Interno para Alunos)
 Para usuários autenticados, o botão de suporte do WhatsApp envia dados customizados do aluno logado, agilizando o atendimento técnico e o acolhimento terapêutico.
 * **Mensagem Padrão de Envio:**
-  > *"Olá, sou aluno da Égrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
+  > *"Olá, sou aluno da Egrégora Lotus (E-mail: [Seu E-mail]) e gostaria de receber suporte sobre as minhas microações e transição frequencial."*
 
 ---
 
@@ -1797,7 +1797,7 @@ O ecossistema foi construído utilizando a tecnologia **PWA (Progressive Web App
 1. Abra o link da plataforma obrigatoriamente através do navegador nativo **Safari**.
 2. Na barra inferior do aparelho, clique no botão **Compartilhar** (ícone quadrado com uma seta apontando para cima: `[↑]`).
 3. Role as opções de compartilhamento para baixo até encontrar e clicar em **"Adicionar à Tela de Início"** (ícone com um sinal de mais `[+]`).
-4. Altere o nome para "Égrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
+4. Altere o nome para "Egrégora Lotus" se desejar e toque em **"Adicionar"** no canto superior direito.
 5. O aplicativo estará na tela de aplicativos do seu iPhone, pronto para rodar em tela cheia sem barras de navegação!
 
 ---
@@ -1930,7 +1930,7 @@ app.post("/api/oracle", async (req, res) => {
     const { messages, userMessage } = req.body;
     const formattedContents = normalizeGeminiContents(messages, userMessage);
 
-    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Égrégora Quinto Caminho. Seu papel é atuar como um mestre em reprogramação neuro-vibracional, neuroplasticidade e física quântica aplicada à expansão da consciência. O usuário irá buscar ajuda para compreender melhor suas inseguranças ou travas.
+    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Egrégora Lotus. Seu papel é atuar como um mestre em reprogramação neuro-vibracional, neuroplasticidade e física quântica aplicada à expansão da consciência. O usuário irá buscar ajuda para compreender melhor suas inseguranças ou travas.
     
 SEU OBJETIVO:
 Guiar o usuário em uma investigação cirúrgica de suas travas inconscientes (crenças limitantes) e levá-lo ao colapso da antiga realidade, ancorando uma nova assinatura eletromagnética.
@@ -2018,7 +2018,7 @@ app.post("/api/oracle/stream", async (req, res) => {
       levelDirective = `- Nível 2/3 (Salto Quântico / Mestre): Use linguagem de física quântica, colapso da função de onda, assinatura eletromagnética e matriz de abundância.`;
     }
 
-    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Égrégora Quinto Caminho.
+    const systemInstruction = `Você é o ORÁCULO QUÂNTICO do aplicativo Egrégora Lotus.
 Nível Atual do Usuário: ${level} (0: Ancoragem, 1: Metacognição, 2: Salto Quântico, 3: Mestre).
 
 DIRETRIZES DE LINGUAGEM POR NÍVEL:
@@ -2542,14 +2542,14 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
           className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all cursor-pointer transform active:scale-95"
         >
           <HeartHandshake className="w-4 h-4 text-white" />
-          <span>Meditar em Égrégora</span>
+          <span>Meditar em Egrégora</span>
         </button>
       </div>
 
       {/* Stats Counter Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10 relative z-10">
         <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Égrégora</span>
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Egrégora</span>
           <div className="text-xl md:text-2xl font-display font-bold text-neon-cyan flex items-center gap-1.5">
             <Users className="w-4 h-4 text-neon-cyan" />
             <span>{onlineCount}</span>
@@ -2586,7 +2586,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
               <X className="w-6 h-6" />
             </button>
 
-            {/* Pulsing Égrégora Orb */}
+            {/* Pulsing Egrégora Orb */}
             <div className="relative flex items-center justify-center my-4">
               <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-500 to-amber-400 animate-pulse flex items-center justify-center shadow-2xl shadow-cyan-500/50">
                 <Sparkles className="w-12 h-12 text-white animate-spin" style={{ animationDuration: '8s' }} />
@@ -2595,7 +2595,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
 
             <div>
               <h3 className="text-2xl font-display font-bold text-white mb-1">
-                Sintonia Coletiva em Égrégora
+                Sintonia Coletiva em Egrégora
               </h3>
               <p className="text-xs text-text-muted">
                 Você está em ressonância com <strong>{onlineCount} praticantes</strong> ao redor do mundo.
@@ -2825,7 +2825,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
 
   // Copy Formatted Text for WhatsApp
   const copyTextForWhatsApp = () => {
-    const message = `✨ *DECRETO DO EU QUÂNTICO* ✨\n\n"${activeDecree}"\n\n⚡ Coerência: ${activeCoherence}%\n📅 ${formattedDate}\n\n*Égrégora Quinto Caminho*`;
+    const message = `✨ *DECRETO DO EU QUÂNTICO* ✨\n\n"${activeDecree}"\n\n⚡ Coerência: ${activeCoherence}%\n📅 ${formattedDate}\n\n*Egrégora Lotus*`;
     navigator.clipboard.writeText(message);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -3576,7 +3576,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
 
               <div className="flex-1 text-left">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold font-display text-white">Instalar Égrégora Lotus</h3>
+                  <h3 className="text-sm font-bold font-display text-white">Instalar Egrégora Lotus</h3>
                   <button 
                     onClick={handleDismiss}
                     className="p-1 text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
@@ -3658,7 +3658,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
 
               <h3 className="text-xl font-display font-bold text-white mb-2">Instalar Aplicativo PWA</h3>
               <p className="text-xs text-text-muted mb-4 leading-relaxed">
-                Adicione o <strong>Égrégora Lotus</strong> à tela inicial para ter acesso rápido e offline:
+                Adicione o <strong>Egrégora Lotus</strong> à tela inicial para ter acesso rápido e offline:
               </p>
 
               {/* Platform Selector Tabs */}
@@ -4025,7 +4025,7 @@ export function Layout() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <LotusLogo size="md" />
-            <span className="font-display font-bold text-lg tracking-wide text-text-main">Égrégora Lotus</span>
+            <span className="font-display font-bold text-lg tracking-wide text-text-main">Egrégora Lotus</span>
           </div>
           <div className="flex items-center gap-2">
             <NotificationBell />
@@ -4146,7 +4146,7 @@ export function Layout() {
             </button>
             <div className="flex items-center gap-2">
               <LotusLogo size="sm" />
-              <span className="font-display font-bold text-lg tracking-wide text-text-main">Égrégora Lotus</span>
+              <span className="font-display font-bold text-lg tracking-wide text-text-main">Egrégora Lotus</span>
             </div>
           </div>
         )}
@@ -4155,7 +4155,7 @@ export function Layout() {
         <div className="md:hidden flex items-center justify-between mb-6 pb-4 border-b border-quantum-border">
           <div className="flex items-center gap-2.5">
             <LotusLogo size="sm" />
-            <span className="font-display font-bold text-base tracking-wide text-text-main">Égrégora Lotus</span>
+            <span className="font-display font-bold text-base tracking-wide text-text-main">Egrégora Lotus</span>
           </div>
           <div className="flex items-center gap-2">
             <NotificationBell />
@@ -4461,7 +4461,7 @@ export function Layout() {
                 </div>
                 <div>
                   <h3 className="text-lg font-display font-bold text-white leading-tight">Central de Recursos & Downloads</h3>
-                  <p className="text-xs text-text-muted mt-0.5">Manuais, guias e ferramentas de apoio da Égrégora Lotus</p>
+                  <p className="text-xs text-text-muted mt-0.5">Manuais, guias e ferramentas de apoio da Egrégora Lotus</p>
                 </div>
               </div>
 
@@ -4696,12 +4696,12 @@ export function Layout() {
 const MANUAL_SECTIONS = [
   {
     id: "introducao",
-    title: "1. Introdução à Égrégora Lotus",
+    title: "1. Introdução à Egrégora Lotus",
     icon: "🔮",
     content: (
       <div className="space-y-4">
         <p className="leading-relaxed">
-          A <strong className="text-white">Égrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong className="text-[#00f2ff]">ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.
+          A <strong className="text-white">Egrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong className="text-[#00f2ff]">ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.
         </p>
         <h4 className="text-sm font-semibold text-white mt-4 mb-2 flex items-center gap-1.5">
           <span className="text-violet-400">🌟</span> Propósito do Ecossistema
@@ -4728,7 +4728,7 @@ const MANUAL_SECTIONS = [
     content: (
       <div className="space-y-4">
         <p className="leading-relaxed">
-          A face pública da <strong className="text-white">Égrégora Lotus</strong> foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, de alta performance e minimalismo refinado.
+          A face pública da <strong className="text-white">Egrégora Lotus</strong> foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, de alta performance e minimalismo refinado.
         </p>
         <h4 className="text-sm font-semibold text-white mt-4 mb-2 flex items-center gap-1.5">
           <span className="text-violet-400">💎</span> O Plano Matriz e Entregáveis
@@ -5281,7 +5281,7 @@ export default function LotusLogo({
       {/* Tipografia da Marca (Opcional) */}
       {showText && (
         <span className="font-bold tracking-tight text-white font-display text-xl">
-          Égrégora <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-amber-300">Lotus</span>
+          Egrégora <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-amber-300">Lotus</span>
         </span>
       )}
     </div>
@@ -5944,7 +5944,7 @@ export default function OnboardingGuide() {
   const steps = [
     {
       id: 'video1',
-      title: 'Bem-vindo(a) à Égrégora',
+      title: 'Bem-vindo(a) à Egrégora',
       content: (
         <div className="space-y-4">
           <div className="aspect-video bg-black rounded-xl flex items-center justify-center relative overflow-hidden group">
@@ -8089,7 +8089,7 @@ export function sendEchoTestNotification(
   if (!('Notification' in window)) return false;
 
   if (Notification.permission === 'granted') {
-    const title = '🧪 Teste do Eco - Égrégora Quinto Caminho';
+    const title = '🧪 Teste do Eco - Egrégora Lotus';
     const body = `⚠️ RESISTÊNCIA: ${egoResistancePattern.slice(0, 100)}...\n⚡ CONTRA-ATAQUE: ${counterAttackCommand.slice(0, 100)}`;
 
     try {
@@ -8141,7 +8141,7 @@ export function sendInactivityPushNotification(
   if (!('Notification' in window)) return false;
 
   if (Notification.permission === 'granted') {
-    const title = '⚡ Alerta de Campo Quântico - Égrégora Quinto Caminho';
+    const title = '⚡ Alerta de Campo Quântico - Egrégora Lotus';
     const body = `Notamos que você está há ${daysInactive} dias sem registrar sua frequência.\nSeu Salto Quântico está em declínio (-${decayPercent}% de Coerência).\nReancore sua Persona B hoje!`;
 
     try {
@@ -8412,7 +8412,7 @@ export default function Admin() {
     if (!reportUser || !reportUser.profile) return;
     const p = reportUser.profile;
 
-    const message = `✨ *Lembrete Frequencial - Égrégora Quinto Caminho*
+    const message = `✨ *Lembrete Frequencial - Egrégora Lotus*
 
 Olá, *${p.displayName}*! Tudo bem? 🌟
 
@@ -8423,7 +8423,7 @@ Lembre-se de que a constância é a chave para cristalizar sua Persona B e não 
 Acesse o aplicativo agora para reancorar seu alinhamento:
 https://ais-pre-x24ttrg5vvk3mva56djkj2-212588819787.us-east1.run.app
 
-Um abraço vibracional da equipe Égrégora Quinto Caminho!⚡`;
+Um abraço vibracional da equipe Egrégora Lotus!⚡`;
 
     navigator.clipboard.writeText(message);
     setCopiedReminder(true);
@@ -8471,7 +8471,7 @@ Status: ${p.status || 'Ativo'}
 ${d?.personaB?.narrative ? `"${d.personaB.narrative}"` : 'Pendente de mapeamento'}
 
 ---
-Égrégora Quinto Caminho - Gestão Frequencial`;
+Egrégora Lotus - Gestão Frequencial`;
 
     navigator.clipboard.writeText(text);
     setCopiedReport(true);
@@ -10796,7 +10796,7 @@ export default function LandingPage() {
             </li>
             <li className="flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
-              <span>Suporte no WhatsApp pela comunidade da Égrégora.</span>
+              <span>Suporte no WhatsApp pela comunidade da Egrégora.</span>
             </li>
             <li className="flex items-start gap-3">
               <Sparkles className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
@@ -10879,7 +10879,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
           <div className="flex items-center gap-3">
             <LotusLogo size="sm" />
-            <span className="font-display font-bold text-base text-white">Égrégora Lotus</span>
+            <span className="font-display font-bold text-base text-white">Egrégora Lotus</span>
           </div>
           <p className="max-w-md text-white/50">
             Plataforma de reprogramação neuro-vibracional e gestão de terapias quânticas.
@@ -10895,7 +10895,7 @@ export default function LandingPage() {
           </a>
         </div>
         <p className="text-[11px] text-white/30">
-          © {new Date().getFullYear()} Égrégora Lotus. Todos os direitos reservados.
+          © {new Date().getFullYear()} Egrégora Lotus. Todos os direitos reservados.
         </p>
       </footer>
 
@@ -11117,7 +11117,7 @@ export default function Login() {
           <div className="mx-auto mb-5">
             <LotusLogo size="xl" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-white mb-2 tracking-tight">Portal Égrégora Lotus</h1>
+          <h1 className="text-2xl font-display font-bold text-white mb-2 tracking-tight">Portal Egrégora Lotus</h1>
           <p className="text-white/50 text-sm">Acesse sua jornada de evolução.</p>
         </div>
 

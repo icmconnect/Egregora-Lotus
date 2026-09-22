@@ -136,7 +136,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
 
               <div className="flex-1 text-left">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold font-display text-white">Instalar Égrégora Lotus</h3>
+                  <h3 className="text-sm font-bold font-display text-white">Instalar Egrégora Lotus</h3>
                   <button 
                     onClick={handleDismiss}
                     className="p-1 text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
@@ -218,7 +218,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
 
               <h3 className="text-xl font-display font-bold text-white mb-2">Instalar Aplicativo PWA</h3>
               <p className="text-xs text-text-muted mb-4 leading-relaxed">
-                Adicione o <strong>Égrégora Lotus</strong> à tela inicial para ter acesso rápido e offline:
+                Adicione o <strong>Egrégora Lotus</strong> à tela inicial para ter acesso rápido e offline:
               </p>
 
               {/* Platform Selector Tabs */}

@@ -143,7 +143,7 @@ Este documento detalha a arquitetura, estrutura de arquivos e todas as funcional
 
 ### 3. Campo Coletivo em Tempo Real (`CollectiveFieldWidget.tsx` & `Dashboard.tsx`)
 - **Presença Coletiva via Firestore**: Sincronização em tempo real via `onSnapshot` na coleção `collective_field/global_presence` para contar a quantidade de praticantes conectados no applet.
-- **Meditação em Égrégora Sincronizada**: Modal de meditação coletiva com sincronização visual e contagem de praticantes em estado de ressonância.
+- **Meditação em Egrégora Sincronizada**: Modal de meditação coletiva com sincronização visual e contagem de praticantes em estado de ressonância.
 
 ### 4. Gerador e Compartilhamento de Cards de Decreto (`DecreeCardModal.tsx`)
 - **Renderização Dinâmica em HTML Canvas API**: Conversão instantânea de decretos, intenções e scores de coerência quântica em imagens PNG estilizadas em estilo luxo quântico com gradientes escuros e fios de ouro.

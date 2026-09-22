@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { HeartPulse, X, Share2 } from 'lucide-react';
+import { HeartPulse, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export function PanicButton() {
@@ -36,8 +36,8 @@ export function PanicButton() {
     };
   }, []);
 
-  const cycleTick = ticks % 20;
-  let phase: 'Inspirar' | 'Prender (Cheio)' | 'Expirar' | 'Prender (Vazio)' = 'Inspirar';
+  const cycleTick = ticks % 15;
+  let phase: 'Inspirar' | 'Prender (Cheio)' | 'Expirar' = 'Inspirar';
   let timer = 5;
 
   if (cycleTick < 5) {
@@ -46,12 +46,9 @@ export function PanicButton() {
   } else if (cycleTick < 10) {
     phase = 'Prender (Cheio)';
     timer = 5 - (cycleTick - 5);
-  } else if (cycleTick < 15) {
+  } else {
     phase = 'Expirar';
     timer = 5 - (cycleTick - 10);
-  } else {
-    phase = 'Prender (Vazio)';
-    timer = 5 - (cycleTick - 15);
   }
 
   const getPhaseLabel = () => {
@@ -59,33 +56,18 @@ export function PanicButton() {
       case 'Inspirar': return 'Puxando o ar...';
       case 'Prender (Cheio)': return 'Segurando o ar...';
       case 'Expirar': return 'Soltando o ar...';
-      case 'Prender (Vazio)': return 'Segurando sem ar...';
-    }
-  };
-
-  const handleShare = () => {
-    const shareUrl = `${window.location.origin}/app?panic=true`;
-    const shareText = `Precisa de ajuda para se acalmar? Acesse o S.O.S de Respiração (Ponto Zero) da Égrégora Lótus e recupere o seu centro: ${shareUrl}`;
-    if (navigator.share) {
-      navigator.share({
-        title: 'Ponto Zero - Égrégora Lótus',
-        text: shareText,
-        url: shareUrl,
-      }).catch(console.error);
-    } else {
-      navigator.clipboard.writeText(shareText);
-      alert('Link copiado para a área de transferência!');
     }
   };
 
   return (
     <>
       <button
+        data-floating-button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-24 right-6 md:bottom-8 md:right-8 z-50 w-14 h-14 bg-gradient-to-tr from-rose-500 to-orange-500 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.4)] hover:scale-110 active:scale-95 transition-all group"
+        className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 w-11 h-11 bg-gradient-to-tr from-rose-500 to-orange-500 rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.4)] hover:scale-105 active:scale-95 transition-all group cursor-pointer"
         title="Botão de Pânico (S.O.S)"
       >
-        <HeartPulse className="w-6 h-6 text-white group-hover:animate-pulse" />
+        <HeartPulse className="w-5 h-5 text-white group-hover:animate-pulse" />
       </button>
 
       <AnimatePresence>
@@ -98,7 +80,7 @@ export function PanicButton() {
           >
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-6 right-6 p-2 text-white/50 hover:text-white transition-colors"
+              className="absolute top-6 right-6 p-2 text-white/50 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-8 h-8" />
             </button>
@@ -108,10 +90,10 @@ export function PanicButton() {
               <p className="text-white/60">Acompanhe o círculo para regular seu sistema nervoso.</p>
             </div>
 
-            <div className="relative w-full h-80 flex items-center justify-center mb-12 mt-4">
-              {/* Box Breathing Phase Indicators (4 steps) */}
+            <div className="relative w-full h-80 flex items-center justify-center mb-8 mt-4">
+              {/* Box Breathing Phase Indicators (3 steps) */}
               <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-black/40 px-4 py-2 rounded-full border border-white/10 z-20">
-                {['Inspirar', 'Prender (Cheio)', 'Expirar', 'Prender (Vazio)'].map((p, idx) => (
+                {['Inspirar', 'Prender (Cheio)', 'Expirar'].map((p, idx) => (
                   <React.Fragment key={p}>
                     <div 
                       className={cn(
@@ -121,7 +103,7 @@ export function PanicButton() {
                     >
                       {p.split(' ')[0]}
                     </div>
-                    {idx < 3 && <div className="w-4 h-px bg-white/10" />}
+                    {idx < 2 && <div className="w-4 h-px bg-white/10" />}
                   </React.Fragment>
                 ))}
               </div>
@@ -144,7 +126,7 @@ export function PanicButton() {
                     backgroundColor: 'rgba(192, 132, 252, 0.25)',
                     borderColor: 'rgba(192, 132, 252, 0.8)',
                     boxShadow: '0 0 60px rgba(192, 132, 252, 0.5)',
-                    transition: { duration: 0.5, ease: "easeOut" }
+                    transition: { duration: 5, ease: "linear" }
                   },
                   'Expirar': {
                     scale: 1,
@@ -152,13 +134,6 @@ export function PanicButton() {
                     borderColor: 'rgba(251, 191, 36, 0.4)',
                     boxShadow: '0 0 0px rgba(251, 191, 36, 0)',
                     transition: { duration: 5, ease: "linear" }
-                  },
-                  'Prender (Vazio)': {
-                    scale: 1,
-                    backgroundColor: 'rgba(148, 163, 184, 0.15)',
-                    borderColor: 'rgba(148, 163, 184, 0.4)',
-                    boxShadow: '0 0 0px rgba(148, 163, 184, 0)',
-                    transition: { duration: 0.5, ease: "easeOut" }
                   }
                 }}
               />
@@ -171,8 +146,7 @@ export function PanicButton() {
                     stroke={
                       phase === 'Inspirar' ? '#22d3ee' :
                       phase === 'Prender (Cheio)' ? '#c084fc' :
-                      phase === 'Expirar' ? '#fbbf24' :
-                      '#94a3b8'
+                      '#fbbf24'
                     }
                     strokeWidth="4"
                     strokeLinecap="round"
@@ -187,17 +161,9 @@ export function PanicButton() {
               </div>
             </div>
             
-            <p className="text-xs text-white/40 max-w-sm text-center mb-8">
-              A técnica de respiração (5-5-5-5) interrompe o ciclo de ansiedade no cérebro e devolve o controle à sua consciência. Continue até se sentir centrado novamente.
+            <p className="text-xs text-white/40 max-w-sm text-center mb-4">
+              A técnica de respiração (5-5-5) interrompe o ciclo de ansiedade no cérebro e devolve o controle à sua consciência. Continue até se sentir centrado novamente.
             </p>
-
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-2 px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white transition-all active:scale-95"
-            >
-              <Share2 className="w-5 h-5" />
-              <span className="text-sm font-semibold">Compartilhar Ponto Zero</span>
-            </button>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,7 +1,7 @@
-# AGENTS.md - Regras e Documentação do Projeto Égrégora Quinto Caminho
+# AGENTS.md - Regras e Documentação do Projeto Egrégora Lotus
 
 ## 📌 Visão Geral do Aplicativo
-O aplicativo **Égrégora Quinto Caminho** é uma plataforma quântica de transformação pessoal, dividida em 4 fases arquetípicas da jornada de consciência.
+O aplicativo **Egrégora Lotus** é uma plataforma quântica de transformação pessoal, dividida em 4 fases arquetípicas da jornada de consciência.
 
 ## 👑 Regras de Acesso e Administração Master
 - **Administradores Master:**
@@ -12,7 +12,7 @@ O aplicativo **Égrégora Quinto Caminho** é uma plataforma quântica de transf
 ## 📊 Relatório e Análise do Aluno (`Admin.tsx`)
 - Botão **"Relatório"** na tabela do Painel Admin que gera um apanhado consolidado do mês do aluno:
   1. Média de Coerência Quântica & Total de Check-ins (com ajuste automático de declínio por inatividade).
-  2. Alerta de Inatividade do Adimo (exibe dias inativos e % de perda no Salto Quântico + botão de Copiar Lembrete no WhatsApp).
+  2. Alerta de Inatividade do Aluno (exibe dias inativos e % de perda no Salto Quântico + botão de Copiar Lembrete no WhatsApp).
   3. Gráfico Temporal de Transição de Persona (Persona A ➔ Persona B) com zonas limiares de coerência (0-35%, 35-70%, 70-100%).
   4. Diagnóstico Provável da Crença Limitante (Teste do Eco / Autossabotagem) e Comando de Contra-Ataque.
   5. Mapeamento da Transição Frequencial (Persona A vs Persona B).

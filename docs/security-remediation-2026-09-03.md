@@ -1,7 +1,7 @@
 # Relatório de Remediação de Segurança - 03/09/2026
 
 ## 📌 Visão Geral
-Este documento relata as ações de engenharia de segurança executadas em **03/09/2026** para sanar as vulnerabilidades críticas identificadas na auditoria estática do projeto **Égrégora Lotus**.
+Este documento relata as ações de engenharia de segurança executadas em **03/09/2026** para sanar as vulnerabilidades críticas identificadas na auditoria estática do projeto **Egrégora Lotus**.
 
 ---
 
@@ -54,6 +54,6 @@ Este documento relata as ações de engenharia de segurança executadas em **03/
 ---
 
 ## 📈 Conclusão e Próximos Passos
-O projeto **Égrégora Lotus** alcançou conformidade com os principais padrões de segurança do setor (OWASP, RBAC e LGPD), eliminando todos os riscos de escalabilidade de privilégio e forja de identidade no cliente.
+O projeto **Egrégora Lotus** alcançou conformidade com os principais padrões de segurança do setor (OWASP, RBAC e LGPD), eliminando todos os riscos de escalabilidade de privilégio e forja de identidade no cliente.
 
 Recomenda-se realizar testes periódicos de penetração e auditorias de regras de banco após a adição de novas coleções.

@@ -1,6 +1,6 @@
 # Diário de Alterações (Change Log)
 
-Todas as alterações estruturais, correções e atualizações realizadas no ecossistema do projeto **Égrégora Lotus** são registradas neste histórico.
+Todas as alterações estruturais, correções e atualizações realizadas no ecossistema do projeto **Egrégora Lotus** são registradas neste histórico.
 
 ---
 

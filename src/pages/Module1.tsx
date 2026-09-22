@@ -1,26 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
-import { BrainCircuit, Fingerprint, Play, ShieldAlert, LockOpen, PlayCircle, Image as ImageIcon } from 'lucide-react';
-import { EchoTestAlert } from '../components/EchoTestAlert';
+import { useAppContext, isAdminEmail } from '../context/AppContext';
+import { LockOpen, PlayCircle, Image as ImageIcon } from 'lucide-react';
 import VideoModal from '../components/VideoModal';
+import { subscribeVideoCovers } from '../lib/videoCovers';
+import BackButton from '../components/BackButton';
 
 export default function Module1() {
-  const { state, updateEchoTest, unlockModule, userProfile } = useAppContext();
-  const [activeTab, setActiveTab] = useState<'oracle' | 'metacognition'>('oracle');
-  const [egoPattern, setEgoPattern] = useState(state.latestEchoTest?.egoResistancePattern || '');
-  const [counterCommand, setCounterCommand] = useState(state.latestEchoTest?.counterAttackCommand || '');
-  const [selectedTimes, setSelectedTimes] = useState<string[]>(state.latestEchoTest?.scheduledTimes || []);
+  const { unlockModule, userProfile } = useAppContext();
   const [activeVideo, setActiveVideo] = useState<{url: string, title: string} | null>(null);
   const [customCovers, setCustomCovers] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('quantum_video_covers') || '{}');
-      setCustomCovers(saved);
-    } catch (e) {
-      console.warn('Erro ao ler capas customizadas:', e);
-    }
+    const unsubscribe = subscribeVideoCovers((covers) => {
+      setCustomCovers(covers);
+    });
+    return () => unsubscribe();
   }, []);
 
   const formatYouTubeEmbedUrl = (url: string): string => {
@@ -46,31 +41,18 @@ export default function Module1() {
     { id: 6, title: "Aula 6 - Lei da Atração Aplicada", url: "https://youtu.be/4bi6Iy4PE_4" }
   ];
 
-  const handleSaveMetacognition = () => {
-    updateEchoTest({
-      active: true,
-      egoResistancePattern: egoPattern,
-      counterAttackCommand: counterCommand,
-      scheduledTimes: selectedTimes,
-      history: state.latestEchoTest?.history || []
-    });
-    alert('Configuração de Metacognição salva com sucesso!');
-  };
-
-  const toggleTime = (time: string) => {
-    if (selectedTimes.includes(time)) {
-      setSelectedTimes(selectedTimes.filter(t => t !== time));
-    } else {
-      setSelectedTimes([...selectedTimes, time]);
-    }
-  };
-
   const handleUnlockNext = async () => {
     await unlockModule(2);
     alert('Módulo 2 desbloqueado com sucesso! Acesse pelo menu lateral.');
   };
 
-  const isUnlocked = (userProfile?.unlockedModule || 1) >= 2;
+  const isUnlocked = isAdminEmail(userProfile?.email) || (userProfile?.unlockedModule || 1) >= 2;
+  // Mock progress for UI demonstration (Task 5)
+  const videoProgress: Record<string, { watchedSeconds: number, duration: number, completed: boolean }> = {
+    '1': { watchedSeconds: 920, duration: 920, completed: true },
+    'm2_1': { watchedSeconds: 1155, duration: 1155, completed: true },
+    'm3_1': { watchedSeconds: 1105, duration: 1105, completed: true },
+  };
   const isMasterAdmin = userProfile?.email === 'gustavomacedo.consultor@gmail.com' || 
                         userProfile?.email === 'nataliacontilo@gmail.com' || 
                         userProfile?.role === 'admin' || 
@@ -78,6 +60,7 @@ export default function Module1() {
 
   return (
     <div className="space-y-6">
+      <BackButton />
       <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-neon-cyan mb-2">Módulo 1: Desbloqueio Biológico</h1>
@@ -102,7 +85,7 @@ export default function Module1() {
             onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(video.url), title: video.title })}
             className="bg-quantum-card border border-quantum-border p-3 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-neon-cyan/50 transition-colors group"
           >
-            <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 bg-black/60 border border-white/10">
+            <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
               <img 
                 src={getThumbnail(video.id)} 
                 alt={video.title} 
@@ -118,70 +101,29 @@ export default function Module1() {
                 <PlayCircle className="text-white w-6 h-6 group-hover:text-neon-cyan transition-colors drop-shadow" />
               </div>
             </div>
-            <div className="flex-1">
+            
+            <div className="flex-1 min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-neon-cyan/90 block mb-1">Aula {video.id}</span>
-              <h3 className="text-sm font-bold text-white leading-snug group-hover:text-neon-cyan transition-colors">{video.title}</h3>
+              <h3 className="text-sm font-bold text-text-main leading-snug group-hover:text-neon-cyan transition-colors truncate">{video.title}</h3>
+              {videoProgress[video.id] && (
+                <div className="mt-2">
+                  <div className="h-1 rounded-full bg-quantum-border overflow-hidden">
+                    <div
+                      className="h-full bg-neon-cyan transition-all"
+                      style={{
+                        width: `${Math.min(100, ((videoProgress[video.id]?.watchedSeconds || 0) / (videoProgress[video.id]?.duration || 1)) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  {videoProgress[video.id]?.completed && (
+                    <span className="text-[10px] font-bold text-emerald-400 mt-1 inline-block">✅ Concluída</span>
+                  )}
+                </div>
+              )}
             </div>
+
           </div>
         ))}
-      </div>
-
-      <div className="bg-quantum-card p-6 rounded-2xl shadow-xl border border-quantum-border space-y-6">
-        <h2 className="text-xl font-bold text-neon-cyan">Configuração do Teste do Eco</h2>
-        <p className="text-text-muted text-sm">Monitore e contra-ataque suas crenças limitantes ao longo do dia.</p>
-        
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-text-muted mb-1">Padrão de Resistência do Ego (Crença limitante)</label>
-            <input 
-              type="text" 
-              value={egoPattern}
-              onChange={(e) => setEgoPattern(e.target.value)}
-              className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-2 text-text-main focus:outline-none focus:border-neon-cyan transition-colors"
-              placeholder="Ex: Eu não sou bom o suficiente..."
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-text-muted mb-1">Comando de Contra-Ataque (Nova verdade)</label>
-            <input 
-              type="text" 
-              value={counterCommand}
-              onChange={(e) => setCounterCommand(e.target.value)}
-              className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-2 text-text-main focus:outline-none focus:border-neon-cyan transition-colors"
-              placeholder="Ex: Eu sou capaz e construo minha realidade."
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-text-muted mb-2">Horários de Disparo (Notificações)</label>
-            <div className="flex flex-wrap gap-2">
-              {['09:00', '12:00', '15:00', '18:00', '21:00'].map(time => (
-                <button
-                  key={time}
-                  onClick={() => toggleTime(time)}
-                  className={`px-3 py-1 rounded-lg text-sm border transition-all ${
-                    selectedTimes.includes(time) 
-                      ? 'bg-neon-cyan/20 border-neon-cyan text-neon-cyan' 
-                      : 'bg-quantum-bg border-quantum-border text-text-muted hover:border-text-muted'
-                  }`}
-                >
-                  {time}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            onClick={handleSaveMetacognition}
-            className="w-full sm:w-auto mt-4 px-6 py-3 bg-[var(--color-neon-cyan)] text-quantum-bg font-bold rounded-xl font-bold hover:bg-opacity-90 transition-all flex items-center justify-center gap-2"
-          >
-            <Play className="w-5 h-5" />
-            Ativar Metacognição
-          </button>
-        </div>
-        
-        <EchoTestAlert />
       </div>
 
       {/* Unlock Module 2 Button */}

@@ -1,6 +1,6 @@
-# Égrégora Lotus - Documentação do Projeto
+# Egrégora Lotus - Documentação do Projeto
 
-**Nome Oficial:** Égrégora Lotus
+**Nome Oficial:** Egrégora Lotus
 **Versão:** 0.0.0
 **Data do Inventário:** 2026-09-03
 **Objetivo:** Plataforma quântica de transformação pessoal, dividida em fases arquetípicas da jornada de consciência (reprogramação neuro-vibracional).

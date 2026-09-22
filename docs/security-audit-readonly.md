@@ -1,4 +1,4 @@
-# Auditoria de Segurança Somente Leitura - Égrégora Lotus
+# Auditoria de Segurança Somente Leitura - Egrégora Lotus
 
 **Data da Auditoria:** 2026-09-03
 **Versão Identificada:** 1.0.0

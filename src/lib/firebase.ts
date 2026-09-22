@@ -61,15 +61,14 @@ export const loginAnonymously = async (name: string, phoneNumber?: string) => {
       displayName,
       phone: cleanPhone,
       isAnonymous: true,
+      plan: 'visitante',
+      status: 'active',
       lastLoginAt: serverTimestamp()
     }, { merge: true });
     return user;
   } catch (error: any) {
     console.error("Erro na autenticação anônima:", error);
-    throw new Error(
-      "O login anônimo falhou ou não está habilitado no console do Firebase. " +
-      "Por favor, peça ao administrador para habilitar o provedor de Autenticação Anônima no Console do Firebase."
-    );
+    throw error;
   }
 };
 

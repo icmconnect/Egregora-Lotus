@@ -1,6 +1,6 @@
 # Arquitetura de Autenticação e Funções (RBAC)
 
-Este documento detalha o funcionamento e fluxo de Autenticação e Controle de Acesso Baseado em Funções (RBAC) do projeto **Égrégora Lotus**.
+Este documento detalha o funcionamento e fluxo de Autenticação e Controle de Acesso Baseado em Funções (RBAC) do projeto **Egrégora Lotus**.
 
 ---
 

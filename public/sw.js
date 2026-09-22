@@ -16,7 +16,7 @@ try {
 
   messaging.onBackgroundMessage((payload) => {
     console.log('[sw.js] FCM background payload received:', payload);
-    const notificationTitle = payload.notification?.title || payload.data?.title || 'Égrégora Lotus';
+    const notificationTitle = payload.notification?.title || payload.data?.title || 'Egrégora Lotus';
     const notificationOptions = {
       body: payload.notification?.body || payload.data?.body || payload.data?.content || 'Novo aviso frequencial recebido no Portal Quântico.',
       icon: '/icon.png',
@@ -31,30 +31,32 @@ try {
   console.warn('[sw.js] FCM listener initialization note:', e);
 }
 
-const CACHE_NAME = 'campo-quantico-v2';
-const PRECACHE_ASSETS = [
+const CACHE_NAME = 'egregora-v2';
+const PRECACHE_URLS = [
   '/',
-  '/index.html',
-  '/manifest.json',
-  '/app',
-  '/app/identidade',
-  '/app/checkin',
-  '/app/historico',
-  '/app/timeline',
-  '/app/meditacao',
-  '/app/sabedoria',
-  '/app/oraculo',
   '/login',
-  '/landing',
-  'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Creative-Tail-space-milky-way.svg/512px-Creative-Tail-space-milky-way.svg.png'
+  '/capa-video.jpg',
+  '/icon.svg',
+  '/manifest.json'
 ];
 
-// Install Service Worker and Precache core application shell & routes
+// Install Service Worker and Precache core application shell
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Precaching core app shell & routes');
-      return cache.addAll(PRECACHE_ASSETS);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      console.log('[Service Worker] Precaching core app shell:', PRECACHE_URLS);
+      try {
+        await cache.addAll(PRECACHE_URLS);
+      } catch (err) {
+        console.warn('[SW] Precache parcial falhou, continuando:', err);
+        for (const url of PRECACHE_URLS) {
+          try {
+            await cache.add(url);
+          } catch (e) {
+            console.warn('[SW] Falha ao cachear:', url, e);
+          }
+        }
+      }
     }).then(() => self.skipWaiting())
   );
 });
@@ -178,7 +180,7 @@ self.addEventListener('notificationclick', (event) => {
 // Handle Web Push Notifications (Native PWA Push API)
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'Égrégora Lotus',
+    title: 'Egrégora Lotus',
     body: 'Você recebeu um novo aviso frequencial no Portal Quântico!',
     url: '/app'
   };
@@ -200,7 +202,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Égrégora Lotus', options)
+    self.registration.showNotification(data.title || 'Egrégora Lotus', options)
   );
 });
 
@@ -208,7 +210,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
     const { title, body, url } = event.data;
-    self.registration.showNotification(title || 'Égrégora Lotus', {
+    self.registration.showNotification(title || 'Egrégora Lotus', {
       body,
       icon: '/icon.png',
       badge: '/icon.png',

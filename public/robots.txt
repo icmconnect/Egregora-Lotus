@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-
-# Sitemaps
-Sitemap: https://egregoraquintocaminho.com.br/sitemap.xml
+Disallow: /app/admin
+Disallow: /app/*
+Sitemap: https://lotus.nataliahalabi.com.br/sitemap.xml

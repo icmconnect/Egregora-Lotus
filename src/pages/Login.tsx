@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, Phone, ArrowLeft, Apple } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 import QuantumPortalLoader from '../components/QuantumPortalLoader';
+import ThemeToggle from '../components/ThemeToggle';
 
 type TabType = 'main' | 'email-login' | 'email-register' | 'phone' | 'guest';
 
@@ -51,7 +52,13 @@ export default function Login() {
         return 'O login foi bloqueado pelo seu navegador. Use E-mail ou Visitante.';
       case 'auth/popup-closed-by-user':
         return 'Login cancelado.';
+      case 'auth/operation-not-allowed':
+      case 'auth/admin-restricted-operation':
+        return 'O login de visitante precisa estar ativo no Console do Firebase (Authentication > Provedores > Anônimo).';
       default:
+        if (code && typeof code === 'string' && code.length > 15 && !code.startsWith('auth/')) {
+          return code;
+        }
         return 'Ocorreu um erro ao tentar acessar. Tente novamente.';
     }
   };
@@ -159,10 +166,14 @@ export default function Login() {
     setError(null);
     setLoading(true);
     try {
-      await loginAnonymously(guestName || 'Viajante Estelar');
+      await loginAnonymously(guestName.trim() || 'Visitante');
     } catch (err: any) {
-      console.error(err);
-      setError(getFriendlyErrorMessage(err.code || err.message));
+      console.error('Guest login error:', err);
+      if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/admin-restricted-operation') {
+        setError('O login de visitante precisa estar ativo no Console do Firebase (Authentication > Sign-in provider > Anônimo). Use E-mail ou Google para acessar.');
+      } else {
+        setError(err.message || 'Não foi possível acessar como visitante.');
+      }
     } finally {
       setLoading(false);
     }
@@ -173,22 +184,26 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-quantum-bg relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-quantum-bg relative overflow-hidden text-text-main">
       {/* Background ambient lighting effects */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-violet-purple/20 blur-[140px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-neon-cyan/15 blur-[140px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-violet-purple/10 blur-[140px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-neon-cyan/10 blur-[140px]" />
+      </div>
+
+      <div className="absolute top-6 right-6 z-20">
+        <ThemeToggle />
       </div>
       
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-[420px] bg-black/40 backdrop-blur-2xl border border-white/10 p-8 rounded-[2.5rem] relative z-10 shadow-[0_20px_60px_rgba(0,0,0,0.8)]"
+        className="w-full max-w-[420px] bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-8 rounded-[2.5rem] relative z-10 shadow-2xl"
       >
         {activeTab !== 'main' ? (
           <button 
             onClick={() => { setActiveTab('main'); setError(null); }}
-            className="absolute top-6 left-6 text-white/50 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            className="absolute top-6 left-6 text-text-muted hover:text-text-main transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
             title="Voltar para opções de login"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -197,7 +212,7 @@ export default function Login() {
         ) : (
           <button 
             onClick={() => navigate('/')}
-            className="absolute top-6 left-6 text-white/50 hover:text-[#d4af37] transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
             title="Voltar para a Landing Page"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -209,8 +224,8 @@ export default function Login() {
           <div className="mx-auto mb-5">
             <LotusLogo size="xl" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-white mb-2 tracking-tight">Portal Égrégora Lotus</h1>
-          <p className="text-white/50 text-sm">Acesse sua jornada de evolução.</p>
+          <h1 className="text-2xl font-display font-bold text-text-main mb-2 tracking-tight">Portal Egrégora Lotus</h1>
+          <p className="text-text-muted text-sm">Acesse sua jornada de evolução.</p>
         </div>
 
         {/* Error Message Section */}
@@ -220,7 +235,7 @@ export default function Login() {
               initial={{ opacity: 0, height: 0, marginBottom: 0 }}
               animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
               exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-              className="p-3 bg-red-500/10 border border-red-500/20 text-red-300 text-[11px] rounded-xl flex items-start gap-2 leading-relaxed text-left"
+              className="p-3 bg-danger-red/10 border border-danger-red/25 text-danger-red text-[11px] rounded-xl flex items-start gap-2 leading-relaxed text-left"
             >
               <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -242,7 +257,7 @@ export default function Login() {
                 <button 
                   onClick={handleGoogleLogin}
                   disabled={loading}
-                  className="w-full py-3.5 bg-white text-black hover:bg-white/90 rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer"
+                  className="w-full py-3.5 bg-quantum-elevated text-text-main hover:bg-quantum-bg border border-quantum-border rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer shadow-sm"
                 >
                   <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                   Continuar com Google
@@ -251,40 +266,40 @@ export default function Login() {
                 <button 
                   onClick={handleAppleLogin}
                   disabled={loading}
-                  className="w-full py-3.5 bg-black text-white border border-white/20 hover:bg-white/10 rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer"
+                  className="w-full py-3.5 bg-quantum-elevated text-text-main border border-quantum-border hover:bg-quantum-bg rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer shadow-sm"
                 >
-                  <Apple className="w-5 h-5 fill-white" />
+                  <Apple className="w-5 h-5 fill-current text-text-main" />
                   Continuar com a Apple
                 </button>
 
                 <div className="relative flex py-4 items-center">
-                  <div className="flex-grow border-t border-white/10"></div>
-                  <span className="flex-shrink mx-4 text-[10px] text-white/40 uppercase tracking-widest font-bold">Ou acessar via</span>
-                  <div className="flex-grow border-t border-white/10"></div>
+                  <div className="flex-grow border-t border-quantum-border"></div>
+                  <span className="flex-shrink mx-4 text-[10px] text-text-muted uppercase tracking-widest font-bold">Ou acessar via</span>
+                  <div className="flex-grow border-t border-quantum-border"></div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <button 
                     onClick={() => setActiveTab('email-login')}
-                    className="py-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl text-xs font-medium text-white transition-all flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="py-3 bg-overlay-soft hover:bg-overlay-medium border border-quantum-border rounded-2xl text-xs font-semibold text-text-main transition-all flex flex-col items-center gap-1.5 cursor-pointer shadow-sm"
                   >
-                    <Mail className="w-4 h-4 text-white/70" />
+                    <Mail className="w-4 h-4 text-text-muted" />
                     E-mail
                   </button>
                   <button 
                     onClick={() => setActiveTab('phone')}
-                    className="py-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-2xl text-xs font-medium text-white transition-all flex flex-col items-center gap-1.5 cursor-pointer"
+                    className="py-3 bg-overlay-soft hover:bg-overlay-medium border border-quantum-border rounded-2xl text-xs font-semibold text-text-main transition-all flex flex-col items-center gap-1.5 cursor-pointer shadow-sm"
                   >
-                    <Phone className="w-4 h-4 text-white/70" />
+                    <Phone className="w-4 h-4 text-text-muted" />
                     Telefone
                   </button>
                 </div>
 
                 <button 
                   onClick={() => setActiveTab('guest')}
-                  className="w-full mt-3 py-3.5 bg-gradient-to-r from-violet-purple/20 to-neon-cyan/20 border border-white/10 hover:from-violet-purple/30 hover:to-neon-cyan/30 rounded-2xl text-xs font-bold text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full mt-3 py-3.5 bg-violet-purple/10 border border-violet-purple/30 hover:bg-violet-purple/20 rounded-2xl text-xs font-bold text-violet-purple transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-gold-amber" />
                   Entrar como Visitante Anônimo
                 </button>
               </motion.div>
@@ -300,34 +315,34 @@ export default function Login() {
                 className="space-y-4"
               >
                 <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-white">Login por E-mail</h2>
-                  <p className="text-xs text-white/50 mt-1">Bem-vindo de volta.</p>
+                  <h2 className="text-lg font-bold text-text-main">Login por E-mail</h2>
+                  <p className="text-xs text-text-muted mt-1">Bem-vindo de volta.</p>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="E-mail"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Senha"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -335,12 +350,12 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-90 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Acessando...' : 'Entrar'}
                 </button>
 
-                <p className="text-center text-xs text-white/50 pt-2">
+                <p className="text-center text-xs text-text-muted pt-2">
                   Não tem uma conta? <button type="button" onClick={() => { setActiveTab('email-register'); setError(null); }} className="text-neon-cyan font-bold hover:underline cursor-pointer">Crie uma agora</button>
                 </p>
               </motion.form>
@@ -356,48 +371,48 @@ export default function Login() {
                 className="space-y-4"
               >
                 <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-white">Criar Nova Conta</h2>
-                  <p className="text-xs text-white/50 mt-1">Sua jornada começa aqui.</p>
+                  <h2 className="text-lg font-bold text-text-main">Criar Nova Conta</h2>
+                  <p className="text-xs text-text-muted mt-1">Sua jornada começa aqui.</p>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
                       placeholder="Seu Nome"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="E-mail"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Senha (mín. 6 caracteres)"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -405,7 +420,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-90 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Sparkles className="w-4 h-4" />
                   {loading ? 'Cadastrando...' : 'Criar Conta'}
@@ -423,20 +438,20 @@ export default function Login() {
                 className="space-y-4"
               >
                 <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-white">Acesso por SMS</h2>
-                  <p className="text-xs text-white/50 mt-1">Enviaremos um código para seu celular.</p>
+                  <h2 className="text-lg font-bold text-text-main">Acesso por SMS</h2>
+                  <p className="text-xs text-text-muted mt-1">Enviaremos um código para seu celular.</p>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       required
                       placeholder="(DD) 90000-0000"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -444,7 +459,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-90 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   Enviar Código SMS
                 </button>
@@ -461,21 +476,21 @@ export default function Login() {
                 className="space-y-4"
               >
                 <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-white">Visitante Anônimo</h2>
-                  <p className="text-xs text-white/50 mt-1 max-w-[260px] mx-auto">
+                  <h2 className="text-lg font-bold text-text-main">Visitante Anônimo</h2>
+                  <p className="text-xs text-text-muted mt-1 max-w-[260px] mx-auto">
                     Acesso imediato, perfeito para iOS. Seus dados ficam salvos de forma privada sem necessidade de senha.
                   </p>
                 </div>
 
                 <div>
                   <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input 
                       type="text"
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder="Como quer ser chamado?"
-                      className="w-full pl-11 pr-4 py-3.5 bg-black/50 border border-white/10 rounded-2xl text-sm text-white focus:outline-none focus:border-neon-cyan/50 focus:bg-black transition-all"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -483,7 +498,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-white text-black hover:bg-white/90 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 bg-quantum-elevated text-text-main hover:bg-quantum-bg border border-quantum-border rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <LogIn className="w-4 h-4" />
                   {loading ? 'Entrando...' : 'Acessar Agora'}

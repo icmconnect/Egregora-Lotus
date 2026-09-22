@@ -1,3 +1,4 @@
+// ARQUIVO PRESERVADO PARA USO FUTURO — Não importar em nenhuma rota.
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Play, 

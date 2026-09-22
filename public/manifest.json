@@ -1,27 +1,19 @@
 {
-  "short_name": "Égrégora Lotus",
-  "name": "Égrégora Lotus - Reprogramação Neuro-vibracional",
+  "name": "Egrégora Lotus",
+  "short_name": "Egrégora",
+  "description": "Ecossistema de reprogramação neuro-vibracional e expansão de consciência.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "lang": "pt-BR",
   "icons": [
     {
       "src": "/icon.svg",
-      "type": "image/svg+xml",
-      "sizes": "192x192"
-    },
-    {
-      "src": "/icon.svg",
-      "type": "image/svg+xml",
-      "sizes": "512x512"
-    },
-    {
-      "src": "/icon.svg",
-      "type": "image/svg+xml",
       "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ],
-  "start_url": "/",
-  "background_color": "#070510",
-  "theme_color": "#00F2FE",
-  "display": "standalone",
-  "orientation": "portrait"
+  ]
 }

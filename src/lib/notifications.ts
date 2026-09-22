@@ -28,7 +28,7 @@ export function sendEchoTestNotification(
   if (!('Notification' in window)) return false;
 
   if (Notification.permission === 'granted') {
-    const title = '🧪 Teste do Eco - Égrégora Lotus';
+    const title = '🧪 Teste do Eco - Egrégora Lotus';
     const body = `⚠️ RESISTÊNCIA: ${egoResistancePattern.slice(0, 100)}...\n⚡ CONTRA-ATAQUE: ${counterAttackCommand.slice(0, 100)}`;
 
     try {
@@ -80,7 +80,7 @@ export function sendInactivityPushNotification(
   if (!('Notification' in window)) return false;
 
   if (Notification.permission === 'granted') {
-    const title = '⚡ Alerta de Campo Quântico - Égrégora Lotus';
+    const title = '⚡ Alerta de Campo Quântico - Egrégora Lotus';
     const body = `Notamos que você está há ${daysInactive} dias sem registrar sua frequência.\nSeu Salto Quântico está em declínio (-${decayPercent}% de Coerência).\nReancore sua Persona B hoje!`;
 
     try {
