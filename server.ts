@@ -14,7 +14,13 @@ dotenv.config();
 const app = express();
 const PORT = 3000;
 
-app.use(express.json({ limit: "25mb" }));
+app.use(express.json({
+  limit: '25mb',
+  verify: (req: any, _res, buf) => {
+    // Salva o corpo bruto para validação HMAC
+    req.rawBody = buf.toString('utf8');
+  }
+}));
 app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
 /**
@@ -683,42 +689,46 @@ async function updateUserSubscription(email: string, status: string, data: any) 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
   const { event, data, id } = req.body || {};
   const signature = req.headers['x-signature'] as string;
-  const subscriptionId = req.headers['x-subscription'] as string;
   const EXPECTED_TOKEN = process.env.EDUZZ_WEBHOOK_TOKEN;
 
-  console.log('[Eduzz] Evento recebido:', event, '| ID:', id, '| Subscription:', subscriptionId);
+  console.log('[Eduzz] Evento recebido:', event, '| ID:', id);
 
-  // ─── VALIDAÇÃO DE ASSINATURA ───
-  if (EXPECTED_TOKEN && signature) {
-    // A Eduzz envia SHA-256 do token no header x-signature
-    const expectedSignature = crypto
-      .createHash('sha256')
-      .update(EXPECTED_TOKEN)
-      .digest('hex');
-    
-    if (signature !== expectedSignature) {
-      console.warn('[Eduzz] Assinatura não corresponde. Recebida:', signature.slice(0, 16) + '...', 'Esperada:', expectedSignature.slice(0, 16) + '...');
-      // ⚠️ TEMPORÁRIO: log de aviso mas não bloqueia (até confirmarmos o algoritmo exato)
-      // return res.status(401).json({ error: 'Invalid signature' });
-    } else {
-      console.log('[Eduzz] ✅ Assinatura validada com sucesso');
+  // ─── VALIDAÇÃO HMAC-SHA256 ───
+  if (EXPECTED_TOKEN && signature && req.rawBody) {
+    try {
+      const expectedSignature = crypto
+        .createHmac('sha256', EXPECTED_TOKEN)
+        .update(req.rawBody, 'utf8')
+        .digest('hex');
+
+      if (signature !== expectedSignature) {
+        console.warn('[Eduzz] ⚠️ Assinatura não corresponde');
+        console.warn('[Eduzz] Recebida:', signature);
+        console.warn('[Eduzz] Esperada:', expectedSignature);
+        // ⚠️ TEMPORÁRIO: loga mas não bloqueia
+        // return res.status(401).json({ error: 'Invalid signature' });
+      } else {
+        console.log('[Eduzz] ✅ Assinatura validada com sucesso');
+      }
+    } catch (err) {
+      console.error('[Eduzz] Erro ao validar assinatura:', err);
     }
   }
 
   // ─── EVENTO DE TESTE (PING) ───
   if (event === 'ping') {
-    console.log('[Eduzz] 🏓 Evento de ping recebido — conexão OK');
+    console.log('[Eduzz] 🏓 Ping recebido — conexão OK');
     return res.status(200).json({ ok: true, message: 'Pong! Webhook funcionando.' });
   }
 
   // ─── VALIDAR EMAIL DO CLIENTE ───
-  const customerEmail = 
-    data?.customer?.email || 
-    data?.buyer?.email || 
+  const customerEmail =
+    data?.customer?.email ||
+    data?.buyer?.email ||
     data?.email;
 
   if (!customerEmail) {
-    console.warn('[Eduzz] Evento sem email de cliente:', JSON.stringify(req.body));
+    console.warn('[Eduzz] Evento sem email:', JSON.stringify(req.body));
     return res.status(200).json({ ok: false, error: 'Missing customer email', event });
   }
 
@@ -727,7 +737,7 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
     switch (event) {
       case 'myeduzz.invoice_paid':
         await updateUserSubscription(customerEmail, 'ativo', data);
-        console.log('[Eduzz] ✅ Acesso liberado para:', customerEmail);
+        console.log('[Eduzz] ✅ Acesso liberado:', customerEmail);
         break;
       case 'myeduzz.invoice_refunded':
       case 'myeduzz.invoice_chargeback':
@@ -740,7 +750,7 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         break;
       case 'myeduzz.invoice_overdue':
         await updateUserSubscription(customerEmail, 'pendente', data);
-        console.log('[Eduzz] ⚠️ Pagamento pendente:', customerEmail);
+        console.log('[Eduzz] ⚠️ Pendente:', customerEmail);
         break;
       default:
         console.log('[Eduzz] Evento não mapeado:', event);
@@ -748,7 +758,6 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
     return res.status(200).json({ ok: true, event, email: customerEmail });
   } catch (error: any) {
     console.error('[Eduzz] Erro ao processar:', error);
-    // Retornar 200 mesmo com erro para a Eduzz não reenviar infinitamente
     return res.status(200).json({ ok: false, error: String(error) });
   }
 });
