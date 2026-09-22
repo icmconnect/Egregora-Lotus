@@ -79,6 +79,33 @@ iframe[src*="youtube.com"] {
   left: 0 !important;
 }
 
+/* Inputs e textarea devem ter espaçamento adequado */
+input, textarea, select {
+  line-height: 1.5;
+  padding: 0.75rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Labels não devem se sobrepor aos inputs */
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cards precisam de espaçamento entre elementos internos */
+.card, [class*="bg-quantum-card"] {
+  position: relative;
+}
+
+/* Textos dentro de cards não devem sobrepor */
+.card > *, [class*="bg-quantum-card"] > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* Esconder botões flutuantes quando vídeo estiver aberto */
 body.video-modal-open [data-floating-button] {
   display: none !important;
