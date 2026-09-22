@@ -228,6 +228,18 @@ export default function Login() {
           <p className="text-text-muted text-sm">Acesse sua jornada de evolução.</p>
         </div>
 
+        <div className="bg-neon-cyan/5 border border-neon-cyan/20 rounded-2xl p-4 mb-6">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-neon-cyan mb-2">
+            Já comprou o Plano Matriz?
+          </h3>
+          <p className="text-sm text-text-muted leading-relaxed">
+            Entre com o <strong className="text-text-main">mesmo email usado na compra</strong> para liberar seu acesso automaticamente.
+          </p>
+          <p className="text-xs text-text-muted mt-2">
+            Exemplo: se comprou com <strong>joao@gmail.com</strong>, clique em "Continuar com Google" e use esse email.
+          </p>
+        </div>
+
         {/* Error Message Section */}
         <AnimatePresence mode="wait">
           {error && (
