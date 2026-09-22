@@ -1,3 +1,9 @@
+// Safari antigo não suporta certas APIs de SW
+if (typeof caches === 'undefined') {
+  // Pular registro do Service Worker no Safari antigo
+  self.addEventListener = function() {};
+}
+
 // Firebase Cloud Messaging background handler
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');

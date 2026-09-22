@@ -35,6 +35,7 @@ import {
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAppContext, PLAN_LIMITS, isAdminEmail } from '../context/AppContext';
+import BlockedAccess from '../pages/BlockedAccess';
 import Login from '../pages/Login';
 import { logout } from '../lib/firebase';
 import LotusLogo from './LotusLogo';
@@ -101,6 +102,7 @@ export function Layout() {
   const { 
     user, 
     loading, 
+    accessStatus,
     userProfile, 
     impersonatedUser, 
     setImpersonatedUser, 
@@ -134,13 +136,15 @@ export function Layout() {
     }
   };
 
-  if (loading || showSessionLoader) {
-    return <QuantumPortalLoader onComplete={handlePortalLoaderComplete} />;
+  // 1. Bloqueio de acesso por assinatura (Eduzz / Regra de Negócio)
+  if (!isMasterAdmin && (accessStatus === 'blocked' || accessStatus === 'expired')) {
+    return <BlockedAccess reason={accessStatus} />;
   }
 
-  // if (!user) {
-  //   return <Login />;
-  // }
+  // 2. Carregamento inicial do estado / portal
+  if (accessStatus === 'loading' || loading || showSessionLoader) {
+    return <QuantumPortalLoader onComplete={handlePortalLoaderComplete} />;
+  }
 
   // Account Blocking Check (Master Admin is immune)
   const isBlocked = userProfile?.status === 'Bloqueado' && !isMasterAdmin;

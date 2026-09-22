@@ -1,8 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, CheckIn, Persona, TimelineEvent, UserProfileData, UserPlan, TeamMember, EchoTest, EchoTestLog, OracleMessage, LifeWheelData } from '../types';
-import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth, db, logout } from '../lib/firebase';
-import { doc, setDoc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, query, where, getDocs, getDoc, doc, setDoc, onSnapshot, updateDoc, limit } from 'firebase/firestore';
+
+export type AccessStatus = 'loading' | 'active' | 'blocked' | 'expired' | 'no-user';
 
 export const isUserAdmin = (data: any) => {
   return data?.role === 'admin' || data?.isAdmin === true;
@@ -24,7 +26,7 @@ interface AppContextProps {
   updatePersonaB: (persona: Partial<Persona>) => void;
   addCheckIn: (checkIn: Omit<CheckIn, 'id' | 'coherence'>) => void;
   addTimelineEvent: (event: Omit<TimelineEvent, 'id'>) => void;
-  updateEchoTest: (echoTest: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => Promise<void>; // Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => void;
+  updateEchoTest: (echoTest: Omit<EchoTest, 'id' | 'createdAt' | 'history'> & Partial<EchoTest>) => Promise<void>;
   updateLifeWheel: (data: Partial<LifeWheelData>) => void;
   recordEchoTestResponse: (status: 'countered' | 'observed' | 'relapsed', notes?: string) => void;
   saveOracleMessages: (messages: OracleMessage[]) => void;
@@ -37,6 +39,7 @@ interface AppContextProps {
   resetState: () => void;
   user: any;
   loading: boolean;
+  accessStatus: AccessStatus;
   userProfile: UserProfileData | null;
   impersonatedUser: UserProfileData | null;
   setImpersonatedUser: (user: UserProfileData | null) => void;
@@ -70,30 +73,115 @@ const defaultState: AppState = {
 const AppContext = createContext<AppContextProps | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [firebaseUser, loading] = useAuthState(auth);
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [accessStatus, setAccessStatus] = useState<AccessStatus>('loading');
   const [isMasterAdmin, setIsMasterAdmin] = useState(false);
 
-  const user = firebaseUser;
   const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
 
+  // Authentication and Access Checking
   useEffect(() => {
-    if (firebaseUser) {
-      const email = (firebaseUser.email || '').toLowerCase().trim();
-      const isMasterEmail = email === 'gustavomacedo.consultor@gmail.com' || email === 'nataliacontilo@gmail.com';
+    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        setUser(null);
+        setIsMasterAdmin(false);
+        setAccessStatus('no-user');
+        setLoading(false);
+        return;
+      }
+      
+      setUser(firebaseUser);
+      const email = firebaseUser.email?.toLowerCase().trim();
+      if (!email) {
+        setAccessStatus('blocked');
+        setLoading(false);
+        return;
+      }
+      
+      // Admin bypass
+      const adminEmails = [
+        'gustavomacedo.consultor@gmail.com',
+        'nataliacontilo@gmail.com'
+      ];
+      if (adminEmails.includes(email)) {
+        setIsMasterAdmin(true);
+        setAccessStatus('active');
+        setLoading(false);
+        return;
+      }
+      
+      try {
+        // Fetch custom claims if any
+        try {
+          const tokenResult = await firebaseUser.getIdTokenResult();
+          if (tokenResult.claims.admin === true) {
+            setIsMasterAdmin(true);
+            setAccessStatus('active');
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // ignore claims failure
+        }
 
-      firebaseUser.getIdTokenResult(true)
-        .then((tokenResult) => {
-          setIsMasterAdmin(isMasterEmail || tokenResult.claims.admin === true);
-        })
-        .catch((err) => {
-          console.error("Error fetching custom claims:", err);
-          setIsMasterAdmin(isMasterEmail);
-        });
-    } else {
-      setIsMasterAdmin(false);
-    }
-  }, [firebaseUser]);
+        // Buscar por email no Firestore
+        const usersRef = collection(db, 'users');
+        const q = query(usersRef, where('email', '==', email), limit(1));
+        const snap = await getDocs(q);
+        
+        let userData: any = null;
+        if (!snap.empty) {
+          userData = snap.docs[0].data();
+        } else {
+          // Check by direct UID
+          const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
+          if (userDocSnap.exists()) {
+            userData = userDocSnap.data();
+          }
+        }
+        
+        if (!userData) {
+          setAccessStatus('blocked');
+          setLoading(false);
+          return;
+        }
+        
+        const status = (userData?.status_assinatura || (userData?.status === 'Ativo' ? 'ativo' : userData?.status) || '').toLowerCase();
+        const expiresAt = userData?.expiresAt;
+        
+        // Checar expiração
+        if (expiresAt) {
+          const expiryDate = typeof expiresAt === 'string' 
+            ? new Date(expiresAt) 
+            : expiresAt.toDate?.() || new Date(expiresAt);
+          
+          if (expiryDate < new Date()) {
+            setAccessStatus('expired');
+            setLoading(false);
+            return;
+          }
+        }
+        
+        // Checar status
+        if (status === 'ativo' || status === 'trial') {
+          setAccessStatus('active');
+        } else if (status === 'reembolsado' || status === 'cancelado' || status === 'suspenso') {
+          setAccessStatus('blocked');
+        } else {
+          setAccessStatus('blocked');
+        }
+      } catch (err) {
+        console.error('[Access] Erro ao verificar:', err);
+        setAccessStatus('blocked');
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    return () => unsubscribeAuth();
+  }, []);
 
   // Determine effective UID to fetch data from
   const activeUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
@@ -156,22 +244,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const data = snap.data();
       if (!data) return;
       
-      const blocked = ['suspenso', 'cancelado', 'reembolsado'].includes(data.status_assinatura);
+      const rawStatus = (data.status_assinatura || data.status || '').toLowerCase();
+      const blocked = ['suspenso', 'cancelado', 'reembolsado', 'bloqueado'].includes(rawStatus);
       
       if (blocked) {
-        alert('Sua assinatura foi cancelada. Acesso encerrado.');
-        logout().then(() => {
-          window.location.href = '/login';
-        });
+        setAccessStatus('blocked');
         return;
       }
       
-      if (data.expiresAt && new Date(data.expiresAt) < new Date()) {
-        alert('Sua assinatura expirou. Renove para continuar.');
-        logout().then(() => {
-          window.location.href = '/login';
-        });
-        return;
+      if (data.expiresAt) {
+        const expiryDate = typeof data.expiresAt === 'string' 
+          ? new Date(data.expiresAt) 
+          : data.expiresAt.toDate?.() || new Date(data.expiresAt);
+        if (expiryDate < new Date()) {
+          setAccessStatus('expired');
+          return;
+        }
       }
     });
     
@@ -412,7 +500,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const unlockModule = async (moduleNumber: 1 | 2 | 3 | 4) => {
     if (!userProfile) return;
-    // Only upgrade the level, never downgrade
     const currentMax = userProfile.unlockedModule || 1;
     const next = Math.max(currentMax, moduleNumber) as 1 | 2 | 3 | 4;
     if (next > currentMax) {
@@ -506,7 +593,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         saveIdentityReport,
         resetState, 
         user, 
-        loading, 
+        loading,
+        accessStatus, 
         userProfile: effectiveUserProfile, 
         impersonatedUser, 
         setImpersonatedUser, 
