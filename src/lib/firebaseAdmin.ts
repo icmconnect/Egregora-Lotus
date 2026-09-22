@@ -4,39 +4,54 @@ import { getAuth } from 'firebase-admin/auth';
 import * as fs from 'fs';
 import * as path from 'path';
 
+console.log('[Firebase Admin] 🔧 Iniciando...');
+console.log('[Firebase Admin] apps.length:', admin.apps.length);
+console.log('[Firebase Admin] FIREBASE_SERVICE_ACCOUNT env presente?', !!process.env.FIREBASE_SERVICE_ACCOUNT);
+
 let app: admin.app.App;
 
 if (!admin.apps.length) {
   let credential;
 
-  // 1. Tentar Secret File do Render
-  const secretPath = '/etc/secrets/firebase-key.json';
-  if (fs.existsSync(secretPath)) {
-    console.log('[Firebase Admin] Usando Secret File do Render');
-    credential = admin.credential.cert(JSON.parse(fs.readFileSync(secretPath, 'utf8')));
-  }
-  // 2. Tentar variável de ambiente JSON
-  else if (process.env.FIREBASE_SERVICE_ACCOUNT) {
-    console.log('[Firebase Admin] Usando FIREBASE_SERVICE_ACCOUNT do .env');
+  // 1. PRIORIDADE: env var com JSON completo
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     try {
-      credential = admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT));
+      const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      console.log('[Firebase Admin] ✅ Parseando FIREBASE_SERVICE_ACCOUNT');
+      credential = admin.credential.cert(parsed);
     } catch (e) {
-      console.error('[Firebase Admin] Erro ao parsear FIREBASE_SERVICE_ACCOUNT:', e);
+      console.error('[Firebase Admin] ❌ Erro ao parsear FIREBASE_SERVICE_ACCOUNT:', e);
     }
   }
-  // 3. Tentar arquivo local (dev)
-  else {
+
+  // 2. Secret File do Render
+  if (!credential) {
+    const secretPath = '/etc/secrets/firebase-key.json';
+    try {
+      if (fs.existsSync(secretPath)) {
+        console.log('[Firebase Admin] ✅ Usando Secret File');
+        credential = admin.credential.cert(JSON.parse(fs.readFileSync(secretPath, 'utf8')));
+      }
+    } catch (e) {
+      console.error('[Firebase Admin] ❌ Erro no Secret File:', e);
+    }
+  }
+
+  // 3. Arquivo local (dev)
+  if (!credential) {
     const localPath = path.join(process.cwd(), 'serviceAccountKey.json');
-    if (fs.existsSync(localPath)) {
-      console.log('[Firebase Admin] Usando serviceAccountKey.json local');
-      credential = admin.credential.cert(JSON.parse(fs.readFileSync(localPath, 'utf8')));
+    try {
+      if (fs.existsSync(localPath)) {
+        console.log('[Firebase Admin] ✅ Usando arquivo local');
+        credential = admin.credential.cert(JSON.parse(fs.readFileSync(localPath, 'utf8')));
+      }
+    } catch (e) {
+      console.error('[Firebase Admin] ❌ Erro no arquivo local:', e);
     }
   }
 
   if (!credential) {
-    console.error('[Firebase Admin] ⚠️ Nenhuma credencial encontrada!');
-    console.error('[Firebase Admin] Configure o Secret File no Render ou a env FIREBASE_SERVICE_ACCOUNT');
-    // Não lançar erro — deixar o app iniciar mesmo sem Admin SDK
+    console.error('[Firebase Admin] ⚠️ NENHUMA CREDENCIAL ENCONTRADA');
     app = admin.initializeApp({ projectId: 'gen-lang-client-0688119312' });
   } else {
     app = admin.initializeApp({ credential });
