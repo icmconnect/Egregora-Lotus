@@ -1,27 +1,22 @@
-// Polyfills para Safari antigo (iOS < 15.4)
-if (typeof window !== 'undefined') {
-  if (typeof (window as any).crypto === 'undefined') {
-    (window as any).crypto = {};
-  }
-  if (!window.crypto?.randomUUID) {
-    (window.crypto as any).randomUUID = () => {
-      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-        const r = (Math.random() * 16) | 0;
-        const v = c === 'x' ? r : (r & 0x3) | 0x8;
-        return v.toString(16);
-      });
-    };
-  }
-  if (!Array.prototype.at) {
-    (Array.prototype as any).at = function (n: number) {
-      const len = this.length;
-      const idx = n < 0 ? len + n : n;
-      return this[idx];
-    };
-  }
-  if (typeof (window as any).structuredClone === 'undefined') {
-    (window as any).structuredClone = (obj: any) => JSON.parse(JSON.stringify(obj));
-  }
+window.addEventListener('error', (event) => {
+  console.error('[Global Error]', event.error);
+  // Mostrar no DOM para debug
+  const errDiv = document.createElement('div');
+  errDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#c00;color:#fff;padding:10px;z-index:99999;font-size:12px;font-family:monospace';
+  errDiv.textContent = `ERRO: ${event.message} - ${event.filename}:${event.lineno}`;
+  document.body?.appendChild(errDiv);
+});
+
+// Polyfills APENAS se realmente faltar
+if (typeof (window as any).crypto === 'undefined') {
+  (window as any).crypto = {};
+}
+if (typeof (window as any).crypto.randomUUID === 'undefined') {
+  let counter = 0;
+  (window as any).crypto.randomUUID = () => {
+    counter++;
+    return `fallback-${Date.now()}-${counter}`;
+  };
 }
 
 import {StrictMode} from 'react';

@@ -4,6 +4,18 @@ if (typeof caches === 'undefined') {
   self.addEventListener = function() {};
 }
 
+const CACHE_VERSION = 'egregora-v3-2026-09-22';
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  // ... código existente
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+  // ... limpar caches antigos
+});
+
 // Firebase Cloud Messaging background handler
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js');

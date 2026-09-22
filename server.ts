@@ -652,112 +652,119 @@ function getAdminDb(): FirebaseFirestore.Firestore {
   return adminDbInstance;
 }
 
+// Rota de DEBUG
+app.get('/api/eduzz/debug', async (req, res) => {
+  const email = req.query.email as string;
+  if (!email) return res.status(400).json({ error: 'email required' });
+  
+  const db = getAdminDb();
+  const snapshot = await db.collection('users')
+    .where('email', '==', email.toLowerCase().trim()).limit(1).get();
+  
+  res.json({
+    found: !snapshot.empty,
+    docs: snapshot.docs.map(d => ({ id: d.id, ...d.data() })),
+  });
+});
+
 async function updateUserSubscription(email: string, status: string, data: any) {
+  console.log('[updateUser] Iniciando:', { email, status });
+  
   const db = getAdminDb();
   const cleanEmail = (email || '').toLowerCase().trim();
+  const usersRef = db.collection('users');
+  const snapshot = await usersRef.where('email', '==', cleanEmail).limit(1).get();
   
-  const snapshot = await db.collection('users').where('email', '==', cleanEmail).limit(1).get();
+  console.log('[updateUser] Docs encontrados:', snapshot.size);
   
   const subscriptionData: any = {
     status_assinatura: status,
     status: status === 'ativo' ? 'Ativo' : status === 'pendente' ? 'Pendente' : 'Inativo',
     plan: status === 'ativo' ? 'Plano Avançado' : 'visitante',
-    eduzzCustomerId: data?.customer?.id || null,
+    eduzzCustomerId: data?.customer?.id || data?.buyer?.id || null,
     eduzzTransactionId: data?.id || data?.trans_cod || null,
     updatedAt: new Date().toISOString(),
   };
   
   if (status === 'ativo') {
-    subscriptionData.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+    subscriptionData.expiresAt = new Date(
+      Date.now() + 365 * 24 * 60 * 60 * 1000
+    ).toISOString();
   }
   
   if (snapshot.empty) {
-    // Criar novo usuário no Firestore
-    await db.collection('users').add({
+    console.log('[updateUser] Criando novo usuário:', cleanEmail);
+    const newDoc = await usersRef.add({
       email: cleanEmail,
-      displayName: data?.customer?.name || cleanEmail.split('@')[0],
+      displayName: data?.customer?.name || data?.buyer?.name || cleanEmail.split('@')[0],
       ...subscriptionData,
       createdAt: new Date().toISOString(),
     });
-    console.log('[Eduzz] Novo usuário criado:', cleanEmail, '→ status:', status);
+    console.log('[updateUser] ✅ Criado:', newDoc.id);
   } else {
+    console.log('[updateUser] Atualizando existente:', snapshot.docs[0].id);
     await snapshot.docs[0].ref.update(subscriptionData);
-    console.log('[Eduzz] Usuário atualizado:', cleanEmail, '→ status:', status);
+    console.log('[updateUser] ✅ Atualizado');
   }
 }
 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
   const { event, data, id } = req.body || {};
-  const signature = req.headers['x-signature'] as string;
-  const EXPECTED_TOKEN = process.env.EDUZZ_WEBHOOK_TOKEN;
-
-  console.log('[Eduzz] Evento recebido:', event, '| ID:', id);
-
-  // ─── VALIDAÇÃO HMAC-SHA256 ───
-  if (EXPECTED_TOKEN && signature && req.rawBody) {
-    try {
-      const expectedSignature = crypto
-        .createHmac('sha256', EXPECTED_TOKEN)
-        .update(req.rawBody, 'utf8')
-        .digest('hex');
-
-      if (signature !== expectedSignature) {
-        console.warn('[Eduzz] ⚠️ Assinatura não corresponde');
-        console.warn('[Eduzz] Recebida:', signature);
-        console.warn('[Eduzz] Esperada:', expectedSignature);
-        // ⚠️ TEMPORÁRIO: loga mas não bloqueia
-        // return res.status(401).json({ error: 'Invalid signature' });
-      } else {
-        console.log('[Eduzz] ✅ Assinatura validada com sucesso');
-      }
-    } catch (err) {
-      console.error('[Eduzz] Erro ao validar assinatura:', err);
-    }
-  }
-
-  // ─── EVENTO DE TESTE (PING) ───
+  
+  console.log('═══════════════════════════════════════════════');
+  console.log('[Eduzz] WEBHOOK RECEBIDO');
+  console.log('[Eduzz] Event:', event);
+  console.log('[Eduzz] ID:', id);
+  console.log('[Eduzz] Headers signature:', req.headers['x-signature']);
+  console.log('[Eduzz] Body completo:', JSON.stringify(req.body, null, 2));
+  console.log('═══════════════════════════════════════════════');
+  
+  // PING
   if (event === 'ping') {
-    console.log('[Eduzz] 🏓 Ping recebido — conexão OK');
-    return res.status(200).json({ ok: true, message: 'Pong! Webhook funcionando.' });
+    return res.status(200).json({ ok: true, message: 'Pong!' });
   }
-
-  // ─── VALIDAR EMAIL DO CLIENTE ───
-  const customerEmail =
+  
+  // Extrair email em TODOS os formatos possíveis
+  const customerEmail = 
     data?.customer?.email ||
     data?.buyer?.email ||
-    data?.email;
-
+    data?.client?.email ||
+    data?.email ||
+    data?.customer_email ||
+    data?.buyer_email ||
+    data?.user?.email;
+  
+  console.log('[Eduzz] Email extraído:', customerEmail);
+  
   if (!customerEmail) {
-    console.warn('[Eduzz] Evento sem email:', JSON.stringify(req.body));
-    return res.status(200).json({ ok: false, error: 'Missing customer email', event });
+    console.error('[Eduzz] ❌ Nenhum email encontrado no payload');
+    console.error('[Eduzz] Payload keys disponíveis:', Object.keys(data || {}));
+    return res.status(200).json({ ok: false, error: 'Missing customer email' });
   }
-
-  // ─── PROCESSAR EVENTO ───
+  
   try {
     switch (event) {
       case 'myeduzz.invoice_paid':
+        console.log('[Eduzz] ▶ Processando pagamento...');
         await updateUserSubscription(customerEmail, 'ativo', data);
-        console.log('[Eduzz] ✅ Acesso liberado:', customerEmail);
+        console.log('[Eduzz] ✅ Usuário ativado:', customerEmail);
         break;
       case 'myeduzz.invoice_refunded':
       case 'myeduzz.invoice_chargeback':
         await updateUserSubscription(customerEmail, 'reembolsado', data);
-        console.log('[Eduzz] ❌ Acesso revogado (reembolso):', customerEmail);
         break;
       case 'myeduzz.invoice_canceled':
         await updateUserSubscription(customerEmail, 'cancelado', data);
-        console.log('[Eduzz] ❌ Acesso revogado (cancelamento):', customerEmail);
         break;
       case 'myeduzz.invoice_overdue':
         await updateUserSubscription(customerEmail, 'pendente', data);
-        console.log('[Eduzz] ⚠️ Pendente:', customerEmail);
         break;
       default:
         console.log('[Eduzz] Evento não mapeado:', event);
     }
     return res.status(200).json({ ok: true, event, email: customerEmail });
   } catch (error: any) {
-    console.error('[Eduzz] Erro ao processar:', error);
+    console.error('[Eduzz] ❌ ERRO ao processar:', error);
     return res.status(200).json({ ok: false, error: String(error) });
   }
 });
