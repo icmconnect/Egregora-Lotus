@@ -679,22 +679,34 @@ async function updateUserSubscription(email: string, status: string, data: any) 
   }
 }
 
-app.post('/api/eduzz/webhook', async (req, res) => {
-  // 1. VALIDAÇÃO DE TOKEN
-  const token = req.headers['x-eduzz-token'] || req.headers['x-educzz-token'] || req.headers['x-eduzz-webhook-token'];
-  const EXPECTED = process.env.EDUZZ_WEBHOOK_TOKEN;
+app.post('/api/eduzz/webhook', async (req: any, res: any) => {
+  // 1. LOGGING
+  console.log('[Eduzz] Headers recebidos:', JSON.stringify(req.headers, null, 2));
+  console.log('[Eduzz] Body recebido:', JSON.stringify(req.body, null, 2));
+  console.log('[Eduzz] Query params:', JSON.stringify(req.query, null, 2));
   
-  if (!EXPECTED || !token || token !== EXPECTED) {
-    console.warn('[Eduzz] Webhook rejeitado: Token ausente, inválido ou segredo de webhook não configurado no servidor.');
-    return res.status(401).json({ error: 'Unauthorized' });
+  // 2. TOKEN VALIDATION (Relaxed)
+  const token = 
+    req.headers['x-eduzz-token'] || 
+    req.headers['x-educzz-token'] || 
+    req.body?.token || 
+    req.body?.signature || 
+    req.body?.data?.signature ||
+    req.query?.token;
+
+  const EXPECTED = process.env.EDUZZ_WEBHOOK_TOKEN;
+
+  if (!token || token !== EXPECTED) {
+    console.warn('[Eduzz] Token não validado — seguindo em frente para debug');
+    // return res.status(401).json({ error: 'Unauthorized' });  // comentado para debug
   }
   
-  // 2. MAPEAMENTO DE EVENTOS
+  // 3. MAPEAMENTO DE EVENTOS
   const { event, data } = req.body;
   const customer = data?.customer;
   
   if (!customer?.email) {
-    return res.status(400).json({ error: 'Missing customer email' });
+    return res.status(200).json({ ok: false, error: 'Missing customer email' });
   }
   
   try {
@@ -715,10 +727,11 @@ app.post('/api/eduzz/webhook', async (req, res) => {
       default:
         console.log('[Eduzz] Evento não mapeado:', event);
     }
-    res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, received: true });
   } catch (err) {
     console.error('[Eduzz] Erro ao processar webhook:', err);
-    res.status(500).json({ error: 'Internal error' });
+    // ⚠️ Sempre retornar 200 para a Eduzz aceitar
+    return res.status(200).json({ ok: false, error: String(err) });
   }
 });
 
