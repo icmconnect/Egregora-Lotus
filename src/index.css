@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
-/* Prevenir scroll horizontal */
+/* Prevenção mínima de overflow horizontal */
 html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
+  max-width: 100%;
+  overflow-x: clip; /* clip é melhor que hidden — não quebra position sticky */
 }
 
-/* Prevenir scroll duplo em containers */
-#root {
-  overflow-x: hidden;
+body {
+  margin: 0;
+  padding: 0;
 }
 
 @layer base {

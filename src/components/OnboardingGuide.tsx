@@ -342,17 +342,13 @@ export default function OnboardingGuide() {
 
   return (
     <AnimatePresence>
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
-      >
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
-          className="bg-quantum-card border border-quantum-border rounded-3xl p-5 md:p-8 max-w-2xl w-full space-y-5 relative shadow-[0_20px_60px_rgba(0,0,0,0.9)] my-auto h-auto max-h-[90vh] overflow-y-auto"
+          className="bg-quantum-card border border-quantum-border rounded-3xl p-6 max-w-2xl w-full shadow-2xl flex flex-col relative"
+          style={{ maxHeight: '90vh' }}
         >
           {/* Close Button */}
           <button
@@ -365,8 +361,8 @@ export default function OnboardingGuide() {
             <X className="w-5 h-5" />
           </button>
           
-          {/* Stepper Header */}
-          <div className="pr-10">
+          {/* Stepper Header fixo no topo */}
+          <div className="pb-4 border-b border-quantum-border shrink-0 pr-10">
             <div className="flex items-center gap-2 mb-1">
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-neon-cyan bg-neon-cyan/10 px-2.5 py-0.5 rounded-full border border-neon-cyan/30">
                 Passo {currentStep + 1} de {steps.length}
@@ -374,31 +370,31 @@ export default function OnboardingGuide() {
             </div>
             <h2 className="text-xl md:text-2xl font-display font-bold text-white">{current.title}</h2>
             <p className="text-xs text-text-muted mt-0.5">{current.subtitle}</p>
+
+            {/* Progress dots */}
+            <div className="flex items-center gap-1.5 pt-3">
+              {steps.map((_, idx) => (
+                <div 
+                  key={idx}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === currentStep 
+                      ? 'w-8 bg-neon-cyan' 
+                      : idx < currentStep 
+                      ? 'w-4 bg-white/40' 
+                      : 'w-2 bg-white/10'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
-          {/* Progress dots */}
-          <div className="flex items-center gap-1.5 py-1">
-            {steps.map((_, idx) => (
-              <div 
-                key={idx}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === currentStep 
-                    ? 'w-8 bg-neon-cyan' 
-                    : idx < currentStep 
-                    ? 'w-4 bg-white/40' 
-                    : 'w-2 bg-white/10'
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Dynamic Content Area */}
-          <div className="min-h-[260px]">
+          {/* Conteúdo com scroll interno */}
+          <div className="py-4 flex-1 overflow-y-auto">
             {current.content}
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
+          {/* Footer fixo */}
+          <div className="pt-4 border-t border-quantum-border shrink-0 flex items-center justify-between">
             <button
               type="button"
               onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))}
@@ -433,7 +429,7 @@ export default function OnboardingGuide() {
             )}
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </AnimatePresence>
   );
 }

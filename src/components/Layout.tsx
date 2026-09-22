@@ -213,7 +213,7 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden bg-quantum-bg text-text-main">
+    <div className="min-h-screen flex flex-col relative bg-quantum-bg text-text-main">
       {/* Impersonation Banner (Master Admin) */}
       {impersonatedUser && (
         <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-violet-900 via-purple-800 to-indigo-900 border-b border-violet-400/30 text-white px-4 py-2 flex items-center justify-between text-xs shadow-2xl">
@@ -604,7 +604,7 @@ export function Layout() {
       </aside>
 
       {/* Conteúdo Principal / Main View Container */}
-      <main className="flex-1 overflow-x-hidden p-4 sm:p-6 md:p-10 max-w-7xl mx-auto w-full z-10">
+      <main className="flex-1 p-4 sm:p-6 md:p-10 max-w-7xl mx-auto w-full z-10">
         {isOffline && (
           <div className="mb-6 bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-amber-500/20 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-amber-200 shadow-lg text-xs md:text-sm animate-in fade-in">
             <div className="flex items-center gap-2.5">
