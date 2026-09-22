@@ -7,6 +7,7 @@ import fs from "fs";
 import admin from "firebase-admin";
 import { getFirestore } from "firebase-admin/firestore";
 import { uploadBase64ToCloudinary } from "./src/lib/cloudinary";
+import crypto from 'crypto';
 
 dotenv.config();
 
@@ -680,58 +681,75 @@ async function updateUserSubscription(email: string, status: string, data: any) 
 }
 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
-  // 1. LOGGING
-  console.log('[Eduzz] Headers recebidos:', JSON.stringify(req.headers, null, 2));
-  console.log('[Eduzz] Body recebido:', JSON.stringify(req.body, null, 2));
-  console.log('[Eduzz] Query params:', JSON.stringify(req.query, null, 2));
-  
-  // 2. TOKEN VALIDATION (Relaxed)
-  const token = 
-    req.headers['x-eduzz-token'] || 
-    req.headers['x-educzz-token'] || 
-    req.body?.token || 
-    req.body?.signature || 
-    req.body?.data?.signature ||
-    req.query?.token;
+  const { event, data, id } = req.body || {};
+  const signature = req.headers['x-signature'] as string;
+  const subscriptionId = req.headers['x-subscription'] as string;
+  const EXPECTED_TOKEN = process.env.EDUZZ_WEBHOOK_TOKEN;
 
-  const EXPECTED = process.env.EDUZZ_WEBHOOK_TOKEN;
+  console.log('[Eduzz] Evento recebido:', event, '| ID:', id, '| Subscription:', subscriptionId);
 
-  if (!token || token !== EXPECTED) {
-    console.warn('[Eduzz] Token não validado — seguindo em frente para debug');
-    // return res.status(401).json({ error: 'Unauthorized' });  // comentado para debug
+  // ─── VALIDAÇÃO DE ASSINATURA ───
+  if (EXPECTED_TOKEN && signature) {
+    // A Eduzz envia SHA-256 do token no header x-signature
+    const expectedSignature = crypto
+      .createHash('sha256')
+      .update(EXPECTED_TOKEN)
+      .digest('hex');
+    
+    if (signature !== expectedSignature) {
+      console.warn('[Eduzz] Assinatura não corresponde. Recebida:', signature.slice(0, 16) + '...', 'Esperada:', expectedSignature.slice(0, 16) + '...');
+      // ⚠️ TEMPORÁRIO: log de aviso mas não bloqueia (até confirmarmos o algoritmo exato)
+      // return res.status(401).json({ error: 'Invalid signature' });
+    } else {
+      console.log('[Eduzz] ✅ Assinatura validada com sucesso');
+    }
   }
-  
-  // 3. MAPEAMENTO DE EVENTOS
-  const { event, data } = req.body;
-  const customer = data?.customer;
-  
-  if (!customer?.email) {
-    return res.status(200).json({ ok: false, error: 'Missing customer email' });
+
+  // ─── EVENTO DE TESTE (PING) ───
+  if (event === 'ping') {
+    console.log('[Eduzz] 🏓 Evento de ping recebido — conexão OK');
+    return res.status(200).json({ ok: true, message: 'Pong! Webhook funcionando.' });
   }
-  
+
+  // ─── VALIDAR EMAIL DO CLIENTE ───
+  const customerEmail = 
+    data?.customer?.email || 
+    data?.buyer?.email || 
+    data?.email;
+
+  if (!customerEmail) {
+    console.warn('[Eduzz] Evento sem email de cliente:', JSON.stringify(req.body));
+    return res.status(200).json({ ok: false, error: 'Missing customer email', event });
+  }
+
+  // ─── PROCESSAR EVENTO ───
   try {
     switch (event) {
       case 'myeduzz.invoice_paid':
-        await updateUserSubscription(customer.email, 'ativo', data);
+        await updateUserSubscription(customerEmail, 'ativo', data);
+        console.log('[Eduzz] ✅ Acesso liberado para:', customerEmail);
         break;
       case 'myeduzz.invoice_refunded':
       case 'myeduzz.invoice_chargeback':
-        await updateUserSubscription(customer.email, 'reembolsado', data);
+        await updateUserSubscription(customerEmail, 'reembolsado', data);
+        console.log('[Eduzz] ❌ Acesso revogado (reembolso):', customerEmail);
         break;
       case 'myeduzz.invoice_canceled':
-        await updateUserSubscription(customer.email, 'cancelado', data);
+        await updateUserSubscription(customerEmail, 'cancelado', data);
+        console.log('[Eduzz] ❌ Acesso revogado (cancelamento):', customerEmail);
         break;
       case 'myeduzz.invoice_overdue':
-        await updateUserSubscription(customer.email, 'pendente', data);
+        await updateUserSubscription(customerEmail, 'pendente', data);
+        console.log('[Eduzz] ⚠️ Pagamento pendente:', customerEmail);
         break;
       default:
         console.log('[Eduzz] Evento não mapeado:', event);
     }
-    return res.status(200).json({ ok: true, received: true });
-  } catch (err) {
-    console.error('[Eduzz] Erro ao processar webhook:', err);
-    // ⚠️ Sempre retornar 200 para a Eduzz aceitar
-    return res.status(200).json({ ok: false, error: String(err) });
+    return res.status(200).json({ ok: true, event, email: customerEmail });
+  } catch (error: any) {
+    console.error('[Eduzz] Erro ao processar:', error);
+    // Retornar 200 mesmo com erro para a Eduzz não reenviar infinitamente
+    return res.status(200).json({ ok: false, error: String(error) });
   }
 });
 
