@@ -9,6 +9,11 @@ export default function ResetPassword() {
   const navigate = useNavigate();
   const oobCode = searchParams.get('oobCode');
   
+  // LOG PARA DEBUG
+  useEffect(() => {
+    console.log('ResetPassword montado. oobCode:', oobCode);
+  }, [oobCode]);
+  
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
