@@ -10,6 +10,10 @@ import crypto from 'crypto';
 
 dotenv.config();
 
+console.log('[server.ts] ✅ Imports carregados');
+console.log('[server.ts] GOOGLE_APPLICATION_CREDENTIALS:', process.env.GOOGLE_APPLICATION_CREDENTIALS);
+console.log('[server.ts] adminDb importado?', !!adminDb);
+
 const app = express();
 const PORT = 3000;
 
