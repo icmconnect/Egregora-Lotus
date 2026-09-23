@@ -849,14 +849,17 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         const firebaseLink = await admin.auth().generatePasswordResetLink(customerEmail, actionCodeSettings);
         
         // Extrai o oobCode de forma robusta
-        const urlObj = new URL(firebaseLink);
-        const oobCode = urlObj.searchParams.get('oobCode');
+        const oobCode = new URL(firebaseLink).searchParams.get('oobCode');
         
+        // Verifique se o oobCode foi extraído corretamente
         if (!oobCode) {
-           console.error('[Eduzz] Erro: Não foi possível extrair o oobCode do link:', firebaseLink);
+          console.error('[ERRO CRÍTICO] oobCode não encontrado na URL do Firebase:', firebaseLink);
+          throw new Error('Falha ao gerar link de redefinição de senha.');
         }
 
+        // Monte o link direto para o nosso app com o oobCode CORRETO
         const resetLink = `https://lotus.nataliahalabi.com.br/reset-password?oobCode=${oobCode}`;
+        console.log('[DEBUG] Link de reset gerado:', resetLink);
 
         if (resend) {
           try {
