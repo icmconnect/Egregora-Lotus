@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { confirmPasswordReset, verifyPasswordResetCode, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
@@ -69,13 +69,13 @@ export default function ResetPassword() {
         <div className="text-center mb-6">
           <LotusLogo size="md" />
           <h2 className="text-xl font-bold mt-4">Definir Nova Senha</h2>
-          <button 
-            type="button"
-            onClick={() => navigate('/')}
+          <Link 
+            to="/"
             className="text-xs text-text-muted hover:text-neon-cyan mt-4 block"
+            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
           >
             Voltar à página inicial
-          </button>
+          </Link>
         </div>
 
         {error && (

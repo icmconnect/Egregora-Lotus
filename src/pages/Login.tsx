@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { 
   loginWithGoogle, 
@@ -190,23 +190,25 @@ export default function Login() {
         className="w-full max-w-[420px] bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-8 rounded-[2.5rem] relative z-10 shadow-2xl"
       >
         {activeTab !== 'main' ? (
-          <button 
-            onClick={() => navigate('/')}
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+          <Link 
+            to="/" 
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
             title="Voltar para a Landing Page"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar</span>
-          </button>
+          </Link>
         ) : (
-          <button 
-            onClick={() => navigate('/')}
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+          <Link 
+            to="/" 
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
             title="Voltar para a Landing Page"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Landing Page</span>
-          </button>
+          </Link>
         )}
 
         <div className="text-center mb-8 mt-4 sm:mt-0">
