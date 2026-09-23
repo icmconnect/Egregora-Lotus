@@ -822,6 +822,32 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         console.log('[Eduzz] ▶ Processando pagamento...');
         await updateUserSubscription(customerEmail, 'ativo', data);
         console.log('[Eduzz] ✅ Usuário ativado:', customerEmail);
+        
+        // 1. Cria ou recupera o usuário no Firebase Auth
+        let firebaseUser;
+        try {
+          firebaseUser = await admin.auth().getUserByEmail(customerEmail);
+          console.log('Usuário já existe no Firebase Auth:', customerEmail);
+        } catch (error: any) {
+          if (error.code === 'auth/user-not-found') {
+            firebaseUser = await admin.auth().createUser({
+              email: customerEmail,
+              emailVerified: false,
+              displayName: data?.customer?.name || data?.buyer?.name || 'Aluno Egrégora Lotus',
+            });
+            console.log('Usuário criado no Firebase Auth:', customerEmail);
+          } else {
+            throw error;
+          }
+        }
+
+        // 2. Gera o link seguro para o aluno criar a senha
+        const actionCodeSettings = {
+          url: 'https://lotus.nataliahalabi.com.br/reset-password',
+          handleCodeInApp: true,
+        };
+        const resetLink = await admin.auth().generatePasswordResetLink(customerEmail, actionCodeSettings);
+
         if (resend) {
           try {
             await resend.emails.send({
@@ -834,7 +860,7 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
                   <p>A partir de agora você faz parte do ecossistema de reprogramação neuro-vibracional, grupo que decidiu reprogramar sua mente para desenvolver uma vida com mais dignidade mental, material e espiritual.</p>
                   <p>A jornada será intensa e todo o suporte que precisa para sustentá-la estará disponível na plataforma.</p>
                   <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
-                  <a href="https://lotus.nataliahalabi.com.br/login" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
+                  <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
                   <p style="margin-top: 20px; font-size: 14px; color: #666;">
                     Use o mesmo e-mail da compra (<strong>${customerEmail}</strong>) para fazer login.
                   </p>

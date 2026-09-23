@@ -63,6 +63,12 @@ export default function ResetPassword() {
         <div className="text-center mb-6">
           <LotusLogo size="md" />
           <h2 className="text-xl font-bold mt-4">Definir Nova Senha</h2>
+          <button 
+            onClick={() => navigate('/')}
+            className="text-xs text-text-muted hover:text-neon-cyan mt-4 block"
+          >
+            Voltar à página inicial
+          </button>
         </div>
 
         {error && (
