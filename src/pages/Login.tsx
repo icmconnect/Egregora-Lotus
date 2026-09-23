@@ -9,7 +9,7 @@ import {
 } from '../lib/firebase';
 import { getAuth, OAuthProvider, signInWithPopup } from 'firebase/auth';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, ArrowLeft, Apple } from 'lucide-react';
+import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 import QuantumPortalLoader from '../components/QuantumPortalLoader';
 import ThemeToggle from '../components/ThemeToggle';
@@ -71,25 +71,6 @@ export default function Login() {
     } catch (err: any) {
       console.error(err);
       setError(getFriendlyErrorMessage(err.code || err.message));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleAppleLogin = async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      const provider = new OAuthProvider('apple.com');
-      const authInstance = getAuth();
-      await signInWithPopup(authInstance, provider);
-    } catch (err: any) {
-      console.error(err);
-      if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/admin-restricted-operation') {
-        setError("O login com Apple requer ativação do provedor Apple no console do Firebase. Para testar sem restrição, acesse via Telefone ou Visitante.");
-      } else {
-        setError(getFriendlyErrorMessage(err.code || err.message));
-      }
     } finally {
       setLoading(false);
     }
@@ -256,15 +237,6 @@ export default function Login() {
                 >
                   <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                   Continuar com Google
-                </button>
-
-                <button 
-                  onClick={handleAppleLogin}
-                  disabled={loading}
-                  className="w-full py-3.5 bg-quantum-elevated text-text-main border border-quantum-border hover:bg-quantum-bg rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer shadow-sm"
-                >
-                  <Apple className="w-5 h-5 fill-current text-text-main" />
-                  Continuar com a Apple
                 </button>
 
                 <div className="relative flex py-4 items-center">

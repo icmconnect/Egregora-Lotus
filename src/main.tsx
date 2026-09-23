@@ -53,3 +53,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Forçar atualização do Service Worker
+navigator.serviceWorker?.getRegistrations().then(registrations => {
+  registrations.forEach(reg => reg.update());
+});
