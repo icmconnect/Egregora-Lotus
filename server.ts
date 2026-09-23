@@ -128,6 +128,48 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+app.get('/api/test-welcome-email', async (req, res) => {
+  const email = req.query.email as string;
+  
+  if (!email) {
+    return res.status(400).json({ error: 'Por favor, forneça o parâmetro ?email=exemplo@email.com' });
+  }
+
+  if (!resend) {
+    return res.status(500).json({ error: 'Resend não configurado no servidor.' });
+  }
+
+  try {
+    await resend.emails.send({
+      from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
+      to: email,
+      subject: 'Teste: Sua compra foi aprovada! Crie sua senha de acesso ao Egrégora Lotus',
+      html: `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+          <h1 style="color: #d4af37;">Seja bem-vindo(a) à Egrégora Lotus.</h1>
+          <p>A partir de agora você faz parte do ecossistema de reprogramação neuro-vibracional, grupo que decidiu reprogramar sua mente para desenvolver uma vida com mais dignidade mental, material e espiritual.</p>
+          <p>A jornada será intensa e todo o suporte que precisa para sustentá-la estará disponível na plataforma.</p>
+          <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
+          <a href="https://lotus.nataliahalabi.com.br/login" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
+          <p style="margin-top: 20px; font-size: 14px; color: #666;">
+            Use o mesmo e-mail da compra (<strong>${email}</strong>) para fazer login.
+          </p>
+          <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+          <p style="font-size: 12px; color: #999;">
+            Egrégora Lotus - Reprogramação Neuro-Vibracional<br>
+            Política de Reembolso: 4 dias após a compra.
+          </p>
+        </div>
+      `
+    });
+
+    return res.json({ success: true, message: `E-mail de teste enviado para ${email}` });
+  } catch (error: any) {
+    console.error('Erro no teste de e-mail:', error);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // API Routes (Secured)
 app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any) => {
   try {
