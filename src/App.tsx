@@ -20,6 +20,7 @@ import Meditation from './pages/Meditation';
 import Admin from './pages/Admin';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
+import ResetPassword from './pages/ResetPassword';
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
 import TermosServico from './pages/TermosServico';
 import Oracle from './pages/Oracle';
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/servicos" element={<TermosServico />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/app" element={<Layout />}>
               <Route index element={<Dashboard />} />
               <Route path="modulos" element={<ModulesHub />} />

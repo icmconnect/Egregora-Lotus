@@ -7,8 +7,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInAnonymously,
-  updateProfile,
-  sendPasswordResetEmail
+  updateProfile
 } from 'firebase/auth';
 import { getFirestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import config from '../../firebase-applet-config.json';
@@ -140,7 +139,15 @@ export const logout = async () => {
 
 export const resetPassword = async (email: string) => {
   try {
-    await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+    const response = await fetch('/api/auth/send-reset-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Erro ao solicitar redefinição de senha.");
+    }
   } catch (error) {
     console.error("Erro ao solicitar redefinição de senha:", error);
     throw error;

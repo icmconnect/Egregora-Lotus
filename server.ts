@@ -170,6 +170,47 @@ app.get('/api/test-welcome-email', async (req, res) => {
   }
 });
 
+// Rota para disparar e-mail de redefinição de senha
+app.post('/api/auth/send-reset-email', async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ error: 'E-mail é obrigatório.' });
+  }
+
+  try {
+    const actionCodeSettings = {
+      url: 'https://lotus.nataliahalabi.com.br/login',
+      handleCodeInApp: false,
+    };
+
+    const link = await adminAuth.generatePasswordResetLink(email, actionCodeSettings);
+
+    if (resend) {
+      await resend.emails.send({
+        from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
+        to: email,
+        subject: 'Redefinição de senha - Egrégora Lotus',
+        html: `
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+            <h1 style="color: #d4af37;">Redefinição de Senha</h1>
+            <p>Recebemos uma solicitação para redefinir sua senha.</p>
+            <p>Clique no link abaixo para criar uma nova senha:</p>
+            <a href="${link}" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Redefinir Senha</a>
+            <p style="margin-top: 20px; font-size: 14px; color: #666;">
+              Se você não solicitou isso, ignore este e-mail.
+            </p>
+          </div>
+        `
+      });
+    }
+
+    return res.json({ success: true });
+  } catch (error: any) {
+    console.error('Erro ao gerar link de reset:', error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 // API Routes (Secured)
 app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any) => {
   try {
