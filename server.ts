@@ -119,6 +119,13 @@ const authenticateUser = async (req: any, res: any, next: any) => {
   }
 };
 
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ 
+    status: 'ok', 
+    timestamp: new Date().toISOString() 
+  });
+});
+
 // API Routes (Secured)
 app.post("/api/admin/upload-cover", authenticateUser, async (req: any, res: any) => {
   try {
