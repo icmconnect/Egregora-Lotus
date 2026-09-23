@@ -742,20 +742,18 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         if (resend) {
           try {
             await resend.emails.send({
-              from: 'Egrégora Lotus <contato@nataliahalabi.com.br>',
+              from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
               to: customerEmail,
               subject: 'Sua compra foi aprovada! Crie sua senha de acesso ao Egrégora Lotus',
               html: `
                 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-                  <h1 style="color: #d4af37;">Bem-vindo(a) ao Egrégora Lotus!</h1>
-                  <p>Sua compra foi confirmada com sucesso.</p>
+                  <h1 style="color: #d4af37;">Seja bem-vindo(a) à Egrégora Lotus.</h1>
+                  <p>A partir de agora você faz parte do ecossistema de reprogramação neuro-vibracional, grupo que decidiu reprogramar sua mente para desenvolver uma vida com mais dignidade mental, material e espiritual.</p>
+                  <p>A jornada será intensa e todo o suporte que precisa para sustentá-la estará disponível na plataforma.</p>
                   <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
                   <a href="https://lotus.nataliahalabi.com.br/login" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
                   <p style="margin-top: 20px; font-size: 14px; color: #666;">
                     Use o mesmo e-mail da compra (<strong>${customerEmail}</strong>) para fazer login.
-                  </p>
-                  <p style="font-size: 14px; color: #666;">
-                    Se você tiver qualquer dúvida, responda a este e-mail.
                   </p>
                   <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
                   <p style="font-size: 12px; color: #999;">
