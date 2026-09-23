@@ -4,17 +4,17 @@ import { useAppContext } from '../context/AppContext';
 import { 
   loginWithGoogle, 
   loginWithEmail, 
-  registerWithEmail, 
-  loginAnonymously 
+  loginAnonymously,
+  resetPassword
 } from '../lib/firebase';
 import { getAuth, OAuthProvider, signInWithPopup } from 'firebase/auth';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, Phone, ArrowLeft, Apple } from 'lucide-react';
+import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, ArrowLeft, Apple } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 import QuantumPortalLoader from '../components/QuantumPortalLoader';
 import ThemeToggle from '../components/ThemeToggle';
 
-type TabType = 'main' | 'email-login' | 'email-register' | 'phone' | 'guest';
+type TabType = 'main' | 'email-login' | 'forgot-password' | 'guest';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -135,27 +135,20 @@ export default function Login() {
     }
   };
 
-  const handleEmailRegister = async (e: React.FormEvent) => {
+  const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError("Por favor, digite seu nome.");
-      return;
-    }
     if (!email.trim()) {
       setError("Por favor, digite seu e-mail.");
-      return;
-    }
-    if (!password || password.length < 6) {
-      setError("A senha deve ter pelo menos 6 caracteres.");
       return;
     }
     setError(null);
     setLoading(true);
     try {
-      await registerWithEmail(email, password, name);
+      await resetPassword(email);
+      setError("Verifique seu e-mail para definir uma nova senha.");
     } catch (err: any) {
       console.error(err);
-      setError(getFriendlyErrorMessage(err.code || err.message));
+      setError("Erro ao solicitar redefinição de senha. Verifique o e-mail.");
     } finally {
       setLoading(false);
     }
@@ -169,11 +162,7 @@ export default function Login() {
       await loginAnonymously(guestName.trim() || 'Visitante');
     } catch (err: any) {
       console.error('Guest login error:', err);
-      if (err.code === 'auth/operation-not-allowed' || err.code === 'auth/admin-restricted-operation') {
-        setError('O login de visitante precisa estar ativo no Console do Firebase (Authentication > Sign-in provider > Anônimo). Use E-mail ou Google para acessar.');
-      } else {
-        setError(err.message || 'Não foi possível acessar como visitante.');
-      }
+      setError('Erro ao conectar. Verifique sua internet e tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -353,8 +342,46 @@ export default function Login() {
                 </button>
 
                 <p className="text-center text-xs text-text-muted pt-2">
-                  Não tem uma conta? <button type="button" onClick={() => { setActiveTab('email-register'); setError(null); }} className="text-neon-cyan font-bold hover:underline cursor-pointer">Crie uma agora</button>
+                  <button type="button" onClick={() => { setActiveTab('forgot-password'); setError(null); }} className="text-neon-cyan font-bold hover:underline cursor-pointer">Esqueceu a senha? Crie sua senha aqui</button>
                 </p>
+              </motion.form>
+            )}
+
+            {activeTab === 'forgot-password' && (
+              <motion.form
+                key="forgot-password"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                onSubmit={handleForgotPassword}
+                className="space-y-4"
+              >
+                <div className="text-center mb-6">
+                  <h2 className="text-lg font-bold text-text-main">Recuperar Senha</h2>
+                  <p className="text-xs text-text-muted mt-1">Insira o e-mail da sua compra.</p>
+                </div>
+
+                <div>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                    <input 
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      placeholder="E-mail da compra"
+                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {loading ? 'Enviando...' : 'Enviar link de recuperação'}
+                </button>
               </motion.form>
             )}
 

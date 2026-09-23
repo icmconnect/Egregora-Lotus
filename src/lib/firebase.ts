@@ -7,7 +7,8 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInAnonymously,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail
 } from 'firebase/auth';
 import { getFirestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import config from '../../firebase-applet-config.json';
@@ -133,6 +134,15 @@ export const logout = async () => {
     localStorage.removeItem('quantum_guest_uid');
     sessionStorage.removeItem('egregora_welcome_guide_seen');
     window.dispatchEvent(new Event('quantum_guest_login'));
+    throw error;
+  }
+};
+
+export const resetPassword = async (email: string) => {
+  try {
+    await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+  } catch (error) {
+    console.error("Erro ao solicitar redefinição de senha:", error);
     throw error;
   }
 };
