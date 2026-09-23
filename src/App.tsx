@@ -20,6 +20,8 @@ import Meditation from './pages/Meditation';
 import Admin from './pages/Admin';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
+import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
+import TermosServico from './pages/TermosServico';
 import Oracle from './pages/Oracle';
 import Metacognition from './pages/Metacognition';
 import Identity from './pages/Identity';
@@ -64,6 +66,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/privacidade" element={<PoliticaPrivacidade />} />
+            <Route path="/servicos" element={<TermosServico />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/app" element={<Layout />}>

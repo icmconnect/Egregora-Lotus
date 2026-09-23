@@ -191,9 +191,9 @@ export default function Login() {
       >
         {activeTab !== 'main' ? (
           <button 
-            onClick={() => { setActiveTab('main'); setError(null); }}
-            className="absolute top-6 left-6 text-text-muted hover:text-text-main transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
-            title="Voltar para opções de login"
+            onClick={() => navigate('/')}
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
+            title="Voltar para a Landing Page"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Voltar</span>

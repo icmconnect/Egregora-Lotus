@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
+import { Resend } from 'resend';
 import dotenv from "dotenv";
 import fs from "fs";
 import { adminDb, adminAuth, admin } from "./src/lib/firebaseAdmin";
@@ -15,6 +16,7 @@ console.log('[server.ts] GOOGLE_APPLICATION_CREDENTIALS:', process.env.GOOGLE_AP
 console.log('[server.ts] adminDb importado?', !!adminDb);
 
 const app = express();
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const PORT = 3000;
 
 app.use(express.json({
@@ -737,6 +739,39 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         console.log('[Eduzz] ▶ Processando pagamento...');
         await updateUserSubscription(customerEmail, 'ativo', data);
         console.log('[Eduzz] ✅ Usuário ativado:', customerEmail);
+        if (resend) {
+          try {
+            await resend.emails.send({
+              from: 'Egrégora Lotus <contato@nataliahalabi.com.br>',
+              to: customerEmail,
+              subject: 'Sua compra foi aprovada! Crie sua senha de acesso ao Egrégora Lotus',
+              html: `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+                  <h1 style="color: #d4af37;">Bem-vindo(a) ao Egrégora Lotus!</h1>
+                  <p>Sua compra foi confirmada com sucesso.</p>
+                  <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
+                  <a href="https://lotus.nataliahalabi.com.br/login" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
+                  <p style="margin-top: 20px; font-size: 14px; color: #666;">
+                    Use o mesmo e-mail da compra (<strong>${customerEmail}</strong>) para fazer login.
+                  </p>
+                  <p style="font-size: 14px; color: #666;">
+                    Se você tiver qualquer dúvida, responda a este e-mail.
+                  </p>
+                  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+                  <p style="font-size: 12px; color: #999;">
+                    Egrégora Lotus - Reprogramação Neuro-Vibracional<br>
+                    Política de Reembolso: 4 dias após a compra.
+                  </p>
+                </div>
+              `
+            });
+            console.log('E-mail de boas-vindas enviado para:', customerEmail);
+          } catch (error) {
+            console.error('Erro ao enviar e-mail de boas-vindas:', error);
+          }
+        } else {
+          console.warn('[Eduzz] Resend não inicializado, e-mail de boas-vindas não enviado.');
+        }
         break;
       case 'myeduzz.invoice_refunded':
       case 'myeduzz.invoice_chargeback':
