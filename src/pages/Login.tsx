@@ -228,17 +228,9 @@ export default function Login() {
           <p className="text-text-muted text-sm">Acesse sua jornada de evolução.</p>
         </div>
 
-        <div className="bg-neon-cyan/5 border border-neon-cyan/20 rounded-2xl p-4 mb-6">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neon-cyan mb-2">
-            Já comprou o Plano Matriz?
-          </h3>
-          <p className="text-sm text-text-muted leading-relaxed">
-            Entre com o <strong className="text-text-main">mesmo email usado na compra</strong> para liberar seu acesso automaticamente.
-          </p>
-          <p className="text-xs text-text-muted mt-2">
-            Exemplo: se comprou com <strong>joao@gmail.com</strong>, clique em "Continuar com Google" e use esse email.
-          </p>
-        </div>
+        <p className="text-xs text-text-muted text-center mb-4">
+          Já comprou? Use o <strong className="text-text-main">mesmo email da compra</strong> ao entrar.
+        </p>
 
         {/* Error Message Section */}
         <AnimatePresence mode="wait">
@@ -290,20 +282,13 @@ export default function Login() {
                   <div className="flex-grow border-t border-quantum-border"></div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="flex justify-center">
                   <button 
                     onClick={() => setActiveTab('email-login')}
-                    className="py-3 bg-overlay-soft hover:bg-overlay-medium border border-quantum-border rounded-2xl text-xs font-semibold text-text-main transition-all flex flex-col items-center gap-1.5 cursor-pointer shadow-sm"
+                    className="py-3 px-8 bg-overlay-soft hover:bg-overlay-medium border border-quantum-border rounded-2xl text-xs font-semibold text-text-main transition-all flex items-center gap-2 cursor-pointer shadow-sm"
                   >
                     <Mail className="w-4 h-4 text-text-muted" />
-                    E-mail
-                  </button>
-                  <button 
-                    onClick={() => setActiveTab('phone')}
-                    className="py-3 bg-overlay-soft hover:bg-overlay-medium border border-quantum-border rounded-2xl text-xs font-semibold text-text-main transition-all flex flex-col items-center gap-1.5 cursor-pointer shadow-sm"
-                  >
-                    <Phone className="w-4 h-4 text-text-muted" />
-                    Telefone
+                    <span>Entrar com E-mail</span>
                   </button>
                 </div>
 
