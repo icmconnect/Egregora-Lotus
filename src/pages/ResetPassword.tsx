@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { confirmPasswordReset, verifyPasswordResetCode, getAuth } from 'firebase/auth';
-import { Lock, Mail, CheckCircle, AlertCircle } from 'lucide-react';
+import { confirmPasswordReset, verifyPasswordResetCode, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import { Lock, CheckCircle, AlertCircle } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 
 export default function ResetPassword() {
@@ -9,14 +9,11 @@ export default function ResetPassword() {
   const navigate = useNavigate();
   const oobCode = searchParams.get('oobCode');
   
-  const [email, setEmail] = useState(''); // Precisamos do email para o login automático
-  
-  // ... (dentro do handleSubmit, precisamos capturar o e-mail se possível ou usar o contexto)
-  // Como o oobCode não nos dá o email diretamente facilmente via client-side, 
-  // talvez seja melhor apenas redirecionar para login mesmo. 
-  // O prompt pede para logar automaticamente, mas confirmPasswordReset não retorna o email.
-  // Vou pular o login automático ou pedir e-mail no ResetPassword?
-  // Vou manter o fluxo original mas adicionar type="button" no botão voltar e corrigir navegação.
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,12 +34,18 @@ export default function ResetPassword() {
     setError(null);
     try {
       const auth = getAuth();
+      // 1. Validar e confirmar reset
+      const email = await verifyPasswordResetCode(auth, oobCode);
       await confirmPasswordReset(auth, oobCode, password);
+      
+      // 2. Login automático
+      await signInWithEmailAndPassword(auth, email, password);
+      
       setSuccess(true);
-      setTimeout(() => navigate('/login'), 3000);
+      setTimeout(() => navigate('/app'), 1500);
     } catch (err: any) {
       console.error(err);
-      setError("Erro ao redefinir senha. O link pode ter expirado.");
+      setError("Link expirado ou inválido. Por favor, solicite um novo na tela de login.");
     } finally {
       setLoading(false);
     }
