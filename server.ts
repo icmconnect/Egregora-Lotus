@@ -4,8 +4,7 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 import fs from "fs";
-import admin from "firebase-admin";
-import { getFirestore } from "firebase-admin/firestore";
+import { adminDb, adminAuth, admin } from "./src/lib/firebaseAdmin";
 import { uploadBase64ToCloudinary } from "./src/lib/cloudinary";
 import crypto from 'crypto';
 
@@ -610,47 +609,6 @@ app.post("/api/identity/stream", authenticateUser, async (req, res) => {
  * INTEGRAÇÃO EDUZZ WEBHOOK — CICLO DE VIDA DE ASSINATURAS
  * ============================================================================
  */
-let adminDbInstance: FirebaseFirestore.Firestore | null = null;
-
-function getAdminDb(): FirebaseFirestore.Firestore {
-  if (!adminDbInstance) {
-    let appInstance: admin.app.App;
-    if (!admin.apps.length) {
-      let configData: any = {};
-      try {
-        const cfgPath = path.join(process.cwd(), "firebase-applet-config.json");
-        if (fs.existsSync(cfgPath)) {
-          configData = JSON.parse(fs.readFileSync(cfgPath, "utf-8"));
-        }
-      } catch (e) {
-        console.error("Erro ao ler firebase-applet-config.json para admin:", e);
-      }
-
-      appInstance = admin.initializeApp({
-        projectId: configData.projectId || process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0688119312'
-      });
-    } else {
-      appInstance = admin.apps[0]!;
-    }
-
-    try {
-      const configPath = path.join(process.cwd(), "firebase-applet-config.json");
-      if (fs.existsSync(configPath)) {
-        const configData = JSON.parse(fs.readFileSync(configPath, "utf-8"));
-        if (configData.firestoreDatabaseId && configData.firestoreDatabaseId !== '(default)') {
-          adminDbInstance = getFirestore(appInstance, configData.firestoreDatabaseId);
-        } else {
-          adminDbInstance = getFirestore(appInstance);
-        }
-      } else {
-        adminDbInstance = getFirestore(appInstance);
-      }
-    } catch (err) {
-      adminDbInstance = getFirestore(appInstance);
-    }
-  }
-  return adminDbInstance;
-}
 
 // Rota de DEBUG
 app.get('/api/eduzz/debug', async (req, res) => {
@@ -660,7 +618,7 @@ app.get('/api/eduzz/debug', async (req, res) => {
       return res.status(400).json({ error: 'email query param required' });
     }
 
-    const db = getAdminDb();
+    const db = adminDb;
     if (!db) {
       return res.status(500).json({ error: 'Firestore Admin não inicializado' });
     }
@@ -684,7 +642,7 @@ app.get('/api/eduzz/debug', async (req, res) => {
 async function updateUserSubscription(email: string, status: string, data: any) {
   console.log('[updateUser] Iniciando:', { email, status });
   
-  const db = getAdminDb();
+  const db = adminDb;
   const cleanEmail = (email || '').toLowerCase().trim();
   const usersRef = db.collection('users');
   const snapshot = await usersRef.where('email', '==', cleanEmail).limit(1).get();
