@@ -76,10 +76,18 @@ export default function ResetPassword() {
           <h2 className="text-xl font-bold mt-4">Definir Nova Senha</h2>
           <Link 
             to="/"
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              cursor: 'pointer',
+              pointerEvents: 'auto',
+              zIndex: 100,
+              position: 'relative'
+            }}
             className="text-xs text-text-muted hover:text-neon-cyan mt-4 block"
-            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
           >
-            Voltar à página inicial
+            ← Voltar à página inicial
           </Link>
         </div>
 

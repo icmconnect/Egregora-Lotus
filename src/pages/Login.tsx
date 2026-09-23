@@ -173,22 +173,36 @@ export default function Login() {
         {activeTab !== 'main' ? (
           <Link 
             to="/" 
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors flex items-center gap-1.5 text-xs font-semibold"
-            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              cursor: 'pointer',
+              pointerEvents: 'auto',
+              zIndex: 100, 
+              position: 'relative'
+            }}
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
             title="Voltar para a Landing Page"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Voltar</span>
+            ← Voltar
           </Link>
         ) : (
           <Link 
             to="/" 
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors flex items-center gap-1.5 text-xs font-semibold"
-            style={{ pointerEvents: 'auto', zIndex: 10, position: 'relative' }}
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              cursor: 'pointer',
+              pointerEvents: 'auto',
+              zIndex: 100,
+              position: 'relative'
+            }}
+            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
             title="Voltar para a Landing Page"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Landing Page</span>
+            ← Landing Page
           </Link>
         )}
 
