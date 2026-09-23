@@ -1,12 +1,39 @@
 import * as adminNamespace from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const admin: any = (adminNamespace as any)?.default || adminNamespace;
 
-console.log('[Firebase Admin] Iniciando SDK...');
+console.log('[Firebase Admin] 🔧 Iniciando SDK...');
 console.log('[Firebase Admin] GOOGLE_APPLICATION_CREDENTIALS:', process.env.GOOGLE_APPLICATION_CREDENTIALS);
 console.log('[Firebase Admin] FIREBASE_SERVICE_ACCOUNT presente?', !!process.env.FIREBASE_SERVICE_ACCOUNT);
+
+// ─── LER CONFIGURAÇÃO DO FIREBASE (DATABASE ID & PROJECT ID) ───
+let firestoreDatabaseId: string | undefined = process.env.FIREBASE_DATABASE_ID;
+let configProjectId: string = process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0688119312';
+
+try {
+  const configPath = path.join(process.cwd(), 'firebase-applet-config.json');
+  if (fs.existsSync(configPath)) {
+    const cfg = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    if (!firestoreDatabaseId) {
+      firestoreDatabaseId = cfg.firestoreDatabaseId;
+    }
+    if (cfg.projectId) {
+      configProjectId = cfg.projectId;
+    }
+    console.log('[Firebase Admin] firestoreDatabaseId:', firestoreDatabaseId);
+  }
+} catch (e) {
+  console.error('[Firebase Admin] Erro ao ler firebase-applet-config.json:', e);
+}
+
+// Fallback explícito para o database ID deste applet se não configurado
+if (!firestoreDatabaseId || firestoreDatabaseId === '(default)') {
+  firestoreDatabaseId = 'ai-studio-egregoralotuside-53303b3a-588b-433f-a145-d752a75ccf58';
+}
 
 let app: any;
 
@@ -15,52 +42,79 @@ const apps = admin?.apps || [];
 if (!apps.length) {
   let credential: any;
 
-  // 1. PRIORIDADE: GOOGLE_APPLICATION_CREDENTIALS (arquivo apontado por env var)
+  // 1. GOOGLE_APPLICATION_CREDENTIALS (caminho para arquivo de chave)
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
     try {
-      console.log('[Firebase Admin] Tentando via GOOGLE_APPLICATION_CREDENTIALS');
       credential = admin.credential.applicationDefault();
-      console.log('[Firebase Admin] ✅ Credencial via applicationDefault()');
+      console.log('[Firebase Admin] ✅ Credencial via GOOGLE_APPLICATION_CREDENTIALS');
     } catch (e) {
       console.error('[Firebase Admin] ❌ Erro em applicationDefault:', e);
     }
   }
 
-  // 2. FALLBACK: env var FIREBASE_SERVICE_ACCOUNT com JSON inline
+  // 2. FIREBASE_SERVICE_ACCOUNT (JSON inline ou base64)
   if (!credential && process.env.FIREBASE_SERVICE_ACCOUNT) {
     try {
-      const parsed = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-      console.log('[Firebase Admin] ✅ Parseando FIREBASE_SERVICE_ACCOUNT');
+      let rawJson = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
+      if (!rawJson.startsWith('{') && rawJson.length > 20) {
+        // Tentativa de decode caso tenha sido inserido como base64
+        try {
+          rawJson = Buffer.from(rawJson, 'base64').toString('utf8');
+        } catch {
+          // Mantém o texto original se não for base64
+        }
+      }
+      const parsed = JSON.parse(rawJson);
       credential = admin.credential.cert(parsed);
+      console.log('[Firebase Admin] ✅ Credencial via FIREBASE_SERVICE_ACCOUNT');
     } catch (e) {
       console.error('[Firebase Admin] ❌ Erro ao parsear FIREBASE_SERVICE_ACCOUNT:', e);
     }
   }
 
-  // 3. FALLBACK: tenta inicializar sem credencial explícita (Google descobre sozinho)
+  // 3. Secret File no Render (/etc/secrets/firebase-key.json)
   if (!credential) {
-    console.log('[Firebase Admin] Tentando inicialização padrão (auto-discovery)');
+    const renderSecretPath = '/etc/secrets/firebase-key.json';
     try {
-      app = admin.initializeApp({
-        projectId: 'gen-lang-client-0688119312',
-      });
-      console.log('[Firebase Admin] ✅ Inicializado em modo auto-discovery');
+      if (fs.existsSync(renderSecretPath)) {
+        credential = admin.credential.cert(JSON.parse(fs.readFileSync(renderSecretPath, 'utf8')));
+        console.log('[Firebase Admin] ✅ Credencial via Secret File Render');
+      }
     } catch (e) {
-      console.error('[Firebase Admin] ❌ Erro em auto-discovery:', e);
+      console.error('[Firebase Admin] ❌ Erro no Secret File Render:', e);
+    }
+  }
+
+  // 4. Arquivo local de desenvolvimento (serviceAccountKey.json)
+  if (!credential) {
+    const localSecretPath = path.join(process.cwd(), 'serviceAccountKey.json');
+    try {
+      if (fs.existsSync(localSecretPath)) {
+        credential = admin.credential.cert(JSON.parse(fs.readFileSync(localSecretPath, 'utf8')));
+        console.log('[Firebase Admin] ✅ Credencial via serviceAccountKey.json local');
+      }
+    } catch (e) {
+      console.error('[Firebase Admin] ❌ Erro no serviceAccountKey.json local:', e);
     }
   }
 
   if (credential) {
-    app = admin.initializeApp({ credential });
-    console.log('[Firebase Admin] ✅ Inicializado com credencial');
-  } else if (!app) {
-    console.error('[Firebase Admin] ⚠️ Usando apenas projectId');
-    app = admin.initializeApp({ projectId: 'gen-lang-client-0688119312' });
+    app = admin.initializeApp({ credential, projectId: configProjectId });
+    console.log('[Firebase Admin] ✅ Inicializado com credencial Service Account.');
+  } else {
+    console.warn('[Firebase Admin] ⚠️ Sem credencial explícita configurada (FIREBASE_SERVICE_ACCOUNT / GOOGLE_APPLICATION_CREDENTIALS).');
+    app = admin.initializeApp({ projectId: configProjectId });
   }
 } else {
   app = apps[0];
 }
 
-export const adminDb = getFirestore(app);
+// ─── CRÍTICO: PASSAR O DATABASE ID PARA O FIRESTORE ───
+export const adminDb = firestoreDatabaseId && firestoreDatabaseId !== '(default)'
+  ? getFirestore(app, firestoreDatabaseId)
+  : getFirestore(app);
+
 export const adminAuth = getAuth(app);
 export { admin };
+
+console.log('[Firebase Admin] ✅ Inicializado. Banco:', firestoreDatabaseId || '(default)');

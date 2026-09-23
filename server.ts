@@ -639,7 +639,13 @@ app.get('/api/eduzz/debug', async (req, res) => {
     });
   } catch (err: any) {
     console.error('[Debug] Erro:', err);
-    return res.status(500).json({ error: String(err?.message || err) });
+    const isPermissionDenied = String(err?.message || err).includes('PERMISSION_DENIED');
+    return res.status(500).json({ 
+      error: String(err?.message || err),
+      hint: isPermissionDenied 
+        ? 'O Firebase Admin SDK requer credenciais de Service Account com papel "Cloud Datastore User" ou "Firebase Admin SDK Administrator Service Agent" na variável FIREBASE_SERVICE_ACCOUNT ou no Secret File /etc/secrets/firebase-key.json do Render.' 
+        : undefined
+    });
   }
 });
 
