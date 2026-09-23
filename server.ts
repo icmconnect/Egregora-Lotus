@@ -844,9 +844,13 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         // 2. Gera o link seguro para o aluno criar a senha
         const actionCodeSettings = {
           url: 'https://lotus.nataliahalabi.com.br/reset-password',
-          handleCodeInApp: true,
+          handleCodeInApp: false, // Alterado para false para garantir a query string
         };
-        const resetLink = await admin.auth().generatePasswordResetLink(customerEmail, actionCodeSettings);
+        const firebaseLink = await admin.auth().generatePasswordResetLink(customerEmail, actionCodeSettings);
+        
+        // Extrai o oobCode e monta a URL para o nosso domínio
+        const oobCode = new URL(firebaseLink).searchParams.get('oobCode');
+        const resetLink = `https://lotus.nataliahalabi.com.br/reset-password?oobCode=${oobCode}`;
 
         if (resend) {
           try {
