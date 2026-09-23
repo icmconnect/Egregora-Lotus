@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { confirmPasswordReset, verifyPasswordResetCode, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { Lock, CheckCircle, AlertCircle } from 'lucide-react';
