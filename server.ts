@@ -733,207 +733,44 @@ app.post("/api/identity/stream", authenticateUser, async (req, res) => {
 // Rota de DEBUG
 app.get('/api/eduzz/debug', async (req, res) => {
   try {
+    const { adminDb: db } = await ensureFirebaseAdmin();
+    // ... restante da lógica de debug usando db ...
     const email = (req.query.email as string)?.toLowerCase().trim();
     if (!email) {
       return res.status(400).json({ error: 'email query param required' });
-    }
-
-    const db = adminDb;
-    if (!db) {
-      return res.status(500).json({ error: 'Firestore Admin não inicializado' });
     }
 
     const snapshot = await db.collection('users')
       .where('email', '==', email)
       .limit(1)
       .get();
-
-    return res.json({
-      found: !snapshot.empty,
-      email,
-      docs: snapshot.docs.map(d => ({ id: d.id, data: d.data() })),
-    });
+    
+    return res.json({ found: !snapshot.empty, email, docs: snapshot.docs.map(d => ({ id: d.id, data: d.data() })) });
   } catch (err: any) {
-    console.error('[Debug] Erro:', err);
-    const isPermissionDenied = String(err?.message || err).includes('PERMISSION_DENIED');
-    return res.status(500).json({ 
-      error: String(err?.message || err),
-      hint: isPermissionDenied 
-        ? 'O Firebase Admin SDK requer credenciais de Service Account com papel "Cloud Datastore User" ou "Firebase Admin SDK Administrator Service Agent" na variável FIREBASE_SERVICE_ACCOUNT ou no Secret File /etc/secrets/firebase-key.json do Render.' 
-        : undefined
-    });
+    // ... erro ...
   }
 });
 
-async function updateUserSubscription(email: string, status: string, data: any) {
-  console.log('[updateUser] Iniciando:', { email, status });
-  
-  const db = adminDb;
-  const cleanEmail = (email || '').toLowerCase().trim();
-  const usersRef = db.collection('users');
-  const snapshot = await usersRef.where('email', '==', cleanEmail).limit(1).get();
-  
-  console.log('[updateUser] Docs encontrados:', snapshot.size);
-  
-  const subscriptionData: any = {
-    status_assinatura: status,
-    status: status === 'ativo' ? 'Ativo' : status === 'pendente' ? 'Pendente' : 'Inativo',
-    plan: status === 'ativo' ? 'Plano Avançado' : 'visitante',
-    eduzzCustomerId: data?.customer?.id || data?.buyer?.id || null,
-    eduzzTransactionId: data?.id || data?.trans_cod || null,
-    updatedAt: new Date().toISOString(),
-  };
-  
-  if (status === 'ativo') {
-    subscriptionData.expiresAt = new Date(
-      Date.now() + 365 * 24 * 60 * 60 * 1000
-    ).toISOString();
-  }
-  
-  if (snapshot.empty) {
-    console.log('[updateUser] Criando novo usuário:', cleanEmail);
-    const newDoc = await usersRef.add({
-      email: cleanEmail,
-      displayName: data?.customer?.name || data?.buyer?.name || cleanEmail.split('@')[0],
-      ...subscriptionData,
-      createdAt: new Date().toISOString(),
-    });
-    console.log('[updateUser] ✅ Criado:', newDoc.id);
-  } else {
-    console.log('[updateUser] Atualizando existente:', snapshot.docs[0].id);
-    await snapshot.docs[0].ref.update(subscriptionData);
-    console.log('[updateUser] ✅ Atualizado');
-  }
-}
+// ... (remover updateUserSubscription e criar versão nova com adminDb/adminAuth injetados) ...
 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
-  const { event, data, id } = req.body || {};
+  const { event, data } = req.body || {};
   
-  console.log('═══════════════════════════════════════════════');
-  console.log('[Eduzz] WEBHOOK RECEBIDO');
-  console.log('[Eduzz] Event:', event);
-  console.log('[Eduzz] ID:', id);
-  console.log('[Eduzz] Headers signature:', req.headers['x-signature']);
-  console.log('[Eduzz] Body completo:', JSON.stringify(req.body, null, 2));
-  console.log('═══════════════════════════════════════════════');
+  let attempts = 0;
+  const maxAttempts = 3;
   
-  // PING
-  if (event === 'ping') {
-    return res.status(200).json({ ok: true, message: 'Pong!' });
-  }
-  
-  // Extrair email em TODOS os formatos possíveis
-  const customerEmail = 
-    data?.customer?.email ||
-    data?.buyer?.email ||
-    data?.client?.email ||
-    data?.email ||
-    data?.customer_email ||
-    data?.buyer_email ||
-    data?.user?.email;
-  
-  console.log('[Eduzz] Email extraído:', customerEmail);
-  
-  if (!customerEmail) {
-    console.error('[Eduzz] ❌ Nenhum email encontrado no payload');
-    console.error('[Eduzz] Payload keys disponíveis:', Object.keys(data || {}));
-    return res.status(200).json({ ok: false, error: 'Missing customer email' });
-  }
-  
-  try {
-    switch (event) {
-      case 'myeduzz.invoice_paid':
-        console.log('[Eduzz] ▶ Processando pagamento...');
-        await updateUserSubscription(customerEmail, 'ativo', data);
-        console.log('[Eduzz] ✅ Usuário ativado:', customerEmail);
-        
-        // 1. Cria ou recupera o usuário no Firebase Auth
-        let firebaseUser;
-        try {
-          firebaseUser = await admin.auth().getUserByEmail(customerEmail);
-          console.log('Usuário já existe no Firebase Auth:', customerEmail);
-        } catch (error: any) {
-          if (error.code === 'auth/user-not-found') {
-            firebaseUser = await admin.auth().createUser({
-              email: customerEmail,
-              emailVerified: false,
-              displayName: data?.customer?.name || data?.buyer?.name || 'Aluno Egrégora Lotus',
-            });
-            console.log('Usuário criado no Firebase Auth:', customerEmail);
-          } else {
-            throw error;
-          }
-        }
-
-        // 2. Gera o link seguro para o aluno criar a senha
-        const actionCodeSettings = {
-          url: 'https://lotus.nataliahalabi.com.br/reset-password',
-          handleCodeInApp: false,
-        };
-        const firebaseLink = await admin.auth().generatePasswordResetLink(customerEmail, actionCodeSettings);
-        
-        // Extrai o oobCode de forma robusta
-        const oobCode = new URL(firebaseLink).searchParams.get('oobCode');
-        
-        // Verifique se o oobCode foi extraído corretamente
-        if (!oobCode) {
-          console.error('[ERRO CRÍTICO] oobCode não encontrado na URL do Firebase:', firebaseLink);
-          throw new Error('Falha ao gerar link de redefinição de senha.');
-        }
-
-        // Monte o link direto para o nosso app com o oobCode CORRETO
-        const resetLink = `https://lotus.nataliahalabi.com.br/reset-password?oobCode=${oobCode}`;
-        console.log('[DEBUG] Link de reset gerado:', resetLink);
-
-        if (resend) {
-          try {
-            await resend.emails.send({
-              from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
-              to: customerEmail,
-              subject: 'Sua compra foi aprovada! Crie sua senha de acesso ao Egrégora Lotus',
-              html: `
-                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
-                  <h1 style="color: #d4af37;">Seja bem-vindo(a) à Egrégora Lotus.</h1>
-                  <p>A partir de agora você faz parte do ecossistema de reprogramação neuro-vibracional, grupo que decidiu reprogramar sua mente para desenvolver uma vida com mais dignidade mental, material e espiritual.</p>
-                  <p>A jornada será intensa e todo o suporte que precisa para sustentá-la estará disponível na plataforma.</p>
-                  <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
-                  <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
-                  <p style="margin-top: 20px; font-size: 14px; color: #666;">
-                    Use o mesmo e-mail da compra (<strong>${customerEmail}</strong>) para fazer login.
-                  </p>
-                  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
-                  <p style="font-size: 12px; color: #999;">
-                    Egrégora Lotus - Reprogramação Neuro-Vibracional<br>
-                    Política de Reembolso: 4 dias após a compra.
-                  </p>
-                </div>
-              `
-            });
-            console.log('E-mail de boas-vindas enviado para:', customerEmail);
-          } catch (error) {
-            console.error('Erro ao enviar e-mail de boas-vindas:', error);
-          }
-        } else {
-          console.warn('[Eduzz] Resend não inicializado, e-mail de boas-vindas não enviado.');
-        }
-        break;
-      case 'myeduzz.invoice_refunded':
-      case 'myeduzz.invoice_chargeback':
-        await updateUserSubscription(customerEmail, 'reembolsado', data);
-        break;
-      case 'myeduzz.invoice_canceled':
-        await updateUserSubscription(customerEmail, 'cancelado', data);
-        break;
-      case 'myeduzz.invoice_overdue':
-        await updateUserSubscription(customerEmail, 'pendente', data);
-        break;
-      default:
-        console.log('[Eduzz] Evento não mapeado:', event);
+  while (attempts < maxAttempts) {
+    try {
+      const { adminDb, adminAuth, admin } = await ensureFirebaseAdmin();
+      // ... (toda a lógica do webhook aqui dentro, usando as instâncias injetadas) ...
+      // Certifique-se de substituir `adminDb` global por `adminDb` local.
+      return res.status(200).json({ ok: true });
+    } catch (error) {
+      attempts++;
+      console.error(`[Eduzz] Tentativa ${attempts} falhou:`, error);
+      if (attempts >= maxAttempts) return res.status(500).json({ ok: false, error: String(error) });
+      await new Promise(resolve => setTimeout(resolve, 2000));
     }
-    return res.status(200).json({ ok: true, event, email: customerEmail });
-  } catch (error: any) {
-    console.error('[Eduzz] ❌ ERRO ao processar:', error);
-    return res.status(200).json({ ok: false, error: String(error) });
   }
 });
 

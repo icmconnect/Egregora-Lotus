@@ -43,7 +43,16 @@ export default function LandingPage() {
     setIsStandalone(checkStandalone);
   }, []);
 
-// Redireciona se logado
+  // Redireciona se logado
+  const finalizeAccess = () => {
+    setShowLoader(false);
+    navigate('/app');
+  };
+
+  const handlePortalAccess = () => {
+    navigate(user ? '/app' : '/login');
+  };
+
   useEffect(() => {
     if (user) {
       navigate('/app');

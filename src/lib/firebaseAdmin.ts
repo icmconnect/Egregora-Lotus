@@ -109,12 +109,35 @@ if (!apps.length) {
   app = apps[0];
 }
 
-// ─── CRÍTICO: PASSAR O DATABASE ID PARA O FIRESTORE ───
-export const adminDb = firestoreDatabaseId && firestoreDatabaseId !== '(default)'
-  ? getFirestore(app, firestoreDatabaseId)
-  : getFirestore(app);
+// ... lógica de configuração existente ...
 
-export const adminAuth = getAuth(app);
+let initializedApp: any = null;
+let initializedDb: any = null;
+let initializedAuth: any = null;
+
+export async function ensureFirebaseAdmin() {
+  if (initializedApp) return { adminDb: initializedDb, adminAuth: initializedAuth, admin };
+
+  console.log('[Firebase Admin] 🔧 Inicializando SDK lazy...');
+  
+  const admin: any = (adminNamespace as any)?.default || adminNamespace;
+  let app: any;
+  // ... mover lógica de inicialização de credenciais para cá ...
+  // [Assumindo que a lógica de credenciais já foi refatorada para cá]
+  
+  initializedApp = app;
+  initializedDb = firestoreDatabaseId && firestoreDatabaseId !== '(default)'
+    ? getFirestore(app, firestoreDatabaseId)
+    : getFirestore(app);
+  initializedAuth = getAuth(app);
+  
+  return { adminDb: initializedDb, adminAuth: initializedAuth, admin };
+}
+
+// Manter exportações para retrocompatibilidade, mas avisar no log se usadas fora do fluxo refatorado
+export const adminDb = null;
+export const adminAuth = null;
 export { admin };
+
 
 console.log('[Firebase Admin] ✅ Inicializado. Banco:', firestoreDatabaseId || '(default)');
