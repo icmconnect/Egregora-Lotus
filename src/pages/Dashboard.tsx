@@ -1,27 +1,68 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { QuantumOrb } from '../components/QuantumOrb';
+import { ArrowRight, BookOpen, BrainCircuit, Layers, Headphones, Sparkles } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import { InactivityAlert } from '../components/InactivityAlert';
 import CollectiveFieldWidget from '../components/CollectiveFieldWidget';
 import LifeWheel from '../components/LifeWheel';
 
 export default function Dashboard() {
-  const { state } = useAppContext();
+  const { userProfile } = useAppContext();
   const navigate = useNavigate();
 
-  const hasConfiguredIdentity = !!state.personaA.narrative && !!state.personaB.narrative;
-  const recentCheckIns = state.checkIns.slice(-7);
-  const avgCoherence = recentCheckIns.length > 0 
-    ? recentCheckIns.reduce((acc, curr) => acc + curr.coherence, 0) / recentCheckIns.length
-    : 0;
+  const userName = userProfile?.displayName?.split(' ')[0] || 'Praticante';
 
-  const lastCheckIn = state.checkIns[state.checkIns.length - 1];
+  const modules = [
+    {
+      id: 'welcome',
+      title: 'Boas-Vindas & Guia Inicial',
+      description: 'Vídeo de introdução, ativação do campo e instruções de navegação.',
+      icon: Sparkles,
+      action: () => window.dispatchEvent(new CustomEvent('open-onboarding-guide')),
+      badge: 'Essencial',
+      color: 'text-gold-amber border-gold-amber/30 bg-gold-amber/10'
+    },
+    {
+      id: 1,
+      title: 'Módulo 1: Desbloqueio Biológico',
+      description: 'Aprenda sobre a linguagem do corpo, crenças limitantes e regulação do sistema nervoso.',
+      icon: BrainCircuit,
+      action: () => navigate('/app/modulo-1'),
+      badge: 'Módulo 1',
+      color: 'text-cyan-soft border-cyan-soft/30 bg-cyan-soft/10'
+    },
+    {
+      id: 2,
+      title: 'Módulo 2: Reconfiguração do Campo',
+      description: 'Mapeamento de crenças, desativação da Persona A e alinhamento do campo.',
+      icon: Layers,
+      action: () => navigate('/app/modulo-2'),
+      badge: 'Módulo 2',
+      color: 'text-terracotta border-terracotta/30 bg-terracotta/10'
+    },
+    {
+      id: 3,
+      title: 'Módulo 3: Conexão e Expansão',
+      description: 'Consolidação da Persona B e ativação das leis de ressonância.',
+      icon: BookOpen,
+      action: () => navigate('/app/modulo-3'),
+      badge: 'Módulo 3',
+      color: 'text-gold-amber border-gold-amber/30 bg-gold-amber/10'
+    },
+    {
+      id: 4,
+      title: 'Módulo 4: Meditações Quânticas',
+      description: 'Áudios de reprogramação e alinhamento com frequências Solfeggio.',
+      icon: Headphones,
+      action: () => navigate('/app/meditacao'),
+      badge: 'Módulo 4',
+      color: 'text-success-green border-success-green/30 bg-success-green/10'
+    }
+  ];
 
   return (
     <div className="relative animate-in fade-in duration-500 flex flex-col space-y-6">
-      {/* Background Atmospheric Effects from Bento Grid */}
+      {/* Background Atmospheric Effects */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-40 z-[-1]">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[var(--color-terracotta)] rounded-full blur-[120px] opacity-20"></div>
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[var(--color-gold-amber)] rounded-full blur-[120px] opacity-20"></div>
@@ -29,128 +70,60 @@ export default function Dashboard() {
 
       <header className="flex items-end justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight mb-2 text-text-main">Seu Campo</h1>
-          <p className="text-text-muted">Acompanhe seu alinhamento vibracional e salto quântico.</p>
+          <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight mb-2 text-text-main">
+            Olá, {userName} 👋
+          </h1>
+          <p className="text-text-muted">Acompanhe seu alinhamento vibracional e acesse seus módulos de transformação.</p>
         </div>
       </header>
 
       {/* Inactivity Alert Banner */}
       <InactivityAlert />
 
-      {/* Real-Time Collective Field & Egregora Counter */}
+      {/* Real-Time Collective Field */}
       <CollectiveFieldWidget />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
-        
-        {/* Header: Identity Transition (Quick Identity Status) */}
-        <div className="md:col-span-2 lg:col-span-3 bg-quantum-card border border-quantum-border rounded-3xl p-6 backdrop-blur-xl flex flex-col justify-center">
-          {hasConfiguredIdentity ? (
-            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-              <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-center w-full">
-                <div className="flex flex-col text-center md:text-left flex-1">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-gold-amber font-bold mb-1">Identidade Atual (Persona A)</span>
-                  <h1 className="text-lg md:text-xl font-light italic tracking-tight uppercase line-clamp-1 text-text-muted">{state.personaA.narrative}</h1>
-                </div>
-                <div className="text-2xl opacity-30 text-text-muted hidden md:block">→</div>
-                <div className="flex flex-col text-center md:text-left flex-1">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-terracotta font-bold mb-1">Identidade Alvo (Persona B)</span>
-                  <h1 className="text-lg md:text-xl font-bold tracking-tight uppercase text-text-main line-clamp-1">{state.personaB.narrative}</h1>
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <button onClick={() => navigate('/app/modulo-2')} className="text-sm text-gold-amber hover:text-text-main transition-colors flex items-center gap-1 cursor-pointer">
-                  Editar <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p className="text-text-muted text-sm">Você ainda não configurou suas identidades.</p>
-              <button 
-                onClick={() => navigate('/app/modulo-2')}
-                className="px-6 py-2 bg-gold-amber/20 text-gold-amber hover:bg-gold-amber/30 rounded-full transition-colors text-xs uppercase tracking-widest font-bold border border-gold-amber/30 cursor-pointer"
+      {/* Modules Grid */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-display font-bold text-text-main">Jornada de Consciência</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {modules.map((mod) => {
+            const Icon = mod.icon;
+            return (
+              <div 
+                key={mod.id} 
+                onClick={mod.action}
+                className="bg-quantum-card border border-quantum-border hover:border-gold-amber/40 rounded-3xl p-6 flex flex-col justify-between transition-all cursor-pointer group shadow-sm hover:shadow-md"
               >
-                Mapear Identidade
-              </button>
-            </div>
-          )}
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${mod.color}`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-overlay-soft text-text-muted border border-quantum-border">
+                      {mod.badge}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-display font-bold text-text-main group-hover:text-gold-amber transition-colors mb-1.5">
+                    {mod.title}
+                  </h3>
+                  <p className="text-xs text-text-muted leading-relaxed mb-4">
+                    {mod.description}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs font-bold text-gold-amber group-hover:translate-x-1 transition-transform">
+                  <span>Acessar Módulo</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </div>
+            );
+          })}
         </div>
+      </div>
 
-        {/* Quantum Frequency Pulse */}
-        <div className="bg-quantum-card border border-gold-amber/30 rounded-3xl p-6 flex flex-col justify-between">
-          <div className="text-[10px] uppercase tracking-widest text-gold-amber font-semibold">Frequência de Salto</div>
-          <div className="text-4xl font-mono font-bold tracking-tighter text-gold-amber">
-            {Math.round(avgCoherence)}<span className="text-xl">%</span>
-          </div>
-          <div className="h-12 flex items-end gap-1 mt-4">
-            <div className="w-full h-2 bg-gold-amber/20 rounded-full"></div>
-            <div className="w-full h-6 bg-gold-amber/40 rounded-full"></div>
-            <div className="w-full h-8 bg-gold-amber/60 rounded-full"></div>
-            <div className="w-full h-10 bg-gold-amber/80 rounded-full"></div>
-            <div className="w-full h-3 bg-gold-amber/30 rounded-full"></div>
-          </div>
-        </div>
-
-        {/* P+C+S Equation Dashboard */}
-        <div className="md:col-span-1 lg:col-span-1 grid grid-rows-3 gap-4">
-          {/* Thought (P) */}
-          <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 rounded-full bg-gold-amber shadow-[0_0_8px_var(--color-gold-amber)]"></div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">Pensamento (P)</span>
-            </div>
-            <div className="text-sm italic text-gold-amber line-clamp-2">
-              {lastCheckIn ? `Score atual: ${lastCheckIn.scoreP}/10` : 'Faça um check-in para registrar seus pensamentos.'}
-            </div>
-          </div>
-
-          {/* Behavior (C) */}
-          <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 rounded-full bg-terracotta shadow-[0_0_8px_var(--color-terracotta)]"></div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">Comportamento (C)</span>
-            </div>
-            <div className="text-sm text-terracotta uppercase font-semibold line-clamp-2">
-              {lastCheckIn?.decision || 'Manifestação Pendente'}
-            </div>
-          </div>
-          {/* Feeling (S) */}
-          <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 rounded-full bg-cyan-soft shadow-[0_0_8px_var(--color-cyan-soft)]"></div>
-              <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">Sentimento (S)</span>
-            </div>
-            <div className="text-sm font-bold text-cyan-soft line-clamp-2">
-              {lastCheckIn ? `Score atual: ${lastCheckIn.scoreS}/10` : 'Aguardando Sincronia'}
-            </div>
-          </div>
-        </div>
-
-        {/* Central Quantum Field Visual */}
-        <div className="md:col-span-2 lg:col-span-3 relative bg-quantum-card border border-quantum-border rounded-[40px] overflow-hidden flex flex-col items-center justify-center p-8 group min-h-[300px]">
-          <div className="absolute inset-0 flex items-center justify-center opacity-40">
-            <div className="w-[300px] h-[300px] border border-gold-amber/30 rounded-full animate-pulse"></div>
-            <div className="absolute w-[200px] h-[200px] border border-terracotta/30 rounded-full rotate-45"></div>
-            <div className="absolute w-[100px] h-[100px] border border-quantum-border rounded-full"></div>
-          </div>
-          <div className="relative z-10 flex flex-col items-center w-full">
-            <QuantumOrb className="mb-6 transform group-hover:scale-105 transition-transform duration-700" />
-            <div className="text-[11px] uppercase tracking-[0.4em] text-text-muted mb-4 text-center">Campo de Infinitas Possibilidades</div>
-            <div className="text-3xl md:text-4xl font-bold tracking-tighter mb-6 bg-gradient-to-r from-terracotta via-gold-amber to-cyan-soft bg-clip-text text-transparent text-center font-display">SALTO QUÂNTICO</div>
-            <button 
-              onClick={() => navigate('/app/checkin')}
-              className="px-6 py-2 rounded-full bg-gold-amber text-quantum-bg text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all shadow-md cursor-pointer"
-            >
-              Ativar Salto
-            </button>
-          </div>
-        </div>
-
-        {/* Life Wheel Section */}
-        <div className="md:col-span-2 lg:col-span-4 mt-2">
-          <LifeWheel />
-        </div>
-
+      {/* Life Wheel Section */}
+      <div className="mt-4">
+        <LifeWheel />
       </div>
     </div>
   );

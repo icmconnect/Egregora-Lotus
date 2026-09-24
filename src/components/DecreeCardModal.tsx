@@ -92,7 +92,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
     ctx.fillStyle = `${textColor}80`;
     ctx.font = 'bold 30px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('ÉGRÉGORA LOTUS', width / 2, 120);
+    ctx.fillText('Egrégora Lotus', width / 2, 120);
 
     ctx.fillStyle = accentColor;
     ctx.font = '22px sans-serif';
