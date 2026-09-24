@@ -4,7 +4,7 @@ import BackButton from '../components/BackButton';
 
 export function EchoTestPage() {
   return (
-    <div className="relative animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] flex flex-col space-y-6">
+    <div className="relative animate-in fade-in duration-500 flex flex-col space-y-6">
       <BackButton />
       <header className="flex items-end justify-between flex-wrap gap-4">
         <div>

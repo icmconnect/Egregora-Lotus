@@ -5,7 +5,7 @@ import MeditationsSection from '../components/MeditationsSection';
 
 export default function Meditation() {
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 max-w-6xl mx-auto px-4 bg-quantum-bg min-h-screen">
+    <div className="space-y-6 animate-in fade-in duration-500 max-w-6xl mx-auto px-4">
       <BackButton />
       
       <header className="mb-6">
