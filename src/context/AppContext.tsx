@@ -148,7 +148,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return;
         }
         
-        const status = (userData?.status_assinatura || (userData?.status === 'Ativo' ? 'ativo' : userData?.status) || '').toLowerCase();
+        const status_assinatura = (userData?.status_assinatura || '').toLowerCase();
         const expiresAt = userData?.expiresAt;
         
         // Checar expiração
@@ -164,11 +164,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
         
-        // Checar status
-        if (status === 'ativo' || status === 'trial') {
+        // Checar status RÍGIDO: APENAS "ativo"
+        if (status_assinatura === 'ativo') {
           setAccessStatus('active');
-        } else if (status === 'reembolsado' || status === 'cancelado' || status === 'suspenso') {
-          setAccessStatus('blocked');
         } else {
           setAccessStatus('blocked');
         }

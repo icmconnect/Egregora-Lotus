@@ -482,7 +482,7 @@ export function Layout() {
                   <Shield className="w-3.5 h-3.5 text-gold-amber" /> Acesso Master
                 </span>
                 <span className="text-[9px] bg-violet-purple/20 text-violet-purple border border-violet-purple/40 px-2 py-0.5 rounded-full font-bold">
-                  Admin
+                  ACESSO MASTER / Admin
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
