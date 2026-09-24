@@ -20,7 +20,7 @@ export default function Dashboard() {
   const lastCheckIn = state.checkIns[state.checkIns.length - 1];
 
   return (
-    <div className="relative animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] flex flex-col space-y-6">
+    <div className="relative animate-in fade-in duration-500 flex flex-col space-y-6">
       {/* Background Atmospheric Effects from Bento Grid */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-40 z-[-1]">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[var(--color-violet-purple)] rounded-full blur-[120px] opacity-20"></div>
