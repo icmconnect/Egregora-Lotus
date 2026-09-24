@@ -127,10 +127,10 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
             className="fixed bottom-24 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-96 bg-quantum-card border border-quantum-border p-5 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.6)] z-50 overflow-hidden"
           >
             {/* Soft background glow */}
-            <div className="absolute -top-10 -right-10 w-24 h-24 bg-neon-cyan/10 rounded-full blur-xl pointer-events-none" />
+            <div className="absolute -top-10 -right-10 w-24 h-24 bg-gold-amber/10 rounded-full blur-xl pointer-events-none" />
 
             <div className="flex items-start gap-3.5 relative z-10">
-              <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-violet-purple to-neon-cyan flex items-center justify-center shadow-[0_4px_12px_rgba(0,242,254,0.3)]">
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-terracotta to-gold-amber flex items-center justify-center shadow-[0_4px_12px_rgba(0,242,254,0.3)]">
                 <Download className="w-5 h-5 text-white animate-bounce" />
               </div>
 
@@ -161,7 +161,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                   {isIOS ? (
                     <button
                       onClick={() => openGuide('ios')}
-                      className="flex-1 py-2 text-xs font-semibold bg-gradient-to-r from-violet-purple to-neon-cyan text-white rounded-lg hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 py-2 text-xs font-semibold bg-gradient-to-r from-terracotta to-gold-amber text-white rounded-lg hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Smartphone className="w-3.5 h-3.5" />
                       Como Instalar
@@ -169,7 +169,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                   ) : (
                     <button
                       onClick={handleAndroidInstall}
-                      className="flex-1 py-2 text-xs font-semibold bg-gradient-to-r from-violet-purple to-neon-cyan text-white rounded-lg hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 py-2 text-xs font-semibold bg-gradient-to-r from-terracotta to-gold-amber text-white rounded-lg hover:brightness-110 transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Instalar Agora
@@ -212,8 +212,8 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="w-12 h-12 mx-auto rounded-full bg-neon-cyan/10 flex items-center justify-center mb-4">
-                <Smartphone className="w-6 h-6 text-neon-cyan" />
+              <div className="w-12 h-12 mx-auto rounded-full bg-gold-amber/10 flex items-center justify-center mb-4">
+                <Smartphone className="w-6 h-6 text-gold-amber" />
               </div>
 
               <h3 className="text-xl font-display font-bold text-white mb-2">Instalar Aplicativo PWA</h3>
@@ -227,7 +227,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                   onClick={() => setActiveTab('ios')}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === 'ios'
-                      ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow'
+                      ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow'
                       : 'text-white/50 hover:text-white'
                   }`}
                 >
@@ -237,7 +237,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                   onClick={() => setActiveTab('android')}
                   className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === 'android'
-                      ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow'
+                      ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow'
                       : 'text-white/50 hover:text-white'
                   }`}
                 >
@@ -255,7 +255,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                     <div className="flex-1 text-xs">
                       <p className="font-semibold text-white">Toque em Compartilhar</p>
                       <p className="text-text-muted/80 mt-0.5 flex items-center gap-1 flex-wrap">
-                        No Safari, toque no ícone <Share className="w-3.5 h-3.5 inline text-neon-cyan bg-white/5 p-0.5 rounded" /> na barra inferior do navegador.
+                        No Safari, toque no ícone <Share className="w-3.5 h-3.5 inline text-gold-amber bg-white/5 p-0.5 rounded" /> na barra inferior do navegador.
                       </p>
                     </div>
                   </div>
@@ -267,7 +267,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                     <div className="flex-1 text-xs">
                       <p className="font-semibold text-white">Adicionar à Tela de Início</p>
                       <p className="text-text-muted/80 mt-0.5 flex items-center gap-1 flex-wrap">
-                        Role a lista e toque em <strong className="text-[#00f2ff] font-medium flex items-center gap-1">Adicionar à Tela de Início <PlusSquare className="w-3.5 h-3.5 text-neon-cyan inline" /></strong>.
+                        Role a lista e toque em <strong className="text-gold-amber font-medium flex items-center gap-1">Adicionar à Tela de Início <PlusSquare className="w-3.5 h-3.5 text-gold-amber inline" /></strong>.
                       </p>
                     </div>
                   </div>
@@ -296,7 +296,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                     <div className="flex-1 text-xs">
                       <p className="font-semibold text-white">Abra o Menu do Navegador</p>
                       <p className="text-text-muted/80 mt-0.5 flex items-center gap-1 flex-wrap">
-                        Toque nos 3 pontinhos <MoreVertical className="w-3.5 h-3.5 inline text-neon-cyan bg-white/5 p-0.5 rounded" /> no canto superior do Chrome ou Edge.
+                        Toque nos 3 pontinhos <MoreVertical className="w-3.5 h-3.5 inline text-gold-amber bg-white/5 p-0.5 rounded" /> no canto superior do Chrome ou Edge.
                       </p>
                     </div>
                   </div>
@@ -308,7 +308,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                     <div className="flex-1 text-xs">
                       <p className="font-semibold text-white">Selecione Instalar</p>
                       <p className="text-text-muted/80 mt-0.5">
-                        Toque na opção <strong className="text-[#00f2ff]">"Instalar aplicativo"</strong> ou <strong>"Adicionar à Tela inicial"</strong>.
+                        Toque na opção <strong className="text-gold-amber">"Instalar aplicativo"</strong> ou <strong>"Adicionar à Tela inicial"</strong>.
                       </p>
                     </div>
                   </div>
@@ -340,7 +340,7 @@ export function InstallPWA({ forceShow = false, onCloseForce }: InstallPWAProps)
                   setShowInstructionsModal(false);
                   if (onCloseForce) onCloseForce();
                 }}
-                className="w-full py-3 bg-gradient-to-r from-violet-purple to-neon-cyan text-white font-bold rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-3 bg-gradient-to-r from-terracotta to-gold-amber text-white font-bold rounded-xl hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 Entendi, obrigado!
                 <ArrowRight className="w-4 h-4" />

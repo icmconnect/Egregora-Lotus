@@ -138,7 +138,7 @@ export default function Timeline() {
               : "text-text-muted hover:text-text-main"
           }`}
         >
-          <Sparkles className="w-4 h-4 text-neon-cyan shrink-0" />
+          <Sparkles className="w-4 h-4 text-gold-amber shrink-0" />
           <span>Diário de Sincronicidades</span>
         </button>
         <button
@@ -150,15 +150,15 @@ export default function Timeline() {
               : "text-text-muted hover:text-text-main"
           }`}
         >
-          <Clock className="w-4 h-4 text-violet-purple shrink-0" />
+          <Clock className="w-4 h-4 text-terracotta shrink-0" />
           <span>Reescrever o Passado</span>
         </button>
       </div>
 
       {/* Card Exemplo Explicativo para cada Aba */}
       <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 md:p-5 mb-6 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neon-cyan">
-          <HelpCircle className="w-4 h-4 text-neon-cyan shrink-0" />
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold-amber">
+          <HelpCircle className="w-4 h-4 text-gold-amber shrink-0" />
           <span>Exemplo e Guia Prático - {activeTab === 'synchronicity' ? 'Diário de Sincronicidades' : 'Ressignificação Quântica'}</span>
         </div>
 
@@ -198,12 +198,12 @@ export default function Timeline() {
           <h2 className="text-xl font-display font-bold text-text-main mb-2 flex items-center gap-2">
             {activeTab === 'synchronicity' ? (
               <>
-                <Compass className="w-5 h-5 text-neon-cyan" />
+                <Compass className="w-5 h-5 text-gold-amber" />
                 <span>Registrar Sincronicidade</span>
               </>
             ) : (
               <>
-                <Clock className="w-5 h-5 text-violet-purple" />
+                <Clock className="w-5 h-5 text-terracotta" />
                 <span>Ressignificar Evento Passado</span>
               </>
             )}
@@ -218,7 +218,7 @@ export default function Timeline() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 placeholder:text-text-muted/60"
+              className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder:text-text-muted/60"
               placeholder={activeTab === 'synchronicity' ? "Ex: Vi o número 11:11 ou mensagem do parceiro" : "Ex: Demissão repentina em 2021"}
             />
           </div>
@@ -231,7 +231,7 @@ export default function Timeline() {
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 h-28 resize-none placeholder:text-text-muted/60"
+              className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 h-28 resize-none placeholder:text-text-muted/60"
               placeholder={activeTab === 'synchronicity' ? "Descreva os detalhes da coincidência e o sentimento de alinhamento no momento..." : "Descreva sucintamente o fato corrido e a situação..."}
             />
           </div>
@@ -239,12 +239,12 @@ export default function Timeline() {
           {activeTab === 'past' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-neon-cyan uppercase tracking-wider mb-2">Significado Antigo (Limitante)</label>
+                <label className="block text-xs font-semibold text-gold-amber uppercase tracking-wider mb-2">Significado Antigo (Limitante)</label>
                 <textarea 
                   required
                   value={oldMeaning}
                   onChange={(e) => setOldMeaning(e.target.value)}
-                  className="w-full bg-quantum-bg border border-neon-cyan/20 rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 h-24 resize-none placeholder:text-text-muted/60"
+                  className="w-full bg-quantum-bg border border-gold-amber/20 rounded-xl p-3.5 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 h-24 resize-none placeholder:text-text-muted/60"
                   placeholder="Ex: Pensei que nunca daria certo em nada..."
                 />
               </div>
@@ -280,9 +280,9 @@ export default function Timeline() {
       ) : (
         <button 
           onClick={() => setShowForm(true)}
-          className="w-full py-4 border border-dashed border-quantum-border text-text-muted hover:text-text-main hover:border-neon-cyan/40 rounded-2xl flex items-center justify-center gap-2 transition-all bg-overlay-soft hover:bg-overlay-medium cursor-pointer"
+          className="w-full py-4 border border-dashed border-quantum-border text-text-muted hover:text-text-main hover:border-gold-amber/40 rounded-2xl flex items-center justify-center gap-2 transition-all bg-overlay-soft hover:bg-overlay-medium cursor-pointer"
         >
-          <Plus className="w-5 h-5 text-neon-cyan" />
+          <Plus className="w-5 h-5 text-gold-amber" />
           <span className="font-semibold text-sm">
             {activeTab === 'synchronicity' ? 'Registrar Nova Sincronicidade' : 'Novo Evento para Ressignificar'}
           </span>
@@ -315,8 +315,8 @@ export default function Timeline() {
 
           return (
             <div key={event.id} className="relative pl-10 md:pl-14">
-              <div className="absolute left-2.5 md:left-4 top-6 w-3.5 h-3.5 md:w-4 md:h-4 rounded-full bg-quantum-bg border-2 border-neon-cyan flex items-center justify-center -translate-x-1/2" />
-              <div className="bg-quantum-card border border-quantum-border rounded-2xl p-5 md:p-6 hover:border-neon-cyan/40 transition-all">
+              <div className="absolute left-2.5 md:left-4 top-6 w-3.5 h-3.5 md:w-4 md:h-4 rounded-full bg-quantum-bg border-2 border-gold-amber flex items-center justify-center -translate-x-1/2" />
+              <div className="bg-quantum-card border border-quantum-border rounded-2xl p-5 md:p-6 hover:border-gold-amber/40 transition-all">
                 <div className="text-xs text-text-muted mb-2 flex items-center gap-2">
                   <Calendar className="w-3.5 h-3.5 text-text-muted" />
                   <span>{dateFormatted}</span>
@@ -327,7 +327,7 @@ export default function Timeline() {
                 {event.type === 'past' && (
                   <div className="mt-4 pt-4 border-t border-quantum-border grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="p-3 bg-overlay-soft rounded-xl text-xs md:text-sm">
-                      <span className="block text-neon-cyan font-semibold mb-1">Antes significava:</span>
+                      <span className="block text-gold-amber font-semibold mb-1">Antes significava:</span>
                       <span className="text-text-muted line-through">{event.oldMeaning}</span>
                     </div>
                     <div className="p-3 bg-gold-amber/10 border border-gold-amber/20 rounded-xl text-xs md:text-sm">

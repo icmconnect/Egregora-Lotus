@@ -144,9 +144,9 @@ export default function History() {
     });
 
     return [
-      { name: 'Persona A (0-35%)', total: low, fill: '#ef4444' },
-      { name: 'Transição (36-70%)', total: mid, fill: '#a855f7' },
-      { name: 'Persona B (71-100%)', total: high, fill: '#00f2ff' }
+      { name: 'Persona A (0-35%)', total: low, fill: 'var(--color-danger-red)' },
+      { name: 'Transição (36-70%)', total: mid, fill: 'var(--color-terracotta)' },
+      { name: 'Persona B (71-100%)', total: high, fill: 'var(--color-cyan-soft)' }
     ];
   }, [filteredChronological]);
 
@@ -225,7 +225,7 @@ export default function History() {
             onClick={() => window.print()}
             className="px-4 py-2 bg-overlay-soft hover:bg-overlay-medium text-text-main border border-quantum-border rounded-xl transition-colors text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5 text-neon-cyan" />
+            <Calendar className="w-3.5 h-3.5 text-gold-amber" />
             <span>Imprimir PDF</span>
           </button>
         </div>
@@ -235,7 +235,7 @@ export default function History() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
           <span className="text-[10px] uppercase tracking-wider text-text-muted mb-1 font-semibold">Coerência Média</span>
-          <div className="text-2xl font-display font-bold text-neon-cyan">{stats.avgCoherence}%</div>
+          <div className="text-2xl font-display font-bold text-gold-amber">{stats.avgCoherence}%</div>
           <span className="text-[10px] text-text-muted mt-1">Geral no período</span>
         </div>
 
@@ -246,27 +246,27 @@ export default function History() {
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-[#00f2ff] mb-1 font-semibold">Pensamento (P)</span>
-          <div className="text-2xl font-display font-bold text-[#00f2ff]">{stats.avgP}</div>
+          <span className="text-[10px] uppercase tracking-wider text-cyan-soft mb-1 font-semibold">Pensamento (P)</span>
+          <div className="text-2xl font-display font-bold text-cyan-soft">{stats.avgP}</div>
           <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-[#bc13fe] mb-1 font-semibold">Sentimento (C)</span>
-          <div className="text-2xl font-display font-bold text-[#bc13fe]">{stats.avgC}</div>
+          <span className="text-[10px] uppercase tracking-wider text-terracotta mb-1 font-semibold">Sentimento (C)</span>
+          <div className="text-2xl font-display font-bold text-terracotta">{stats.avgC}</div>
           <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center">
-          <span className="text-[10px] uppercase tracking-wider text-[#fb923c] mb-1 font-semibold">Sabedoria (S)</span>
-          <div className="text-2xl font-display font-bold text-[#fb923c]">{stats.avgS}</div>
+          <span className="text-[10px] uppercase tracking-wider text-gold-amber mb-1 font-semibold">Sabedoria (S)</span>
+          <div className="text-2xl font-display font-bold text-gold-amber">{stats.avgS}</div>
           <span className="text-[10px] text-text-muted mt-1">Média / 10</span>
         </div>
 
         <div className="bg-quantum-card border border-quantum-border rounded-2xl p-4 flex flex-col items-center text-center col-span-2 sm:col-span-1">
           <span className="text-[10px] uppercase tracking-wider text-text-muted mb-1 font-semibold">Check-ins</span>
-          <div className="text-2xl font-display font-bold text-amber-300">{stats.total}</div>
-          <span className="text-[10px] text-amber-400/60 mt-1">Registros no período</span>
+          <div className="text-2xl font-display font-bold text-gold-amber">{stats.total}</div>
+          <span className="text-[10px] text-text-muted mt-1">Registros no período</span>
         </div>
       </div>
 
@@ -287,7 +287,7 @@ export default function History() {
                   : 'text-text-muted hover:text-text-main'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-neon-cyan" />
+              <TrendingUp className="w-3.5 h-3.5 text-cyan-soft" />
               <span>Evolução de Coerência</span>
             </button>
 
@@ -299,7 +299,7 @@ export default function History() {
                   : 'text-text-muted hover:text-text-main'
               }`}
             >
-              <BarChart3 className="w-3.5 h-3.5 text-violet-purple" />
+              <BarChart3 className="w-3.5 h-3.5 text-terracotta" />
               <span>Tríade P+C+S</span>
             </button>
 
@@ -311,7 +311,7 @@ export default function History() {
                   : 'text-text-muted hover:text-text-main'
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-amber-400" />
+              <Layers className="w-3.5 h-3.5 text-gold-amber" />
               <span>Zonas de Consciência</span>
             </button>
           </div>
@@ -325,7 +325,7 @@ export default function History() {
                 onClick={() => setTimeRange(range)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                   timeRange === range
-                    ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40'
+                    ? 'bg-gold-amber/20 text-gold-amber border border-gold-amber/40'
                     : 'text-text-muted hover:text-text-main'
                 }`}
               >
@@ -351,13 +351,13 @@ export default function History() {
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="coherenceGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#00f2ff" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#bc13fe" stopOpacity={0.05} />
+                      <stop offset="5%" stopColor="var(--color-cyan-soft)" stopOpacity={0.6} />
+                      <stop offset="95%" stopColor="var(--color-terracotta)" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--quantum-border)" />
-                  <XAxis dataKey="dateFormatted" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
-                  <YAxis domain={[0, 100]} stroke="var(--text-secondary)" fontSize={11} tickLine={false} unit="%" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-quantum-border)" />
+                  <XAxis dataKey="dateFormatted" stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} />
+                  <YAxis domain={[0, 100]} stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} unit="%" />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
@@ -366,12 +366,12 @@ export default function History() {
                           <div className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl text-xs space-y-1.5 shadow-2xl backdrop-blur-md">
                             <p className="font-bold text-text-main border-b border-quantum-border pb-1 flex items-center justify-between gap-4">
                               <span>{data.dateFormatted}</span>
-                              <span className="text-neon-cyan">{data.coherence}% Coerência</span>
+                              <span className="text-cyan-soft">{data.coherence}% Coerência</span>
                             </p>
                             <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-mono">
-                              <span className="text-[#00f2ff]">P: {data.scoreP}/10</span>
-                              <span className="text-[#bc13fe]">C: {data.scoreC}/10</span>
-                              <span className="text-[#fb923c]">S: {data.scoreS}/10</span>
+                              <span className="text-cyan-soft">P: {data.scoreP}/10</span>
+                              <span className="text-terracotta">C: {data.scoreC}/10</span>
+                              <span className="text-gold-amber">S: {data.scoreS}/10</span>
                             </div>
                             {data.decision && (
                               <p className="text-text-main text-[11px] italic pt-1 border-t border-quantum-border">
@@ -384,13 +384,13 @@ export default function History() {
                       return null;
                     }}
                   />
-                  <ReferenceLine y={35} stroke="#ef444460" strokeDasharray="3 3" label={{ value: 'Zona A (0-35%)', fill: '#ef444480', fontSize: 10, position: 'insideBottomLeft' }} />
-                  <ReferenceLine y={70} stroke="#10b98160" strokeDasharray="3 3" label={{ value: 'Zona B (70%+)', fill: '#10b98180', fontSize: 10, position: 'insideTopLeft' }} />
+                  <ReferenceLine y={35} stroke="var(--color-danger-red)" strokeDasharray="3 3" label={{ value: 'Zona A (0-35%)', fill: 'var(--color-danger-red)', fontSize: 10, position: 'insideBottomLeft' }} />
+                  <ReferenceLine y={70} stroke="var(--color-success-green)" strokeDasharray="3 3" label={{ value: 'Zona B (70%+)', fill: 'var(--color-success-green)', fontSize: 10, position: 'insideTopLeft' }} />
                   <Area
                     type="monotone"
                     dataKey="coherence"
                     name="Coerência Quântica"
-                    stroke="#00f2ff"
+                    stroke="var(--color-cyan-soft)"
                     strokeWidth={3}
                     fillOpacity={1}
                     fill="url(#coherenceGrad)"
@@ -398,9 +398,9 @@ export default function History() {
                 </AreaChart>
               ) : chartType === 'triad' ? (
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--quantum-border)" />
-                  <XAxis dataKey="dateFormatted" stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
-                  <YAxis domain={[0, 10]} stroke="var(--text-secondary)" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-quantum-border)" />
+                  <XAxis dataKey="dateFormatted" stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} />
+                  <YAxis domain={[0, 10]} stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
@@ -408,9 +408,9 @@ export default function History() {
                         return (
                           <div className="bg-quantum-card border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
                             <p className="font-bold text-text-main border-b border-quantum-border pb-1">{data.dateFormatted}</p>
-                            <p className="text-[#00f2ff]">🧠 Pensamento (P): <strong>{data.scoreP}/10</strong></p>
-                            <p className="text-[#bc13fe]">❤️ Sentimento (C): <strong>{data.scoreC}/10</strong></p>
-                            <p className="text-[#fb923c]">⚡ Sabedoria (S): <strong>{data.scoreS}/10</strong></p>
+                            <p className="text-cyan-soft">🧠 Pensamento (P): <strong>{data.scoreP}/10</strong></p>
+                            <p className="text-terracotta">❤️ Sentimento (C): <strong>{data.scoreC}/10</strong></p>
+                            <p className="text-gold-amber">⚡ Sabedoria (S): <strong>{data.scoreS}/10</strong></p>
                           </div>
                         );
                       }
@@ -418,9 +418,9 @@ export default function History() {
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-                  <Bar dataKey="scoreP" name="Pensamento (P)" fill="#00f2ff" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="scoreC" name="Sentimento (C)" fill="#bc13fe" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="scoreS" name="Sabedoria (S)" fill="#fb923c" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="scoreP" name="Pensamento (P)" fill="var(--color-cyan-soft)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="scoreC" name="Sentimento (C)" fill="var(--color-terracotta)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="scoreS" name="Sabedoria (S)" fill="var(--color-gold-amber)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               ) : (
                 <BarChart data={distributionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -456,7 +456,7 @@ export default function History() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-xl font-display font-bold text-text-main flex items-center gap-2">
-            <Zap className="w-5 h-5 text-neon-cyan" />
+            <Zap className="w-5 h-5 text-gold-amber" />
             <span>Diário Temporal de Check-ins</span>
           </h2>
 
@@ -468,7 +468,7 @@ export default function History() {
               placeholder="Buscar intenções ou palavras..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50"
+              className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-9 pr-3 py-2 text-xs text-text-main focus:outline-none focus:border-gold-amber/50"
             />
           </div>
         </div>
@@ -491,17 +491,17 @@ export default function History() {
               return (
                 <div 
                   key={checkin.id} 
-                  className="bg-quantum-card border border-quantum-border hover:border-neon-cyan/40 transition-all rounded-3xl p-5 md:p-6 flex flex-col md:flex-row gap-5 relative overflow-hidden"
+                  className="bg-quantum-card border border-quantum-border hover:border-gold-amber/40 transition-all rounded-3xl p-5 md:p-6 flex flex-col md:flex-row gap-5 relative overflow-hidden"
                 >
                   {/* Coherence & Triad Badge */}
                   <div className="flex-shrink-0 flex flex-col items-center justify-center w-full md:w-32 bg-overlay-soft rounded-2xl p-4 border border-quantum-border">
-                    <div className="text-3xl font-display font-bold text-neon-cyan mb-0.5">{checkin.coherence}%</div>
+                    <div className="text-3xl font-display font-bold text-gold-amber mb-0.5">{checkin.coherence}%</div>
                     <div className="text-[10px] uppercase tracking-widest text-text-muted text-center font-semibold">Coerência</div>
                     
                     <div className="flex gap-2 mt-3 text-xs font-bold font-mono">
-                      <span className="text-[#00f2ff]">P:{checkin.scoreP}</span>
-                      <span className="text-[#bc13fe]">C:{checkin.scoreC}</span>
-                      <span className="text-[#fb923c]">S:{checkin.scoreS}</span>
+                      <span className="text-cyan-soft">P:{checkin.scoreP}</span>
+                      <span className="text-terracotta">C:{checkin.scoreC}</span>
+                      <span className="text-gold-amber">S:{checkin.scoreS}</span>
                     </div>
                   </div>
 
@@ -509,28 +509,28 @@ export default function History() {
                   <div className="flex-1 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-text-muted flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-neon-cyan/70" />
+                        <Calendar className="w-3.5 h-3.5 text-gold-amber/70" />
                         <span>{formattedDate}</span>
                       </span>
                     </div>
                     
                     {checkin.decision && (
                       <div>
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#bc13fe] mb-1">Ação Alinhada</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-terracotta mb-1">Ação Alinhada</h4>
                         <p className="text-text-main text-sm leading-relaxed">{checkin.decision}</p>
                       </div>
                     )}
                     
                     {checkin.gratitude && (
                       <div>
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#fb923c] mb-1">Gratidão do Dia</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-gold-amber mb-1">Gratidão do Dia</h4>
                         <p className="text-text-main text-sm leading-relaxed">{checkin.gratitude}</p>
                       </div>
                     )}
                     
                     {checkin.intentions && (
                       <div>
-                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-[#00f2ff] mb-1">Intenção</h4>
+                        <h4 className="text-[10px] font-bold uppercase tracking-widest text-cyan-soft mb-1">Intenção</h4>
                         <p className="text-text-main text-sm leading-relaxed">{checkin.intentions}</p>
                       </div>
                     )}

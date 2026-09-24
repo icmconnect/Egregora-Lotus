@@ -60,15 +60,15 @@ export default function LandingPage() {
   }, [user, navigate]);
 
   return (
-    <div className="min-h-screen bg-quantum-bg text-text-main selection:bg-neon-cyan/30 selection:text-text-main font-sans relative overflow-x-hidden">
+    <div className="min-h-screen bg-quantum-bg text-text-main selection:bg-gold-amber/30 selection:text-text-main font-sans relative overflow-x-hidden">
       <AnimatePresence>
         {showLoader && <QuantumPortalLoader onComplete={finalizeAccess} />}
       </AnimatePresence>
 
       {/* Background Ambient Quantum Glow Effects */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-20%] left-[10%] w-[50vw] h-[50vw] max-w-[600px] rounded-full bg-violet-purple/10 blur-[160px]" />
-        <div className="absolute top-[40%] right-[-10%] w-[45vw] h-[45vw] max-w-[500px] rounded-full bg-neon-cyan/10 blur-[150px]" />
+        <div className="absolute top-[-20%] left-[10%] w-[50vw] h-[50vw] max-w-[600px] rounded-full bg-terracotta/10 blur-[160px]" />
+        <div className="absolute top-[40%] right-[-10%] w-[45vw] h-[45vw] max-w-[500px] rounded-full bg-gold-amber/10 blur-[150px]" />
         <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] max-w-[700px] rounded-full bg-gold-amber/5 blur-[180px]" />
       </div>
 
@@ -82,17 +82,17 @@ export default function LandingPage() {
           </div>
           
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-text-muted">
-            <a href="#tecnologia" className="hover:text-neon-cyan transition-colors">Metodologia</a>
-            <a href="#depoimentos" className="hover:text-neon-cyan transition-colors">Depoimentos</a>
-            <a href="#planos" className="hover:text-neon-cyan transition-colors">Plano Matriz</a>
-            <a href="#faq" className="hover:text-neon-cyan transition-colors">Dúvidas</a>
+            <a href="#tecnologia" className="hover:text-gold-amber transition-colors">Metodologia</a>
+            <a href="#depoimentos" className="hover:text-gold-amber transition-colors">Depoimentos</a>
+            <a href="#planos" className="hover:text-gold-amber transition-colors">Plano Matriz</a>
+            <a href="#faq" className="hover:text-gold-amber transition-colors">Dúvidas</a>
           </nav>
           <div className="flex items-center gap-3 sm:gap-4">
             <ThemeToggle />
             {!isStandalone && (
               <button 
                 onClick={() => setForcePWAInstall(true)}
-                className="hidden md:flex text-xs font-semibold bg-overlay-soft hover:bg-overlay-medium text-neon-cyan px-3 py-1.5 rounded-lg border border-quantum-border transition-colors items-center gap-1.5 cursor-pointer"
+                className="hidden md:flex text-xs font-semibold bg-overlay-soft hover:bg-overlay-medium text-gold-amber px-3 py-1.5 rounded-lg border border-quantum-border transition-colors items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Instalar App
@@ -100,7 +100,7 @@ export default function LandingPage() {
             )}
             <button
               onClick={handlePortalAccess}
-              className="px-4 py-2 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1.5 active:scale-95"
+              className="px-4 py-2 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm flex items-center gap-1.5 active:scale-95"
             >
               Acessar Portal <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -115,7 +115,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-4xl md:text-6xl font-display font-bold leading-[1.15] mb-6 tracking-tight text-text-main"
+          className="text-4xl md:text-5xl font-display font-bold leading-[1.15] mb-6 tracking-tight text-text-main"
         >
           Ecossistema de reprogramação neuro-vibracional e expansão de consciência
         </motion.h1>
@@ -124,7 +124,7 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="text-base md:text-lg text-text-muted max-w-2xl leading-relaxed mb-10"
+          className="text-base md:text-lg text-text-muted max-w-2xl leading-relaxed mb-6"
         >
           Mapeamento frequencial, alinhamento de matrizes de identidade e ferramentas práticas de transformação em uma plataforma intuitiva e de alta precisão.
         </motion.p>
@@ -133,13 +133,13 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center"
+          className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center mt-6"
         >
           <a
             href={EDUZZ_CHECKOUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-violet-purple to-neon-cyan rounded-xl text-white font-bold text-sm shadow-sm hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-terracotta to-gold-amber rounded-xl text-white font-bold text-sm shadow-sm hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <Zap className="w-4 h-4" />
             Garantir Acesso ao Plano Matriz
@@ -160,8 +160,8 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Quadrant 1 */}
-          <div className="bg-quantum-card border border-quantum-border p-8 rounded-3xl group hover:border-violet-purple/40 transition-colors shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-violet-purple/10 border border-violet-purple/20 flex items-center justify-center mb-6 text-violet-purple group-hover:scale-110 transition-transform">
+          <div className="bg-quantum-card border border-quantum-border p-8 rounded-3xl group hover:border-terracotta/40 transition-colors shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-terracotta/10 border border-terracotta/20 flex items-center justify-center mb-6 text-terracotta group-hover:scale-110 transition-transform">
               <Compass className="w-6 h-6" />
             </div>
             <h4 className="text-lg font-bold text-text-main mb-3">Oráculo Quântico</h4>
@@ -171,8 +171,8 @@ export default function LandingPage() {
           </div>
           
           {/* Quadrant 2 */}
-          <div className="bg-quantum-card border border-quantum-border p-8 rounded-3xl group hover:border-neon-cyan/40 transition-colors shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center mb-6 text-neon-cyan group-hover:scale-110 transition-transform">
+          <div className="bg-quantum-card border border-quantum-border p-8 rounded-3xl group hover:border-gold-amber/40 transition-colors shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-gold-amber/10 border border-gold-amber/20 flex items-center justify-center mb-6 text-gold-amber group-hover:scale-110 transition-transform">
               <Eye className="w-6 h-6" />
             </div>
             <h4 className="text-lg font-bold text-text-main mb-3">Espaço da Metacognição</h4>
@@ -208,19 +208,19 @@ export default function LandingPage() {
       {/* Pricing / Oferta Única */}
       <section id="planos" className="relative z-10 py-20 px-6 max-w-xl mx-auto">
         <div className="text-center mb-14">
-          <h2 className="text-xs font-mono uppercase text-neon-cyan tracking-widest font-bold mb-3">Investimento</h2>
+          <h2 className="text-xs font-mono uppercase text-gold-amber tracking-widest font-bold mb-3">Investimento</h2>
           <h3 className="text-3xl font-display font-bold text-text-main">Plano Matriz</h3>
           <p className="text-sm text-text-muted mt-2">Sua jornada de expansão em uma única assinatura anual.</p>
         </div>
 
-        <div className="bg-quantum-card border border-neon-cyan/40 p-8 rounded-3xl relative overflow-hidden shadow-xl">
-          <div className="absolute top-0 right-0 bg-neon-cyan text-quantum-bg text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+        <div className="bg-quantum-card border border-gold-amber/40 p-8 rounded-3xl relative overflow-hidden shadow-xl">
+          <div className="absolute top-0 right-0 bg-gold-amber text-quantum-bg text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
             Recomendado
           </div>
           
           <div className="text-center space-y-2 mb-8">
             <span className="text-xs font-bold uppercase tracking-widest text-text-muted">Por apenas</span>
-            <p className="text-4xl md:text-5xl font-extrabold text-neon-cyan tracking-tight">
+            <p className="text-4xl md:text-5xl font-extrabold text-gold-amber tracking-tight">
               12x de R$ 99,75
             </p>
             <p className="text-sm text-text-muted">
@@ -233,23 +233,23 @@ export default function LandingPage() {
           
           <ul className="space-y-4 text-sm text-text-main mb-8">
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
               <span className="text-text-main">12 meses de acesso irrestrito à plataforma interativa da Egrégora Lotus.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
               <span className="text-text-main">Acesso completo aos 4 Módulos de Sabedoria e aulas objetivas de transformação.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
               <span className="text-text-main">Acesso ao Oráculo Quântico, Espaço da Metacognição e Mapeamento de Identidade.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
               <span className="text-text-main">Meditações guiadas de alta frequência com tecnologia de áudio integrada.</span>
             </li>
             <li className="flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" />
               <span className="text-text-main">Suporte técnico dedicado no WhatsApp.</span>
             </li>
             <li className="flex items-start gap-3">
@@ -262,7 +262,7 @@ export default function LandingPage() {
             href={EDUZZ_CHECKOUT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-violet-purple to-neon-cyan text-white font-bold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-terracotta to-gold-amber text-white font-bold text-sm shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"
           >
             <Zap className="w-4 h-4" />
             Garantir Acesso ao Plano Matriz
@@ -273,14 +273,14 @@ export default function LandingPage() {
       {/* Testimonials */}
       <section id="depoimentos" className="relative z-10 py-20 px-6 max-w-7xl mx-auto border-t border-quantum-border bg-overlay-soft/30">
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-xs font-mono uppercase text-neon-cyan tracking-widest font-bold mb-3">Provas de Transformação</h2>
+          <h2 className="text-xs font-mono uppercase text-gold-amber tracking-widest font-bold mb-3">Provas de Transformação</h2>
           <h3 className="text-3xl font-display font-bold text-text-main">O que Dizem Nossos Alunos</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Renata's Video Testimonial Card with YouTube thumbnail */}
           <div 
-            className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm cursor-pointer hover:border-neon-cyan/50 transition-all group flex flex-col"
+            className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm cursor-pointer hover:border-gold-amber/50 transition-all group flex flex-col"
             onClick={() => setActiveVideo({ url: 'https://youtu.be/-3HVHsyweQ8', title: 'Depoimento Renata - Egrégora Lotus' })}
           >
             <div className="relative w-full aspect-video bg-black overflow-hidden">
@@ -294,7 +294,7 @@ export default function LandingPage() {
                 }}
               />
               <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                <div className="w-12 h-12 rounded-full bg-neon-cyan text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform pl-0.5">
+                <div className="w-12 h-12 rounded-full bg-gold-amber text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform pl-0.5">
                   <Play className="w-5 h-5 fill-current" />
                 </div>
               </div>
@@ -354,7 +354,7 @@ export default function LandingPage() {
       {/* FAQ Section */}
       <section id="faq" className="relative z-10 py-20 px-6 max-w-4xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-xs font-mono uppercase text-violet-purple tracking-widest font-bold mb-3">Tire suas Dúvidas</h2>
+          <h2 className="text-xs font-mono uppercase text-terracotta tracking-widest font-bold mb-3">Tire suas Dúvidas</h2>
           <h3 className="text-3xl font-display font-bold text-text-main">Perguntas Frequentes</h3>
         </div>
 
@@ -364,10 +364,10 @@ export default function LandingPage() {
             { q: "Como funciona o Botão Ponto Zero?", a: "O Ponto Zero é uma ferramenta de emergência (S.O.S) projetada para regular seu sistema nervoso autônomo. Em momentos de crise ou pico de estresse, a respiração guiada desativa o pânico em poucos minutos." },
             { q: "Meus dados e diários são seguros?", a: "Totalmente. Utilizamos tecnologia em nuvem com criptografia de ponta e autenticação segura para garantir que seus relatos e reflexões sejam 100% privados e confidenciais." }
           ].map((faq, i) => (
-            <details key={i} className="bg-quantum-card border border-quantum-border rounded-2xl group overflow-hidden cursor-pointer hover:border-violet-purple/30 transition-colors shadow-sm">
+            <details key={i} className="bg-quantum-card border border-quantum-border rounded-2xl group overflow-hidden cursor-pointer hover:border-terracotta/30 transition-colors shadow-sm">
               <summary className="p-6 font-bold text-text-main flex justify-between items-center outline-none">
                 {faq.q}
-                <ChevronRight className="w-5 h-5 text-neon-cyan group-open:rotate-90 transition-transform" />
+                <ChevronRight className="w-5 h-5 text-gold-amber group-open:rotate-90 transition-transform" />
               </summary>
               <div className="px-6 pb-6 text-sm text-text-muted leading-relaxed border-t border-quantum-border pt-4">
                 {faq.a}

@@ -235,8 +235,8 @@ export function Layout() {
 
       {/* Background Effects */}
       <div className="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-[#4e9f3d]/10 blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-[#d4af37]/5 blur-[120px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-terracotta/10 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-gold-amber/5 blur-[120px]" />
       </div>
 
       {/* Cabeçalho Superior Fixo / Sticky Header */}
@@ -277,7 +277,7 @@ export function Layout() {
               className={({ isActive }) =>
                 cn(
                   "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
-                  isActive ? "bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
+                  isActive ? "bg-gold-amber/20 text-gold-amber border border-gold-amber/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
                 )
               }
             >
@@ -288,7 +288,7 @@ export function Layout() {
               className={({ isActive }) =>
                 cn(
                   "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
-                  isActive ? "bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
+                  isActive ? "bg-gold-amber/20 text-gold-amber border border-gold-amber/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
                 )
               }
             >
@@ -299,7 +299,7 @@ export function Layout() {
               className={({ isActive }) =>
                 cn(
                   "px-3 py-1.5 rounded-lg text-xs font-semibold transition-all",
-                  isActive ? "bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
+                  isActive ? "bg-gold-amber/20 text-gold-amber border border-gold-amber/40 shadow-sm" : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
                 )
               }
             >
@@ -336,17 +336,17 @@ export function Layout() {
           <button
             type="button"
             onClick={() => setShowInAppManual(true)}
-            className="flex md:hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 text-neon-cyan text-xs font-semibold cursor-pointer transition-all active:scale-95"
+            className="flex md:hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/30 text-gold-amber text-xs font-semibold cursor-pointer transition-all active:scale-95"
             title="Manual do Aluno"
           >
-            <BookOpen className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
+            <BookOpen className="w-3.5 h-3.5 text-gold-amber shrink-0" />
             <span className="hidden sm:inline">Manual</span>
           </button>
 
           {isMasterAdmin && (
             <NavLink
               to="/app/admin?tab=covers"
-              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-violet-purple/20 hover:bg-violet-purple/30 border border-violet-purple/30 text-violet-purple text-xs font-bold transition-all cursor-pointer shadow-sm"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-terracotta/20 hover:bg-terracotta/30 border border-terracotta/30 text-terracotta text-xs font-bold transition-all cursor-pointer shadow-sm"
               title="Upload e Gestão de Capas dos Vídeos"
             >
               <span>Capas Vídeos</span>
@@ -376,7 +376,7 @@ export function Layout() {
 
       {/* Alerta de Tempo de Demonstração para Visitante */}
       {guestTimer.isGuest && (
-        <div className="bg-gradient-to-r from-violet-purple/20 via-gold-amber/20 to-neon-cyan/20 border-b border-gold-amber/30 px-4 py-2 flex items-center justify-between text-xs text-text-main sticky top-[57px] z-30 backdrop-blur-md">
+        <div className="bg-gradient-to-r from-terracotta/20 via-gold-amber/20 to-gold-amber/20 border-b border-gold-amber/30 px-4 py-2 flex items-center justify-between text-xs text-text-main sticky top-[57px] z-30 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-gold-amber animate-pulse shrink-0" />
             <span className="font-semibold text-gold-amber">Demonstração (Visitante):</span>
@@ -411,7 +411,7 @@ export function Layout() {
       {/* Barra Lateral Escondida (Drawer / Sidebar Retrátil) */}
       <aside
         className={cn(
-          "fixed top-0 left-0 h-screen w-80 max-w-[85vw] bg-quantum-card border-r border-quantum-border z-50 flex flex-col p-6 overflow-y-auto transition-transform duration-300 ease-out shadow-2xl",
+          "fixed top-0 left-0 h-screen w-72 max-w-[85vw] bg-quantum-card border-r border-quantum-border z-50 flex flex-col p-6 overflow-y-auto transition-transform duration-300 ease-out shadow-2xl",
           impersonatedUser && "pt-14",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
@@ -435,7 +435,7 @@ export function Layout() {
         </div>
 
         {/* User Card & Active Plan Badge */}
-        <div className="mb-5 p-4 bg-quantum-bg/90 border border-quantum-border rounded-2xl space-y-3">
+        <div className="mb-5 p-3.5 bg-quantum-bg/90 border border-quantum-border rounded-2xl space-y-3">
           <div>
             <p className="text-[10px] text-text-muted uppercase tracking-wider font-semibold">Conectado como</p>
             <p className="font-bold text-sm text-text-main truncate" title={effectiveUser?.displayName || effectiveUser?.email || 'Aluno'}>
@@ -476,12 +476,12 @@ export function Layout() {
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1.5">
           {isMasterAdmin && (
-            <div className="mb-3 p-3 bg-violet-purple/15 border border-violet-purple/30 rounded-2xl shadow-sm">
+            <div className="mb-3 p-3 bg-terracotta/15 border border-terracotta/30 rounded-2xl shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] uppercase tracking-wider font-extrabold text-violet-purple flex items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-wider font-extrabold text-terracotta flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5 text-gold-amber" /> Acesso Master
                 </span>
-                <span className="text-[9px] bg-violet-purple/20 text-violet-purple border border-violet-purple/40 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[9px] bg-terracotta/20 text-terracotta border border-terracotta/40 px-2 py-0.5 rounded-full font-bold">
                   ACESSO MASTER / Admin
                 </span>
               </div>
@@ -489,7 +489,7 @@ export function Layout() {
                 <NavLink
                   to="/app/admin?tab=covers"
                   onClick={() => setIsSidebarOpen(false)}
-                  className="px-2.5 py-2 bg-violet-purple/20 hover:bg-violet-purple/30 text-violet-purple text-[11px] font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all text-center border border-violet-purple/30"
+                  className="px-2.5 py-2 bg-terracotta/20 hover:bg-terracotta/30 text-terracotta text-[11px] font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all text-center border border-terracotta/30"
                 >
                   <span>Subir Capas</span>
                 </NavLink>
@@ -522,9 +522,9 @@ export function Layout() {
               setIsSidebarOpen(false);
               setShowInAppManual(true);
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 group cursor-pointer text-left mb-4 shadow-sm transition-all"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-soft bg-cyan-soft/10 hover:bg-cyan-soft/20 border border-cyan-soft/30 group cursor-pointer text-left mb-4 shadow-sm transition-all"
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
+            <BookOpen className="w-4 h-4 shrink-0 text-cyan-soft" />
             <span className="truncate">Manual do Aluno</span>
           </button>
 
@@ -570,12 +570,12 @@ export function Layout() {
                   cn(
                     "flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold group",
                     isActive 
-                      ? "bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40 shadow-sm" 
+                      ? "bg-gold-amber/20 text-gold-amber border border-gold-amber/40 shadow-sm" 
                       : "text-text-muted hover:text-text-main hover:bg-quantum-elevated"
                   )
                 }
               >
-                <item.icon className="w-4 h-4 shrink-0 group-hover:text-neon-cyan transition-colors" />
+                <item.icon className="w-4 h-4 shrink-0 group-hover:text-gold-amber transition-colors" />
                 <span className="truncate">{item.label}</span>
               </NavLink>
             );
@@ -654,12 +654,12 @@ export function Layout() {
               </button>
 
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-violet-purple/15 border border-violet-purple/30 flex items-center justify-center text-violet-purple">
+                <div className="w-10 h-10 rounded-xl bg-terracotta/15 border border-terracotta/30 flex items-center justify-center text-terracotta">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-xl font-display font-bold text-text-main">Membros & Auxiliares</h3>
-                  <p className="text-xs text-text-muted">Plano Atual: <strong className="text-neon-cyan">{currentPlan}</strong> ({currentTeamCount}/{teamLimit} membros)</p>
+                  <p className="text-xs text-text-muted">Plano Atual: <strong className="text-gold-amber">{currentPlan}</strong> ({currentTeamCount}/{teamLimit} membros)</p>
                 </div>
               </div>
 
@@ -675,7 +675,7 @@ export function Layout() {
                     placeholder="auxiliar@exemplo.com"
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 font-mono"
+                    className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 font-mono"
                   />
                 </div>
 
@@ -687,7 +687,7 @@ export function Layout() {
                       placeholder="Nome do membro"
                       value={inviteName}
                       onChange={(e) => setInviteName(e.target.value)}
-                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50"
+                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50"
                     />
                   </div>
 
@@ -696,7 +696,7 @@ export function Layout() {
                     <select
                       value={inviteRole}
                       onChange={(e) => setInviteRole(e.target.value as TeamMember['role'])}
-                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50"
+                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-3 py-2 text-xs text-text-main focus:outline-none focus:border-gold-amber/50"
                     >
                       <option value="Auxiliar">Auxiliar</option>
                       <option value="Co-Facilitador">Co-Facilitador</option>
@@ -718,7 +718,7 @@ export function Layout() {
                 <button
                   type="submit"
                   disabled={inviting || currentTeamCount >= teamLimit}
-                  className="w-full py-2.5 bg-gradient-to-r from-violet-purple to-neon-cyan hover:opacity-95 text-white text-xs font-bold rounded-xl transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full py-2.5 bg-gradient-to-r from-terracotta to-gold-amber hover:opacity-95 text-white text-xs font-bold rounded-xl transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center gap-1.5 shadow-sm"
                 >
                   <Plus className="w-4 h-4" />
                   {inviting ? 'Enviando convite...' : 'Enviar Convite'}
@@ -744,7 +744,7 @@ export function Layout() {
                         <p className="text-[11px] text-text-muted font-mono">{m.email}</p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] bg-violet-purple/20 text-violet-purple px-2 py-0.5 rounded-full border border-violet-purple/30 font-bold">
+                        <span className="text-[10px] bg-terracotta/20 text-terracotta px-2 py-0.5 rounded-full border border-terracotta/30 font-bold">
                           {m.role}
                         </span>
                         <button
@@ -812,8 +812,8 @@ export function Layout() {
               </button>
 
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-violet-purple/15 border border-violet-purple/30 flex items-center justify-center text-neon-cyan shrink-0">
-                  <Download className="w-5 h-5 text-neon-cyan" />
+                <div className="w-10 h-10 rounded-xl bg-terracotta/15 border border-terracotta/30 flex items-center justify-center text-gold-amber shrink-0">
+                  <Download className="w-5 h-5 text-gold-amber" />
                 </div>
                 <div>
                   <h3 className="text-lg font-display font-bold text-text-main leading-tight">Central de Recursos & Downloads</h3>
@@ -823,9 +823,9 @@ export function Layout() {
 
               <div className="space-y-4">
                 {/* Manual Card */}
-                <div className="p-4 bg-overlay-soft border border-quantum-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-violet-purple/40 transition-all duration-300">
+                <div className="p-4 bg-overlay-soft border border-quantum-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-terracotta/40 transition-all duration-300">
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-violet-purple/10 border border-violet-purple/20 flex items-center justify-center text-violet-purple mt-0.5 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-terracotta/10 border border-terracotta/20 flex items-center justify-center text-terracotta mt-0.5 shrink-0">
                       <BookOpen className="w-4 h-4" />
                     </div>
                     <div>
@@ -839,7 +839,7 @@ export function Layout() {
                         setShowResourcesModal(false);
                         setShowInAppManual(true);
                       }}
-                      className="px-3 py-2 bg-violet-purple/20 hover:bg-violet-purple/35 text-violet-purple border border-violet-purple/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
+                      className="px-3 py-2 bg-terracotta/20 hover:bg-terracotta/35 text-terracotta border border-terracotta/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       Visualizar
@@ -856,9 +856,9 @@ export function Layout() {
                 </div>
 
                 {/* PWA App Card */}
-                <div className="p-4 bg-overlay-soft border border-quantum-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-neon-cyan/40 transition-all duration-300">
+                <div className="p-4 bg-overlay-soft border border-quantum-border rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-gold-amber/40 transition-all duration-300">
                   <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-neon-cyan/10 border border-neon-cyan/20 flex items-center justify-center text-neon-cyan mt-0.5 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-gold-amber/10 border border-gold-amber/20 flex items-center justify-center text-gold-amber mt-0.5 shrink-0">
                       <Download className="w-4 h-4" />
                     </div>
                     <div>
@@ -871,7 +871,7 @@ export function Layout() {
                       setShowResourcesModal(false);
                       setForcePWAInstall(true);
                     }}
-                    className="px-4 py-2 bg-neon-cyan/20 hover:bg-neon-cyan/30 text-neon-cyan border border-neon-cyan/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95"
+                    className="px-4 py-2 bg-gold-amber/20 hover:bg-gold-amber/30 text-gold-amber border border-gold-amber/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95"
                   >
                     Instalar
                   </button>
@@ -927,7 +927,7 @@ export function Layout() {
                 </button>
                 <div>
                   <h2 className="text-base md:text-lg font-display font-bold text-text-main flex items-center gap-2">
-                    <span className="text-violet-purple">🪷</span> Manual do Aluno — Guia de Uso Oficial
+                    <span className="text-terracotta">🪷</span> Manual do Aluno — Guia de Uso Oficial
                   </h2>
                   <p className="text-[11px] md:text-xs text-text-muted">Manual interativo completo para navegação e rituais quânticos</p>
                 </div>
@@ -964,7 +964,7 @@ export function Layout() {
                       className={cn(
                         "w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-left text-xs font-semibold group border border-transparent cursor-pointer",
                         activeManualSection === sec.id
-                          ? "bg-violet-purple/20 text-violet-purple border-violet-purple/30 shadow-sm font-bold"
+                          ? "bg-terracotta/20 text-terracotta border-terracotta/30 shadow-sm font-bold"
                           : "text-text-muted hover:text-text-main hover:bg-overlay-soft"
                       )}
                     >
@@ -984,7 +984,7 @@ export function Layout() {
                     <select
                       value={activeManualSection}
                       onChange={(e) => setActiveManualSection(e.target.value)}
-                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-4 py-3 text-xs text-text-main focus:outline-none focus:border-violet-purple/50 font-semibold"
+                      className="w-full bg-quantum-card border border-quantum-border rounded-xl px-4 py-3 text-xs text-text-main focus:outline-none focus:border-terracotta/50 font-semibold"
                     >
                       {MANUAL_SECTIONS.map((sec) => (
                         <option key={sec.id} value={sec.id}>
@@ -1029,7 +1029,7 @@ export function Layout() {
                           {nextSec ? (
                             <button
                               onClick={() => setActiveManualSection(nextSec.id)}
-                              className="px-4 py-2.5 bg-violet-purple text-white rounded-xl transition-all hover:opacity-90 cursor-pointer flex items-center gap-1.5 active:scale-95 ml-auto shadow-sm"
+                              className="px-4 py-2.5 bg-terracotta text-white rounded-xl transition-all hover:opacity-90 cursor-pointer flex items-center gap-1.5 active:scale-95 ml-auto shadow-sm"
                             >
                               Próxima Seção
                               <ChevronRight className="w-3.5 h-3.5" />
@@ -1064,17 +1064,17 @@ const MANUAL_SECTIONS = [
     content: (
       <div className="space-y-4">
         <p className="leading-relaxed text-text-main">
-          A <strong className="text-text-main">Egrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong className="text-neon-cyan">ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.
+          A <strong className="text-text-main">Egrégora Lotus</strong> não é apenas um gerenciador de hábitos ou uma plataforma de cursos convencionais. Trata-se de um <strong className="text-gold-amber">ambiente fechado de reprogramação neuro-vibracional</strong>, projetado matematicamente sob os princípios de alinhamento entre <strong>Pensamento (P), Sentimento (S) e Comportamento (C)</strong>.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🌟</span> Propósito do Ecossistema
+          <span className="text-terracotta">🌟</span> Propósito do Ecossistema
         </h4>
         <ul className="list-disc list-inside text-xs text-text-muted space-y-2 pl-2">
           <li><strong className="text-text-main">Coerência Quântica:</strong> Conectar as intenções mentais com as reações fisiológicas corporais, acelerando a transição de frequência da <em>Persona A</em> para a <em>Persona B</em>.</li>
           <li><strong className="text-text-main">Consistência Semanal:</strong> Monitorar as microações que constroem a plasticidade neurológica ao longo de cada ciclo de sete dias.</li>
         </ul>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🔑</span> Primeiro Acesso
+          <span className="text-terracotta">🔑</span> Primeiro Acesso
         </h4>
         <ol className="list-decimal list-inside text-xs text-text-muted space-y-2 pl-2">
           <li>Acesse o endereço web oficial fornecido pela instituição.</li>
@@ -1094,7 +1094,7 @@ const MANUAL_SECTIONS = [
           A face pública da <strong className="text-text-main">Egrégora Lotus</strong> foi estruturada como um convite estético e filosófico para novos visitantes, combinando elegância visual, de alta performance e minimalismo refinado.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">💎</span> O Plano Matriz e Entregáveis
+          <span className="text-terracotta">💎</span> O Plano Matriz e Entregáveis
         </h4>
         <ul className="list-disc list-inside text-xs text-text-muted space-y-2 pl-2">
           <li><strong className="text-text-main">Mapeamento Arquetípico:</strong> Módulos de aprendizado dedicados a identificar crenças raiz e o "Teste do Eco".</li>
@@ -1102,7 +1102,7 @@ const MANUAL_SECTIONS = [
           <li><strong className="text-text-main">Ferramenta Ponto Zero:</strong> Prática de coerência cardíaca em tempo real.</li>
         </ul>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">💬</span> Suporte Via WhatsApp (Público)
+          <span className="text-terracotta">💬</span> Suporte Via WhatsApp (Público)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           No canto inferior direito da Landing Page pública, há um botão flutuante estilizado do WhatsApp que permite tirar dúvidas sobre inscrições com mensagens pré-configuradas de alta conversão.
@@ -1120,20 +1120,20 @@ const MANUAL_SECTIONS = [
           Toda vez que você inicia uma nova sessão na plataforma, ela bloqueia estímulos visuais externos por alguns segundos para criar um <strong className="text-text-main">Ritual de Ancoragem</strong> de altíssima coerência frequencial.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🧘‍♀️</span> A Animação da Flor de Lótus
+          <span className="text-terracotta">🧘‍♀️</span> A Animação da Flor de Lótus
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           A interface renderiza uma animação de pulsação baseada na Geometria Sagrada da Flor de Lótus. Ela expande e contrai em um ritmo de respiração de 4 segundos, preparando o estado fisiológico do aluno.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🔮</span> Frases de Sintonização Ativas
+          <span className="text-terracotta">🔮</span> Frases de Sintonização Ativas
         </h4>
         <p className="text-xs text-text-muted leading-relaxed mb-3">
           Enquanto os dados são carregados do Firestore, o sistema exibe sequencialmente mantras calibradores de foco:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {["Sintonizando campo...", "Calculando matriz de coerência...", "Alinhando frequência...", "Mapeando Identidades...", "Calculando Coerência P+C+S...", "Acessando Portal Quântico..."].map((phrase, i) => (
-            <div key={i} className="bg-overlay-soft border border-quantum-border rounded-xl p-2.5 text-xs text-neon-cyan font-mono text-center">
+            <div key={i} className="bg-overlay-soft border border-quantum-border rounded-xl p-2.5 text-xs text-gold-amber font-mono text-center">
               {phrase}
             </div>
           ))}
@@ -1151,7 +1151,7 @@ const MANUAL_SECTIONS = [
           Ao cruzar o portal, o aluno é recebido por uma interface de alta densidade informativa, projetada sob uma estética com detalhes refinados em ciano neon, dourado nobre e roxo violeta.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🔔</span> O Sininho de Notificações (Gaveta Lateral)
+          <span className="text-terracotta">🔔</span> O Sininho de Notificações (Gaveta Lateral)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           Localizado no cabeçalho superior, ele exibe um contador flutuante vermelho pulsante quando há avisos novos e abre uma <strong>Gaveta Deslizante (Drawer)</strong> elegante com níveis de relevância:
@@ -1159,10 +1159,10 @@ const MANUAL_SECTIONS = [
         <ul className="list-disc list-inside text-xs text-text-muted space-y-1.5 pl-2">
           <li>🔴 <strong className="text-danger-red">Urgente:</strong> Alertas vermelhos piscantes.</li>
           <li>🟡 <strong className="text-gold-amber">Importante:</strong> Avisos dourados de destaque.</li>
-          <li>🔵 <strong className="text-neon-cyan">Normal:</strong> Comunicados gerais do campo.</li>
+          <li>🔵 <strong className="text-gold-amber">Normal:</strong> Comunicados gerais do campo.</li>
         </ul>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">💬</span> Suporte via WhatsApp (Interno para Alunos)
+          <span className="text-terracotta">💬</span> Suporte via WhatsApp (Interno para Alunos)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           Para usuários autenticados, o botão de suporte do WhatsApp envia dados customizados do aluno logado, agilizando o acolhimento terapêutico.
@@ -1177,22 +1177,22 @@ const MANUAL_SECTIONS = [
     content: (
       <div className="space-y-4">
         <p className="leading-relaxed text-text-main">
-          A <strong className="text-text-main">Roda da Vida</strong> é um instrumento matemático de diagnóstico contínuo estruturado em <strong className="text-neon-cyan">8 Dimensões Fundamentais da Existência</strong>.
+          A <strong className="text-text-main">Roda da Vida</strong> é um instrumento matemático de diagnóstico contínuo estruturado em <strong className="text-gold-amber">8 Dimensões Fundamentais da Existência</strong>.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">📊</span> Sliders de Autoavaliação Dinâmica
+          <span className="text-terracotta">📊</span> Sliders de Autoavaliação Dinâmica
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           O aluno ajusta o seu nível de satisfação em cada área de 1 a 10. O gráfico radar se deforma instantaneamente em tempo real usando coordenadas cartesianas geradas dinamicamente.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🎯</span> A Área Pivô
+          <span className="text-terracotta">🎯</span> A Área Pivô
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           A plataforma calcula de forma automatizada qual das 8 áreas possui a menor pontuação. Essa é classificada como a sua <strong className="text-gold-amber">Área Pivô</strong> — a dimensão que, se alavancada, trará o maior impacto de arrasto positivo para todas as outras.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">💾</span> Microação de Identidade Semanal (Persistência Firestore)
+          <span className="text-terracotta">💾</span> Microação de Identidade Semanal (Persistência Firestore)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           Abaixo do gráfico, o aluno deve redigir uma ação curta, pragmática e realizável para a semana, focada em restaurar o equilíbrio da sua Área Pivô, a qual é salva no Firestore com persistência garantida.
@@ -1210,7 +1210,7 @@ const MANUAL_SECTIONS = [
           A neuroplasticidade exige conceitos claros e pílulas de conhecimento práticas. O ecossistema organiza as aulas em tópicos objetivos, com duração sugerida de <strong className="text-text-main">5 a 7 minutos</strong>.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">📺</span> VideoModal (Reprodutor Integrado)
+          <span className="text-terracotta">📺</span> VideoModal (Reprodutor Integrado)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           Para evitar distrações externas de redes sociais ou outras abas, ao clicar no botão de play de uma aula, um modal flutuante de cinema escurece o fundo e exibe o vídeo em alta definição com suporte nativo para YouTube, Vimeo e Eduzz.
@@ -1228,7 +1228,7 @@ const MANUAL_SECTIONS = [
           Caso o aluno entre em uma crise de estresse, ansiedade ou sinta a reativação intensa da <em>Persona A</em>, o botão vermelho <strong className="text-danger-red">"Ponto Zero"</strong> está estrategicamente posicionado no painel para ancoragem biológica imediata.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">🫁</span> O Protocolo de Respiração Quadrada (4-4-4-4)
+          <span className="text-terracotta">🫁</span> O Protocolo de Respiração Quadrada (4-4-4-4)
         </h4>
         <div className="bg-overlay-soft border border-quantum-border rounded-2xl p-4 text-xs text-text-muted space-y-2">
           <p><strong className="text-text-main">1. Inspirar:</strong> Encher os pulmões de forma consciente por 4 segundos.</p>
@@ -1249,7 +1249,7 @@ const MANUAL_SECTIONS = [
           Os administradores master e facilitadores credenciados possuem acesso a uma central de controle de alta fidelidade e privilégios de impersonação de alunos.
         </p>
         <h4 className="text-sm font-semibold text-text-main mt-4 mb-2 flex items-center gap-1.5">
-          <span className="text-violet-purple">📢</span> Envio de Avisos em Massa (Push Broadcast)
+          <span className="text-terracotta">📢</span> Envio de Avisos em Massa (Push Broadcast)
         </h4>
         <p className="text-xs text-text-muted leading-relaxed">
           A área administrativa permite a criação de avisos que são persistidos instantaneamente na base de dados Firestore e propagados por meio de notificações push em tempo real para os alunos.

@@ -29,7 +29,7 @@ export default function BackButton({ to, onBack, label = 'Voltar', className }: 
       onClick={handleClick}
       aria-label={label}
       className={cn(
-        'inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted hover:text-neon-cyan transition-colors px-3 py-1.5 rounded-lg border border-transparent hover:border-neon-cyan/30 hover:bg-neon-cyan/5 mb-4 cursor-pointer',
+        'inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-muted hover:text-gold-amber transition-colors px-3 py-1.5 rounded-lg border border-transparent hover:border-gold-amber/30 hover:bg-gold-amber/5 mb-4 cursor-pointer',
         className
       )}
     >

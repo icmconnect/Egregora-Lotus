@@ -97,7 +97,7 @@ export function NotificationBell() {
         className="relative p-2 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/10 cursor-pointer flex items-center justify-center"
         title="Central de Avisos e Notificações"
       >
-        <Bell className="w-4 h-4 text-neon-cyan" />
+        <Bell className="w-4 h-4 text-gold-amber" />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white font-extrabold text-[10px] rounded-full flex items-center justify-center animate-bounce shadow-[0_0_10px_rgba(239,68,68,0.8)]">
             {unreadCount}
@@ -111,7 +111,7 @@ export function NotificationBell() {
           <div className="bg-quantum-card border border-quantum-border w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 relative mt-12 md:mt-2">
             <div className="flex items-center justify-between pb-3 border-b border-quantum-border">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-neon-cyan" />
+                <Megaphone className="w-4 h-4 text-gold-amber" />
                 <h3 className="text-sm font-display font-bold text-text-main">Central de Avisos</h3>
               </div>
               <button
@@ -132,7 +132,7 @@ export function NotificationBell() {
                 broadcasts.map((b) => (
                   <div
                     key={b.id}
-                    className="p-3.5 bg-quantum-card border border-quantum-border rounded-2xl space-y-1.5 hover:border-neon-cyan/30 shadow-sm transition-all"
+                    className="p-3.5 bg-quantum-card border border-quantum-border rounded-2xl space-y-1.5 hover:border-gold-amber/30 shadow-sm transition-all"
                   >
                     <div className="flex items-center gap-2">
                       <span className={`w-2 h-2 rounded-full ${

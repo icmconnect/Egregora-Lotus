@@ -1,5 +1,52 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════
+   TEMA DARK — WARM PREMIUM (ALQUÍMICO)
+   ═══════════════════════════════════════════════ */
+:root {
+  color-scheme: dark;
+  --bg-primary: #0a1410;
+  --bg-card: #101c18;
+  --bg-elevated: #16241f;
+  --border-default: rgba(212, 175, 55, 0.12);
+  --text-primary: #f4f1e8;
+  --text-secondary: #a8a090;
+  --accent-gold: #d4af37;
+  --accent-terracotta: #c2703d;
+  --accent-cyan-soft: #7ec9c0;
+  --accent-danger: #c73e3e;
+  --accent-success: #6fa86f;
+  
+  --overlay-soft: rgba(255, 255, 255, 0.05);
+  --overlay-medium: rgba(255, 255, 255, 0.10);
+  --overlay-strong: rgba(0, 0, 0, 0.75);
+}
+
+/* ═══════════════════════════════════════════════
+   TEMA LIGHT — WARM PREMIUM
+   ═══════════════════════════════════════════════ */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f4efe3;
+  --bg-card: #ffffff;
+  --bg-elevated: #ebe4d3;
+  --border-default: rgba(139, 105, 20, 0.15);
+  --text-primary: #1a1410;
+  --text-secondary: #5c5347;
+  --accent-gold: #8a6b1f;
+  --accent-terracotta: #a8542a;
+  --accent-cyan-soft: #4a8a82;
+  --accent-danger: #b82525;
+  --accent-success: #4f7a4f;
+  
+  --overlay-soft: rgba(0, 0, 0, 0.04);
+  --overlay-medium: rgba(0, 0, 0, 0.08);
+  --overlay-strong: rgba(0, 0, 0, 0.40);
+}
+
+/* ═══════════════════════════════════════════════
+   MAPEAMENTO TAILWIND
+   ═══════════════════════════════════════════════ */
 @theme inline {
   --color-quantum-bg: var(--bg-primary);
   --color-quantum-card: var(--bg-card);
@@ -7,19 +54,28 @@
   --color-quantum-border: var(--border-default);
   --color-text-main: var(--text-primary);
   --color-text-muted: var(--text-secondary);
-  --color-neon-cyan: var(--accent-cyan);
   --color-gold-amber: var(--accent-gold);
-  --color-violet-purple: var(--accent-violet);
+  --color-terracotta: var(--accent-terracotta);
+  --color-cyan-soft: var(--accent-cyan-soft);
   --color-danger-red: var(--accent-danger);
   --color-success-green: var(--accent-success);
+  
+  --color-overlay-soft: var(--overlay-soft);
+  --color-overlay-medium: var(--overlay-medium);
+  --color-overlay-strong: var(--overlay-strong);
+
+  /* Retrocompatibilidade */
+  --color-neon-cyan: var(--accent-gold);
+  --color-violet-purple: var(--accent-terracotta);
 }
 
+/* Prevenção de overflow horizontal */
 html, body {
+  max-width: 100%;
+  overflow-x: clip;
+  min-height: 100vh;
   margin: 0;
   padding: 0;
-  min-height: 100vh;
-  overflow-x: hidden;
-  overflow-y: auto;
   font-size: 16px;
 }
 
@@ -29,32 +85,7 @@ html, body {
   flex-direction: column;
 }
 
-:root {
-  color-scheme: dark;
-  --bg-primary: #0a0a0f;
-  --bg-card: #12121a;
-  --bg-elevated: #1a1a24;
-  --border-default: rgba(255, 255, 255, 0.08);
-  --text-primary: #ffffff;
-  --text-secondary: #9ca3af;
-  --accent-cyan: #00e5ff;
-  --accent-gold: #d4af37;
-  --accent-violet: #8b5cf6;
-  --accent-danger: #ef4444;
-  --accent-success: #10b981;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg-primary: #ebe6dc;
-  --bg-card: #ffffff;
-  --bg-elevated: #f5f0e6;
-  --border-default: rgba(0, 0, 0, 0.10);
-  --text-primary: #14110d;
-  --text-secondary: #5c5347;
-  --accent-cyan: #006b7a;
-  --accent-gold: #7a5a10;
-  --accent-violet: #4d2f96;
-  --accent-danger: #b82525;
-  --accent-success: #166534;
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }

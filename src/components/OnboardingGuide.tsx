@@ -163,7 +163,7 @@ export default function OnboardingGuide() {
                 <button
                   type="button"
                   onClick={() => setShowVideoConfig(true)}
-                  className="text-[11px] font-bold text-neon-cyan hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-gold-amber hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <LinkIcon className="w-3 h-3" />
                   Hospedar / Alterar Vídeo
@@ -172,7 +172,7 @@ export default function OnboardingGuide() {
             ) : (
               <form onSubmit={handleSaveVideoUrl} className="p-3 bg-black/40 border border-white/10 rounded-xl space-y-2 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs text-white">
-                  <span className="font-bold flex items-center gap-1.5 text-neon-cyan">
+                  <span className="font-bold flex items-center gap-1.5 text-gold-amber">
                     <Video className="w-3.5 h-3.5" />
                     Link do Vídeo do YouTube
                   </span>
@@ -190,11 +190,11 @@ export default function OnboardingGuide() {
                     placeholder="https://www.youtube.com/watch?v=... ou https://youtu.be/..."
                     value={tempVideoUrl}
                     onChange={(e) => setTempVideoUrl(e.target.value)}
-                    className="flex-1 bg-black/60 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-neon-cyan/50 font-mono"
+                    className="flex-1 bg-black/60 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-gold-amber/50 font-mono"
                   />
                   <button
                     type="submit"
-                    className="px-3 py-1.5 bg-neon-cyan text-black hover:bg-neon-cyan/90 font-bold rounded-lg text-xs flex items-center gap-1 transition-all cursor-pointer"
+                    className="px-3 py-1.5 bg-gold-amber text-black hover:bg-gold-amber/90 font-bold rounded-lg text-xs flex items-center gap-1 transition-all cursor-pointer"
                   >
                     {savedUrlMsg ? <Check className="w-3.5 h-3.5" /> : 'Salvar'}
                   </button>
@@ -207,7 +207,7 @@ export default function OnboardingGuide() {
           {/* Modules Overview */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
             <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-neon-cyan text-xs font-bold">
+              <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
                 <BrainCircuit className="w-3.5 h-3.5" />
                 <span>Módulo 1: Desbloqueio Biológico</span>
               </div>
@@ -217,7 +217,7 @@ export default function OnboardingGuide() {
             </div>
 
             <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-violet-purple text-xs font-bold">
+              <div className="flex items-center gap-2 mb-1 text-terracotta text-xs font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Módulo 2: Reconfiguração do Campo</span>
               </div>
@@ -322,7 +322,7 @@ export default function OnboardingGuide() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span>{vice}</span>
-                  {selectedVices.includes(vice) && <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0" />}
+                  {selectedVices.includes(vice) && <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0" />}
                 </div>
               </button>
             ))}
@@ -342,13 +342,13 @@ export default function OnboardingGuide() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-quantum-bg/85 backdrop-blur-md">
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
-          className="bg-quantum-card border border-quantum-border rounded-3xl p-6 max-w-2xl w-full shadow-2xl flex flex-col relative"
-          style={{ maxHeight: '90vh' }}
+          className="bg-quantum-card border border-quantum-border rounded-3xl p-5 max-w-2xl w-full shadow-2xl flex flex-col relative"
+          style={{ maxHeight: '85vh' }}
         >
           {/* Close Button */}
           <button
@@ -364,11 +364,11 @@ export default function OnboardingGuide() {
           {/* Stepper Header fixo no topo */}
           <div className="pb-4 border-b border-quantum-border shrink-0 pr-10">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-neon-cyan bg-neon-cyan/10 px-2.5 py-0.5 rounded-full border border-neon-cyan/30">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-gold-amber bg-gold-amber/10 px-2.5 py-0.5 rounded-full border border-gold-amber/30">
                 Passo {currentStep + 1} de {steps.length}
               </span>
             </div>
-            <h2 className="text-xl md:text-2xl font-display font-bold text-white">{current.title}</h2>
+            <h2 className="text-xl md:text-2xl font-display font-bold text-text-main">{current.title}</h2>
             <p className="text-xs text-text-muted mt-0.5">{current.subtitle}</p>
 
             {/* Progress dots */}
@@ -378,10 +378,10 @@ export default function OnboardingGuide() {
                   key={idx}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     idx === currentStep 
-                      ? 'w-8 bg-neon-cyan' 
+                      ? 'w-8 bg-gold-amber' 
                       : idx < currentStep 
-                      ? 'w-4 bg-white/40' 
-                      : 'w-2 bg-white/10'
+                      ? 'w-4 bg-overlay-medium' 
+                      : 'w-2 bg-overlay-soft'
                   }`}
                 />
               ))}
@@ -398,7 +398,7 @@ export default function OnboardingGuide() {
             <button
               type="button"
               onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))}
-              className={`px-4 py-2 text-xs font-bold transition-all ${currentStep === 0 ? 'opacity-0 pointer-events-none' : 'text-text-muted hover:text-white'}`}
+              className={`px-4 py-2 text-xs font-bold transition-all ${currentStep === 0 ? 'opacity-0 pointer-events-none' : 'text-text-muted hover:text-text-main'}`}
             >
               Voltar
             </button>
@@ -407,7 +407,7 @@ export default function OnboardingGuide() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(prev => Math.min(steps.length - 1, prev + 1))}
-                className="px-6 py-2.5 bg-gradient-to-r from-violet-purple to-neon-cyan hover:opacity-95 text-white font-bold rounded-xl text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                className="px-5 py-2.5 bg-gradient-to-r from-terracotta to-gold-amber hover:opacity-95 text-quantum-bg font-bold rounded-xl text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg"
               >
                 <span>Continuar</span>
                 <ArrowRight className="w-4 h-4" />
@@ -417,10 +417,10 @@ export default function OnboardingGuide() {
                 type="button"
                 onClick={handleComplete}
                 disabled={selectedVices.length === 0}
-                className={`px-6 py-2.5 font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-lg ${
+                className={`px-5 py-2.5 font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-lg ${
                   selectedVices.length > 0 
-                    ? 'bg-gradient-to-r from-neon-cyan to-emerald-400 text-black hover:opacity-95 cursor-pointer' 
-                    : 'bg-white/10 text-white/40 cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-gold-amber to-success-green text-quantum-bg hover:opacity-95 cursor-pointer' 
+                    : 'bg-overlay-soft text-text-muted cursor-not-allowed'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />

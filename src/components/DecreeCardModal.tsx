@@ -206,7 +206,7 @@ export default function DecreeCardModal({ decreeText, coherenceScore, isOpen, on
 
         <div className="text-center space-y-1">
           <h3 className="text-xl font-display font-bold text-text-main flex items-center justify-center gap-2">
-            <ImageIcon className="w-5 h-5 text-neon-cyan" />
+            <ImageIcon className="w-5 h-5 text-gold-amber" />
             <span>Card do Decreto Diário</span>
           </h3>
           <p className="text-xs text-text-muted">

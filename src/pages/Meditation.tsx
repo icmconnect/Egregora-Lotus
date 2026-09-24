@@ -18,7 +18,7 @@ export default function Meditation() {
         </h1>
         <p className="text-text-muted text-sm md:text-base max-w-2xl">
           Sintonize sua frequência vibracional e ancore a identidade da Persona B através de meditações profundas de reprogramação neurológica. 
-          <span className="block mt-2 text-xs text-neon-cyan/80 font-medium bg-overlay-soft p-2 rounded-lg border border-quantum-border">Nota: Utilizamos frequências Solfeggio de alta precisão para sincronização hemisférica.</span>
+          <span className="block mt-2 text-xs text-gold-amber/80 font-medium bg-overlay-soft p-2 rounded-lg border border-quantum-border">Nota: Utilizamos frequências Solfeggio de alta precisão para sincronização hemisférica.</span>
         </p>
       </header>
 

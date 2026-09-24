@@ -79,7 +79,7 @@ export default function BeliefMatrixGraph() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <h3 className="text-lg md:text-xl font-display font-bold text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-neon-cyan" />
+            <Layers className="w-5 h-5 text-gold-amber" />
             <span>Matriz Visual do Grafo de Crenças Quânticas</span>
           </h3>
           <p className="text-xs text-text-muted mt-0.5">
@@ -95,7 +95,7 @@ export default function BeliefMatrixGraph() {
               onClick={() => setFilterStatus(status)}
               className={`px-2.5 py-1 rounded-lg font-semibold uppercase tracking-wider text-[10px] transition-all cursor-pointer ${
                 filterStatus === status
-                  ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40 shadow-sm'
+                  ? 'bg-gold-amber/20 text-gold-amber border border-gold-amber/40 shadow-sm'
                   : 'text-text-muted hover:text-white'
               }`}
             >
@@ -165,7 +165,7 @@ export default function BeliefMatrixGraph() {
                   </span>
                 </div>
                 <p className="text-[11px] text-white/80">{node.description}</p>
-                <div className="mt-2 text-[10px] text-neon-cyan font-semibold flex items-center gap-1">
+                <div className="mt-2 text-[10px] text-gold-amber font-semibold flex items-center gap-1">
                   <RefreshCw className="w-3 h-3 animate-spin" />
                   <span>Transmutação de Frequência</span>
                 </div>
@@ -175,7 +175,7 @@ export default function BeliefMatrixGraph() {
 
           {/* Column 3: Persona B (Luz / Ancoradas) */}
           <div className="space-y-3">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-neon-cyan flex items-center gap-1.5 px-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-gold-amber flex items-center gap-1.5 px-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Comandos da Persona B (Luz)</span>
             </div>
@@ -216,7 +216,7 @@ export default function BeliefMatrixGraph() {
             <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
               selectedNode.type === 'personaA' ? 'bg-red-500/20 text-red-300 border border-red-500/30' :
               selectedNode.type === 'trigger' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' :
-              'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30'
+              'bg-gold-amber/20 text-gold-amber border border-gold-amber/30'
             }`}>
               {selectedNode.type === 'personaA' ? 'Sombra (Persona A)' : selectedNode.type === 'trigger' ? 'Ponto de Transmutação' : 'Matriz Elevada (Persona B)'}
             </span>
@@ -232,7 +232,7 @@ export default function BeliefMatrixGraph() {
 
           {selectedNode.counterCommand && (
             <div className="p-3 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border border-cyan-500/30 rounded-xl space-y-1">
-              <span className="text-[10px] font-bold text-neon-cyan uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-gold-amber uppercase tracking-wider block">
                 ⚡ Decreto de Contra-Ataque Quântico:
               </span>
               <p className="text-xs font-semibold text-white italic">

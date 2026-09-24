@@ -45,7 +45,7 @@ export function PortalLoader({ onComplete }: PortalLoaderProps) {
           opacity: [0.3, 0.6, 0.3]
         }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute w-64 h-64 rounded-full bg-neon-cyan/20 blur-[100px]"
+        className="absolute w-64 h-64 rounded-full bg-gold-amber/20 blur-[100px]"
       />
 
       <motion.div
@@ -66,7 +66,7 @@ export function PortalLoader({ onComplete }: PortalLoaderProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.3 }}
-            className="text-neon-cyan font-medium text-sm tracking-widest uppercase"
+            className="text-gold-amber font-medium text-sm tracking-widest uppercase"
           >
             {phrases[phraseIndex]}
           </motion.p>
@@ -79,7 +79,7 @@ export function PortalLoader({ onComplete }: PortalLoaderProps) {
           initial={{ width: "0%" }}
           animate={{ width: "100%" }}
           transition={{ duration: 3.2, ease: "easeInOut" }}
-          className="h-full bg-gradient-to-r from-violet-purple to-neon-cyan"
+          className="h-full bg-gradient-to-r from-terracotta to-gold-amber"
         />
       </div>
     </motion.div>

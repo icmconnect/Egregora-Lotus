@@ -86,15 +86,15 @@ export default function LifeWheel() {
 
   return (
     <div className="bg-quantum-card border border-quantum-border rounded-3xl p-6 relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--color-neon-cyan)]/5 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-purple/5 rounded-full blur-[80px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-64 h-64 bg-gold-amber/5 rounded-full blur-[80px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-64 h-64 bg-terracotta/5 rounded-full blur-[80px] pointer-events-none" />
       
       <div className="flex flex-col md:flex-row items-center gap-2 mb-8 relative z-10">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-purple/20 to-[var(--color-neon-cyan)]/20 flex items-center justify-center border border-[var(--color-neon-cyan)]/30 text-[var(--color-neon-cyan)] shrink-0 shadow-[0_0_15px_rgba(0,242,254,0.2)]">
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-terracotta/20 to-gold-amber/20 flex items-center justify-center border border-gold-amber/30 text-gold-amber shrink-0 shadow-[0_0_15px_rgba(212,175,55,0.2)]">
           <Target className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-xl font-display font-bold text-white">Matriz da Vida Interativa</h2>
+          <h2 className="text-xl font-display font-bold text-text-main">Matriz da Vida Interativa</h2>
           <p className="text-sm text-text-muted">Autoavaliação frequencial das 12 áreas fundamentais</p>
         </div>
       </div>
@@ -109,15 +109,15 @@ export default function LifeWheel() {
               <PolarRadiusAxis angle={30} domain={[0, 10]} tick={false} axisLine={false} />
               <Tooltip 
                 contentStyle={{ backgroundColor: 'var(--color-quantum-card)', borderColor: 'var(--color-quantum-border)', borderRadius: '12px', fontSize: '12px' }}
-                itemStyle={{ color: 'var(--color-neon-cyan)' }}
+                itemStyle={{ color: 'var(--color-cyan-soft)' }}
               />
               <Radar
                 name="Sintonia"
                 dataKey="value"
-                stroke="var(--color-neon-cyan)"
+                stroke="var(--color-cyan-soft)"
                 strokeWidth={2}
-                fill="var(--color-neon-cyan)"
-                fillOpacity={0.15}
+                fill="var(--color-cyan-soft)"
+                fillOpacity={0.2}
                 isAnimationActive={true}
               />
             </RadarChart>
@@ -145,7 +145,7 @@ export default function LifeWheel() {
                     onChange={(e) => handleScoreChange(cat, parseInt(e.target.value))}
                     className="w-full h-1.5 rounded-lg appearance-none cursor-pointer bg-overlay-medium"
                     style={{
-                      background: `linear-gradient(to right, var(--color-neon-cyan) 0%, var(--color-neon-cyan) ${scores[cat] * 10}%, var(--color-overlay-medium) ${scores[cat] * 10}%, var(--color-overlay-medium) 100%)`
+                      background: `linear-gradient(to right, var(--color-cyan-soft) 0%, var(--color-cyan-soft) ${scores[cat] * 10}%, var(--color-overlay-medium) ${scores[cat] * 10}%, var(--color-overlay-medium) 100%)`
                     }}
                   />
                 </div>
@@ -160,7 +160,7 @@ export default function LifeWheel() {
               className={`w-full py-4 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-sm shadow-lg cursor-pointer ${
                 isSaved 
                 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'bg-gradient-to-r from-violet-purple to-[var(--color-neon-cyan)] text-white border border-transparent'
+                : 'bg-gradient-to-r from-terracotta to-[var(--color-gold-amber)] text-white border border-transparent'
               }`}
             >
               <Save className="w-5 h-5" />

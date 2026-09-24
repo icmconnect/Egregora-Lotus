@@ -39,12 +39,12 @@ export default function QuantumPortalLoader({ onComplete }: QuantumPortalLoaderP
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
-      className="fixed inset-0 z-[1000] bg-[#070510] flex flex-col items-center justify-center overflow-hidden"
+      className="fixed inset-0 z-[1000] bg-quantum-bg flex flex-col items-center justify-center overflow-hidden"
     >
       {/* Deep Space Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] max-w-[800px] rounded-full bg-violet-purple/10 blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] max-w-[400px] rounded-full bg-neon-cyan/20 blur-[100px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] max-w-[800px] rounded-full bg-terracotta/10 blur-[120px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[40vw] h-[40vw] max-w-[400px] rounded-full bg-gold-amber/20 blur-[100px]" />
       </div>
 
       {/* Floating Particles (CSS) */}
@@ -102,7 +102,7 @@ export default function QuantumPortalLoader({ onComplete }: QuantumPortalLoaderP
             initial={{ width: 0 }}
             animate={{ width: '100%' }}
             transition={{ duration: 2.3, ease: "easeInOut" }}
-            className="absolute top-0 left-0 bottom-0 bg-gradient-to-r from-violet-purple to-neon-cyan"
+            className="absolute top-0 left-0 bottom-0 bg-gradient-to-r from-terracotta to-gold-amber"
           />
         </div>
       </div>

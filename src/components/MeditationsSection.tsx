@@ -148,14 +148,14 @@ export default function MeditationsSection() {
           <div
             key={med.id}
             onClick={() => setActive(med)}
-            className="bg-quantum-card border border-quantum-border rounded-3xl p-5 hover:border-neon-cyan/50 transition-all cursor-pointer group shadow-lg"
+            className="bg-quantum-card border border-quantum-border rounded-3xl p-5 hover:border-gold-amber/50 transition-all cursor-pointer group shadow-lg"
           >
             <div className="relative aspect-video rounded-2xl overflow-hidden mb-4 bg-gradient-to-br from-quantum-bg via-quantum-card to-quantum-bg border border-quantum-border">
-              <div className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-neon-cyan text-quantum-bg font-bold text-xs flex items-center justify-center shadow-lg">
+              <div className="absolute top-3 left-3 z-20 w-8 h-8 rounded-full bg-gold-amber text-quantum-bg font-bold text-xs flex items-center justify-center shadow-lg">
                 {med.number}
               </div>
               <div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-[11px] font-mono text-white/90 border border-white/10 flex items-center gap-1">
-                <Headphones className="w-3 h-3 text-neon-cyan" />
+                <Headphones className="w-3 h-3 text-gold-amber" />
                 <span>{med.duration}</span>
               </div>
 
@@ -163,17 +163,17 @@ export default function MeditationsSection() {
                 <img src={customCovers[med.filename]} alt={med.shortTitle} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Headphones className="w-16 h-16 text-neon-cyan/30" />
+                  <Headphones className="w-16 h-16 text-gold-amber/30" />
                 </div>
               )}
 
               <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                <div className="w-12 h-12 rounded-full bg-neon-cyan/90 group-hover:bg-neon-cyan text-quantum-bg flex items-center justify-center shadow-xl group-hover:scale-110 transition-all">
+                <div className="w-12 h-12 rounded-full bg-gold-amber/90 group-hover:bg-gold-amber text-quantum-bg flex items-center justify-center shadow-xl group-hover:scale-110 transition-all">
                   <PlayCircle className="w-7 h-7 fill-current" />
                 </div>
               </div>
             </div>
-            <h3 className="text-base font-bold text-text-main group-hover:text-neon-cyan transition-colors leading-snug">
+            <h3 className="text-base font-bold text-text-main group-hover:text-gold-amber transition-colors leading-snug">
               {med.shortTitle}
             </h3>
           </div>
@@ -188,7 +188,7 @@ export default function MeditationsSection() {
                 {customCovers[active.filename] ? (
                   <img src={customCovers[active.filename]} alt={active.shortTitle} className="w-full h-full object-cover rounded-xl" />
                 ) : (
-                  <Headphones className="w-6 h-6 text-neon-cyan" />
+                  <Headphones className="w-6 h-6 text-gold-amber" />
                 )}
               </div>
               <div className="flex-1 min-w-0">

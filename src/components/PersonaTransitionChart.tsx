@@ -68,7 +68,7 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-quantum-border pb-4">
         <div>
           <h4 className="text-base font-display font-bold text-text-main flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-neon-cyan" />
+            <TrendingUp className="w-4 h-4 text-cyan-soft" />
             <span>{title}</span>
           </h4>
           <p className="text-xs text-text-muted mt-0.5">{subtitle}</p>
@@ -76,14 +76,14 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
 
         {/* Current Metrics Pills */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="bg-neon-cyan/10 border border-neon-cyan/30 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-neon-cyan" />
+          <div className="bg-cyan-soft/10 border border-cyan-soft/30 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-cyan-soft" />
             <span className="text-text-muted">Alinhamento Persona B:</span>
-            <strong className="text-neon-cyan font-mono">{currentAlignment}%</strong>
+            <strong className="text-cyan-soft font-mono">{currentAlignment}%</strong>
           </div>
 
           {inactivity.hasInactivityAlert && (
-            <div className="bg-amber-500/15 border border-amber-500/40 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5 text-gold-amber animate-pulse">
+            <div className="bg-gold-amber/15 border border-gold-amber/40 px-3 py-1 rounded-xl text-xs flex items-center gap-1.5 text-gold-amber animate-pulse">
               <AlertTriangle className="w-3.5 h-3.5 text-gold-amber" />
               <span>Inativo há {inactivity.daysInactive}d (-{inactivity.decayPercent}%)</span>
             </div>
@@ -104,17 +104,17 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorAlignment" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#00f2ff" stopOpacity={0.5} />
-                  <stop offset="95%" stopColor="#bc13fe" stopOpacity={0.05} />
+                  <stop offset="5%" stopColor="var(--color-cyan-soft)" stopOpacity={0.5} />
+                  <stop offset="95%" stopColor="var(--color-terracotta)" stopOpacity={0.05} />
                 </linearGradient>
                 <linearGradient id="colorCoherence" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#bc13fe" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#bc13fe" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--color-terracotta)" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="var(--color-terracotta)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
 
-              <XAxis dataKey="dateFormatted" stroke="#88888880" fontSize={11} tickLine={false} />
-              <YAxis domain={[0, 100]} stroke="#88888880" fontSize={11} tickLine={false} unit="%" />
+              <XAxis dataKey="dateFormatted" stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} />
+              <YAxis domain={[0, 100]} stroke="currentColor" className="text-text-muted/60" fontSize={11} tickLine={false} unit="%" />
 
               <Tooltip
                 content={({ active, payload }) => {
@@ -123,10 +123,10 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
                     return (
                       <div className="bg-quantum-card border border-quantum-border p-3 rounded-xl text-xs space-y-1 shadow-xl">
                         <p className="font-bold text-text-main border-b border-quantum-border pb-1 mb-1">{data.dateFormatted}</p>
-                        <p className="text-neon-cyan">
+                        <p className="text-cyan-soft">
                           ⚡ Alinhamento Persona B: <strong>{data.personaBAlignment}%</strong>
                         </p>
-                        <p className="text-violet-purple">
+                        <p className="text-terracotta">
                           📊 Coerência Diária: <strong>{data.coherence}%</strong>
                         </p>
                         {data.id === 'inactivity-decay' && (
@@ -142,14 +142,14 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
               />
 
               {/* Threshold Zones */}
-              <ReferenceLine y={35} stroke="#ef444460" strokeDasharray="3 3" label={{ value: 'Persona A (Apego)', fill: '#ef444490', fontSize: 10, position: 'insideBottomLeft' }} />
-              <ReferenceLine y={70} stroke="#10b98160" strokeDasharray="3 3" label={{ value: 'Persona B (Ancorada)', fill: '#10b98190', fontSize: 10, position: 'insideTopLeft' }} />
+              <ReferenceLine y={35} stroke="var(--color-danger-red)" strokeDasharray="3 3" label={{ value: 'Persona A (Apego)', fill: 'var(--color-danger-red)', fontSize: 10, position: 'insideBottomLeft' }} />
+              <ReferenceLine y={70} stroke="var(--color-success-green)" strokeDasharray="3 3" label={{ value: 'Persona B (Ancorada)', fill: 'var(--color-success-green)', fontSize: 10, position: 'insideTopLeft' }} />
 
               <Area
                 type="monotone"
                 dataKey="personaBAlignment"
                 name="Alinhamento Persona B"
-                stroke="#00f2ff"
+                stroke="var(--color-cyan-soft)"
                 strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorAlignment)"
@@ -158,7 +158,7 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
                 type="monotone"
                 dataKey="coherence"
                 name="Coerência Diária"
-                stroke="#bc13fe"
+                stroke="var(--color-terracotta)"
                 strokeWidth={1.5}
                 fillOpacity={0.3}
                 fill="url(#colorCoherence)"
@@ -174,7 +174,7 @@ export const PersonaTransitionChart: React.FC<PersonaTransitionChartProps> = ({
           <strong className="block font-bold">0% - 35%</strong>
           <span>Persona A (Apego/Velho Eu)</span>
         </div>
-        <div className="p-2 bg-violet-purple/10 border border-violet-purple/20 rounded-xl text-violet-purple">
+        <div className="p-2 bg-terracotta/10 border border-terracotta/20 rounded-xl text-terracotta">
           <strong className="block font-bold">35% - 70%</strong>
           <span>Salto / Transição Frequencial</span>
         </div>

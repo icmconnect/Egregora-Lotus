@@ -32,7 +32,7 @@ function ModuleRoute({ children, requiredModule }: { children: React.ReactNode; 
   const { userProfile, loading } = useAppContext();
 
   if (loading) {
-    return <div className="min-h-screen bg-quantum-bg flex items-center justify-center text-neon-cyan">Carregando...</div>;
+    return <div className="min-h-screen bg-quantum-bg flex items-center justify-center text-gold-amber">Carregando...</div>;
   }
 
   const currentLevel = userProfile?.unlockedModule || 1;
@@ -48,7 +48,7 @@ function IdentityRoute({ children }: { children: React.ReactNode }) {
   const { userProfile, loading } = useAppContext();
 
   if (loading) {
-    return <div className="min-h-screen bg-quantum-bg flex items-center justify-center text-neon-cyan">Carregando...</div>;
+    return <div className="min-h-screen bg-quantum-bg flex items-center justify-center text-gold-amber">Carregando...</div>;
   }
 
   const currentLevel = userProfile?.unlockedModule || 1;

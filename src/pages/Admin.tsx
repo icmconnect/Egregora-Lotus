@@ -383,7 +383,7 @@ Egrégora Lotus - Gestão Frequencial`;
             navigator.clipboard.writeText(emails);
             alert('Emails dos usuários copiados para a área de transferência!');
           }}
-          className="self-start md:self-auto flex items-center gap-2 bg-gradient-to-r from-violet-purple/30 to-neon-cyan/30 hover:from-violet-purple/40 hover:to-neon-cyan/40 border border-neon-cyan/40 text-neon-cyan text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-neon-cyan/10"
+          className="self-start md:self-auto flex items-center gap-2 bg-gradient-to-r from-terracotta/30 to-gold-amber/30 hover:from-terracotta/40 hover:to-gold-amber/40 border border-gold-amber/40 text-gold-amber text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-gold-amber/10"
         >
           <Copy className="w-4 h-4" />
           Copiar E-mails ({users.length})
@@ -403,7 +403,7 @@ Egrégora Lotus - Gestão Frequencial`;
           onClick={() => setActiveTab('users')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'users'
-              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow-lg shadow-terracotta/20'
               : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
@@ -415,11 +415,11 @@ Egrégora Lotus - Gestão Frequencial`;
           onClick={() => setActiveTab('broadcast')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'broadcast'
-              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow-lg shadow-terracotta/20'
               : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
-          <Megaphone className="w-4 h-4 text-neon-cyan" />
+          <Megaphone className="w-4 h-4 text-gold-amber" />
           <span>Enviar Avisos aos Alunos (Push)</span>
         </button>
 
@@ -445,11 +445,11 @@ Egrégora Lotus - Gestão Frequencial`;
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'covers'
-              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow-lg shadow-terracotta/20'
               : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
-          <ImageIcon className="w-4 h-4 text-neon-cyan" />
+          <ImageIcon className="w-4 h-4 text-gold-amber" />
           <span>Upload de Capas dos Vídeos 📸</span>
         </button>
         
@@ -460,11 +460,11 @@ Egrégora Lotus - Gestão Frequencial`;
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'meditation-covers' || activeTab === 'meditation_covers'
-              ? 'bg-gradient-to-r from-violet-purple to-neon-cyan text-white shadow-lg shadow-violet-purple/20'
+              ? 'bg-gradient-to-r from-terracotta to-gold-amber text-white shadow-lg shadow-terracotta/20'
               : 'bg-overlay-soft hover:bg-overlay-medium text-text-muted hover:text-text-main'
           }`}
         >
-          <Headphones className="w-4 h-4 text-neon-cyan" />
+          <Headphones className="w-4 h-4 text-gold-amber" />
           <span>Capas das Meditações 🧘</span>
         </button>
       </div>
@@ -541,7 +541,7 @@ Egrégora Lotus - Gestão Frequencial`;
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handleOpenReport(u)}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neon-cyan/15 hover:bg-neon-cyan/25 border border-neon-cyan/30 text-neon-cyan text-xs font-bold transition-all cursor-pointer"
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold-amber/15 hover:bg-gold-amber/25 border border-gold-amber/30 text-gold-amber text-xs font-bold transition-all cursor-pointer"
                           >
                             <FileText className="w-3.5 h-3.5" />
                             <span>Ver Relatório</span>
@@ -579,7 +579,7 @@ Egrégora Lotus - Gestão Frequencial`;
                 <p className="text-xs text-text-muted font-medium">Total de Usuários</p>
                 <p className="text-2xl font-bold font-display text-text-main mt-0.5">{users.length}</p>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-violet-purple/20 border border-violet-purple/30 flex items-center justify-center text-violet-purple">
+              <div className="w-10 h-10 rounded-xl bg-terracotta/20 border border-terracotta/30 flex items-center justify-center text-terracotta">
                 <Users className="w-5 h-5" />
               </div>
             </div>
@@ -624,7 +624,7 @@ Egrégora Lotus - Gestão Frequencial`;
                 placeholder="Buscar por nome, email ou telefone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-10 pr-4 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 placeholder-text-muted"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-10 pr-4 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder-text-muted"
               />
             </div>
 
@@ -636,7 +636,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   onClick={() => setStatusFilter(st)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
                     statusFilter === st
-                      ? 'bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/40'
+                      ? 'bg-gold-amber/20 text-gold-amber border border-gold-amber/40'
                       : 'bg-overlay-soft text-text-muted hover:bg-overlay-medium hover:text-text-main'
                   }`}
                 >
@@ -725,7 +725,7 @@ Egrégora Lotus - Gestão Frequencial`;
                           <select
                             value={u.plan || 'Plano Básico'}
                             onChange={(e) => handleUpdatePlan(u.id, e.target.value as UserPlan)}
-                            className="bg-quantum-bg border border-quantum-border rounded-lg px-2.5 py-1.5 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50 font-medium cursor-pointer w-full"
+                            className="bg-quantum-bg border border-quantum-border rounded-lg px-2.5 py-1.5 text-xs text-text-main focus:outline-none focus:border-gold-amber/50 font-medium cursor-pointer w-full"
                           >
                             <option value="Plano Básico">Básico</option>
                             <option value="Plano Intermediário">Intermediário</option>
@@ -737,7 +737,7 @@ Egrégora Lotus - Gestão Frequencial`;
                         <td className="p-4 text-xs">
                           <div className="flex flex-col gap-1">
                             <span className="text-text-muted font-medium">Check-ins: <span className="text-text-main font-bold">{u.totalCheckIns || 0}</span></span>
-                            <span className="text-text-muted font-medium">Coerência: <span className="text-neon-cyan font-bold">{u.avgCoherence || 0}%</span></span>
+                            <span className="text-text-muted font-medium">Coerência: <span className="text-gold-amber font-bold">{u.avgCoherence || 0}%</span></span>
                             <span className="text-[10px] text-text-muted">{u.hasIdentity ? '✅ Ident. Mapeada' : '⏳ Ident. Pendente'}</span>
                           </div>
                         </td>
@@ -782,7 +782,7 @@ Egrégora Lotus - Gestão Frequencial`;
                             <button
                               onClick={() => handleOpenReport(u)}
                               title="Análise do Mês e Relatório do Aluno"
-                              className="flex items-center gap-1 text-xs font-bold text-neon-cyan bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-sm"
+                              className="flex items-center gap-1 text-xs font-bold text-gold-amber bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/30 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer shadow-sm"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Relatório</span>
@@ -792,7 +792,7 @@ Egrégora Lotus - Gestão Frequencial`;
                             <button
                               onClick={() => handlePersonify(u)}
                               title="Visualizar Painel como este Usuário"
-                              className="flex items-center gap-1 text-xs font-bold text-violet-purple bg-violet-purple/20 hover:bg-violet-purple/35 border border-violet-purple/40 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
+                              className="flex items-center gap-1 text-xs font-bold text-terracotta bg-terracotta/20 hover:bg-terracotta/35 border border-terracotta/40 px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Acessar Painel</span>
@@ -834,7 +834,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50"
                 />
               </div>
 
@@ -844,7 +844,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   type="email"
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 font-mono"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 font-mono"
                 />
               </div>
 
@@ -855,7 +855,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   placeholder="(11) 99999-9999"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50"
                 />
               </div>
 
@@ -864,7 +864,7 @@ Egrégora Lotus - Gestão Frequencial`;
                 <select
                   value={editPlan}
                   onChange={(e) => setEditPlan(e.target.value as UserPlan)}
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50"
                 >
                   <option value="Plano Básico">Plano Básico (até 2 auxiliares)</option>
                   <option value="Plano Intermediário">Plano Intermediário (até 5 auxiliares)</option>
@@ -882,7 +882,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value as UserStatus)}
-                    className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50"
+                    className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3.5 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50"
                   >
                     <option value="Ativo">Ativo</option>
                     <option value="Bloqueado">Bloqueado (Inadimplente)</option>
@@ -904,7 +904,7 @@ Egrégora Lotus - Gestão Frequencial`;
                 type="button"
                 onClick={handleSaveEdit}
                 disabled={savingEdit}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-purple to-neon-cyan text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-violet-purple/30"
+                className="px-5 py-2 rounded-xl bg-gradient-to-r from-terracotta to-gold-amber text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-terracotta/30"
               >
                 {savingEdit ? 'Salvando...' : 'Salvar Alterações'}
               </button>
@@ -921,7 +921,7 @@ Egrégora Lotus - Gestão Frequencial`;
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-quantum-border">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30">
+                  <span className="p-1.5 rounded-lg bg-gold-amber/15 text-gold-amber border border-gold-amber/30">
                     <BarChart3 className="w-5 h-5" />
                   </span>
                   <h3 className="text-xl font-display font-bold text-text-main">Relatório de Transição do Aluno</h3>
@@ -937,7 +937,7 @@ Egrégora Lotus - Gestão Frequencial`;
                   onClick={handleCopyReportText}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-overlay-soft hover:bg-overlay-medium text-text-main text-xs font-semibold border border-quantum-border transition-all cursor-pointer"
                 >
-                  {copiedReport ? <Check className="w-4 h-4 text-success-green" /> : <Share2 className="w-4 h-4 text-neon-cyan" />}
+                  {copiedReport ? <Check className="w-4 h-4 text-success-green" /> : <Share2 className="w-4 h-4 text-gold-amber" />}
                   <span>{copiedReport ? 'Copiado!' : 'Copiar Resumo'}</span>
                 </button>
 
@@ -948,7 +948,7 @@ Egrégora Lotus - Gestão Frequencial`;
                     setReportUser(null);
                     handlePersonify(u);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-purple/20 hover:bg-violet-purple/35 text-violet-purple text-xs font-bold border border-violet-purple/40 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta/20 hover:bg-terracotta/35 text-terracotta text-xs font-bold border border-terracotta/40 transition-all cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Acessar Painel</span>
@@ -966,7 +966,7 @@ Egrégora Lotus - Gestão Frequencial`;
 
             {reportUser.loading ? (
               <div className="py-16 text-center text-text-muted flex flex-col items-center gap-3">
-                <div className="w-8 h-8 border-2 border-neon-cyan border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-gold-amber border-t-transparent rounded-full animate-spin" />
                 <p className="text-xs font-mono">Carregando dados frequenciais do aluno no Firestore...</p>
               </div>
             ) : (
@@ -993,9 +993,9 @@ Egrégora Lotus - Gestão Frequencial`;
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                         <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
                           <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
-                            <Activity className="w-3.5 h-3.5 text-neon-cyan" /> Coerência
+                            <Activity className="w-3.5 h-3.5 text-gold-amber" /> Coerência
                           </div>
-                          <div className="text-2xl font-display font-bold text-neon-cyan">
+                          <div className="text-2xl font-display font-bold text-gold-amber">
                             {inactivity.hasInactivityAlert ? inactivity.effectiveCoherence : avgCoherence}%
                           </div>
                           <div className="text-[10px] text-text-muted mt-1">
@@ -1013,9 +1013,9 @@ Egrégora Lotus - Gestão Frequencial`;
 
                         <div className="bg-quantum-elevated border border-quantum-border p-4 rounded-2xl">
                           <div className="text-[11px] font-mono uppercase text-text-muted mb-1 flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-violet-purple" /> Sincronicidades
+                            <Sparkles className="w-3.5 h-3.5 text-terracotta" /> Sincronicidades
                           </div>
-                          <div className="text-2xl font-display font-bold text-violet-purple">{syncsCount}</div>
+                          <div className="text-2xl font-display font-bold text-terracotta">{syncsCount}</div>
                           <div className="text-[10px] text-text-muted mt-1">Sinais Mapeados</div>
                         </div>
 
@@ -1089,8 +1089,8 @@ Egrégora Lotus - Gestão Frequencial`;
 
                       {/* Mapeamento de Transição: Persona A vs Persona B */}
                       <div className="bg-quantum-elevated border border-quantum-border p-5 rounded-2xl space-y-3">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neon-cyan">
-                          <Zap className="w-4 h-4 text-neon-cyan" />
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-amber">
+                          <Zap className="w-4 h-4 text-gold-amber" />
                           <span>Mapeamento de Transição de Identidade (Persona A ➔ Persona B)</span>
                         </div>
 
@@ -1114,9 +1114,9 @@ Egrégora Lotus - Gestão Frequencial`;
                       </div>
 
                       {/* Análise Mensal & Recomendações do Facilitador */}
-                      <div className="bg-violet-purple/10 border border-violet-purple/20 p-5 rounded-2xl space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-purple">
-                          <TrendingUp className="w-4 h-4 text-violet-purple" />
+                      <div className="bg-terracotta/10 border border-terracotta/20 p-5 rounded-2xl space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta">
+                          <TrendingUp className="w-4 h-4 text-terracotta" />
                           <span>Síntese de Acompanhamento Mensal</span>
                         </div>
                         <p className="text-xs text-text-main leading-relaxed">

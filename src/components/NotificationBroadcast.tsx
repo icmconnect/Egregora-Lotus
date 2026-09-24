@@ -163,8 +163,8 @@ export function NotificationBroadcast() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div>
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-violet-purple/20 text-violet-purple border border-violet-purple/30">
-              <Megaphone className="w-5 h-5 text-neon-cyan" />
+            <div className="p-2 rounded-xl bg-terracotta/20 text-terracotta border border-terracotta/30">
+              <Megaphone className="w-5 h-5 text-gold-amber" />
             </div>
             <h2 className="text-xl font-display font-bold text-text-main">Central de Notificações & Push Broadcast</h2>
           </div>
@@ -173,7 +173,7 @@ export function NotificationBroadcast() {
 
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 bg-gradient-to-r from-violet-purple to-neon-cyan hover:brightness-110 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-violet-purple/20 shrink-0"
+          className="flex items-center gap-2 bg-gradient-to-r from-terracotta to-gold-amber hover:brightness-110 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-lg shadow-terracotta/20 shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Nova Notificação em Massa</span>
@@ -194,7 +194,7 @@ export function NotificationBroadcast() {
             <p>Nenhum aviso em massa disparado ainda.</p>
             <button
               onClick={() => setShowModal(true)}
-              className="text-neon-cyan font-bold hover:underline cursor-pointer"
+              className="text-gold-amber font-bold hover:underline cursor-pointer"
             >
               Clique aqui para enviar o primeiro aviso
             </button>
@@ -204,12 +204,12 @@ export function NotificationBroadcast() {
             {broadcasts.map((b) => (
               <div 
                 key={b.id} 
-                className="bg-quantum-elevated border border-quantum-border hover:border-neon-cyan/40 p-4 rounded-2xl relative group transition-all"
+                className="bg-quantum-elevated border border-quantum-border hover:border-gold-amber/40 p-4 rounded-2xl relative group transition-all"
               >
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${
-                      b.type === 'urgent' ? 'bg-danger-red animate-ping' : b.type === 'important' ? 'bg-gold-amber' : 'bg-neon-cyan'
+                      b.type === 'urgent' ? 'bg-danger-red animate-ping' : b.type === 'important' ? 'bg-gold-amber' : 'bg-gold-amber'
                     }`} />
                     <h4 className="text-sm font-bold text-text-main leading-tight">{b.title}</h4>
                   </div>
@@ -230,7 +230,7 @@ export function NotificationBroadcast() {
                     <Clock className="w-3 h-3 text-text-muted" />
                     {formatDate(b.createdAt)}
                   </span>
-                  <span className="font-mono text-violet-purple">{b.sentBy}</span>
+                  <span className="font-mono text-terracotta">{b.sentBy}</span>
                 </div>
               </div>
             ))}
@@ -244,7 +244,7 @@ export function NotificationBroadcast() {
           <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-lg w-full shadow-2xl relative animate-in zoom-in-95">
             <div className="flex items-center justify-between pb-4 border-b border-quantum-border mb-6">
               <div className="flex items-center gap-2">
-                <Bell className="w-5 h-5 text-neon-cyan" />
+                <Bell className="w-5 h-5 text-gold-amber" />
                 <h3 className="text-lg font-display font-bold text-text-main">Criar Aviso em Massa (Push)</h3>
               </div>
               <button
@@ -278,7 +278,7 @@ export function NotificationBroadcast() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-3 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 placeholder:text-text-muted/60"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-3 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder:text-text-muted/60"
                 />
               </div>
 
@@ -290,7 +290,7 @@ export function NotificationBroadcast() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   required
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-3 text-sm text-text-main focus:outline-none focus:border-neon-cyan/50 placeholder:text-text-muted/60 resize-none"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-3 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder:text-text-muted/60 resize-none"
                 />
               </div>
 
@@ -299,7 +299,7 @@ export function NotificationBroadcast() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as any)}
-                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-2.5 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50 cursor-pointer"
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-4 py-2.5 text-xs text-text-main focus:outline-none focus:border-gold-amber/50 cursor-pointer"
                 >
                   <option value="important">⭐ Importante (Destaque Dourado)</option>
                   <option value="normal">ℹ️ Normal (Informativo)</option>
@@ -307,7 +307,7 @@ export function NotificationBroadcast() {
                 </select>
               </div>
 
-              <div className="p-3 bg-violet-purple/10 border border-violet-purple/20 rounded-xl text-[11px] text-violet-purple leading-relaxed">
+              <div className="p-3 bg-terracotta/10 border border-terracotta/20 rounded-xl text-[11px] text-terracotta leading-relaxed">
                 ✨ <strong>Como funciona:</strong> Ao enviar, este aviso é sincronizado no banco de dados Firestore para exibição nos painéis dos alunos e dispara um alerte Web Push em segundo plano.
               </div>
 
@@ -322,7 +322,7 @@ export function NotificationBroadcast() {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-purple to-neon-cyan text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-violet-purple/30 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta to-gold-amber text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-terracotta/30 flex items-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sending ? 'Disparando...' : 'Salvar e Disparar Notificação'}</span>

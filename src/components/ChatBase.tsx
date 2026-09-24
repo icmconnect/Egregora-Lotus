@@ -59,13 +59,13 @@ export default function ChatBase({
   // Theme styling helpers
   const themeStyles = {
     cyan: {
-      badge: 'bg-neon-cyan/10 border-neon-cyan/30 text-neon-cyan',
-      iconBg: 'bg-neon-cyan/20 border-neon-cyan/40 text-neon-cyan',
-      userBubble: 'bg-gradient-to-r from-neon-cyan/25 to-blue-600/25 border-neon-cyan/40 text-text-main',
-      sendBtn: 'bg-neon-cyan hover:bg-cyan-300 text-quantum-bg shadow-[0_0_15px_rgba(0,242,254,0.3)]',
-      chipHover: 'hover:border-neon-cyan/50 hover:bg-neon-cyan/10 text-neon-cyan',
-      focusRing: 'focus:border-neon-cyan',
-      accentText: 'text-neon-cyan',
+      badge: 'bg-gold-amber/10 border-gold-amber/30 text-gold-amber',
+      iconBg: 'bg-gold-amber/20 border-gold-amber/40 text-gold-amber',
+      userBubble: 'bg-gradient-to-r from-gold-amber/25 to-blue-600/25 border-gold-amber/40 text-text-main',
+      sendBtn: 'bg-gold-amber hover:bg-cyan-300 text-quantum-bg shadow-[0_0_15px_rgba(0,242,254,0.3)]',
+      chipHover: 'hover:border-gold-amber/50 hover:bg-gold-amber/10 text-gold-amber',
+      focusRing: 'focus:border-gold-amber',
+      accentText: 'text-gold-amber',
       glow: 'shadow-[0_0_30px_rgba(0,242,254,0.1)]',
     },
     amber: {

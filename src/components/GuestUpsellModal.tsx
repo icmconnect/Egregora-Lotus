@@ -81,23 +81,23 @@ export default function GuestUpsellModal({
             {/* Deliverables List */}
             <div className="space-y-2.5 mb-6 bg-quantum-bg/60 border border-quantum-border rounded-2xl p-4">
               <div className="flex items-start gap-2.5 text-xs text-text-main">
-                <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0 mt-0.5" />
                 <span><strong>12 Encontros ao Vivo Quinzenais</strong> com a mentora Natalia Contilo</span>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-text-main">
-                <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0 mt-0.5" />
                 <span><strong>12 Meses de Acesso</strong> a todos os 4 Módulos da Jornada</span>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-text-main">
-                <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0 mt-0.5" />
                 <span><strong>As 3 Ferramentas de IA Liberadas:</strong> Oráculo Quântico, Metacognição e Identidade</span>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-text-main">
-                <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0 mt-0.5" />
                 <span><strong>Player de Frequências & Meditações</strong> Quânticas com Coerência</span>
               </div>
               <div className="flex items-start gap-2.5 text-xs text-text-main">
-                <CheckCircle2 className="w-4 h-4 text-neon-cyan shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-gold-amber shrink-0 mt-0.5" />
                 <span><strong>Comunidade Egrégora Lotus</strong> & Suporte Contínuo</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function GuestUpsellModal({
                 href={checkoutUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer text-center"
+                className="w-full py-3.5 px-5 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 font-bold rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer text-center"
               >
                 <span>Garantir Acesso ao Plano Matriz</span>
                 <ArrowRight className="w-4 h-4" />
@@ -131,7 +131,7 @@ export default function GuestUpsellModal({
                 <button
                   type="button"
                   onClick={() => navigate('/login')}
-                  className="text-xs text-neon-cyan hover:underline flex items-center gap-1.5 font-semibold cursor-pointer"
+                  className="text-xs text-gold-amber hover:underline flex items-center gap-1.5 font-semibold cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Já é aluno? Fazer login</span>

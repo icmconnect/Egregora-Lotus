@@ -104,7 +104,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           placeholder="Ex: Alinhamento Quântico Matinal"
-          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 focus:outline-none focus:border-neon-cyan/50"
+          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 focus:outline-none focus:border-gold-amber/50"
         />
 
         {/* Descrição */}
@@ -114,7 +114,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
           onChange={(e) => setForm({ ...form, description: e.target.value })}
           rows={2}
           placeholder="Ex: Conecte-se com o campo unificado e acalme as ondas cerebrais..."
-          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 focus:outline-none focus:border-neon-cyan/50 resize-none"
+          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 focus:outline-none focus:border-gold-amber/50 resize-none"
         />
 
         {/* URL do Spotify */}
@@ -125,7 +125,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
           value={form.embedUrl}
           onChange={(e) => setForm({ ...form, embedUrl: e.target.value })}
           placeholder="https://open.spotify.com/embed/episode/..."
-          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 font-mono text-xs focus:outline-none focus:border-neon-cyan/50"
+          className="w-full bg-quantum-bg border border-quantum-border rounded-xl px-3 py-2 text-sm text-text-main mb-3 font-mono text-xs focus:outline-none focus:border-gold-amber/50"
         />
 
         {/* Capa — upload do PC ou URL */}
@@ -153,7 +153,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="px-3 py-2 bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 text-neon-cyan text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+              className="px-3 py-2 bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/30 text-gold-amber text-xs font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
             >
               <Upload className="w-3.5 h-3.5" />
               {uploading ? 'Enviando...' : 'Escolher do PC'}
@@ -163,7 +163,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
               value={form.cover}
               onChange={(e) => setForm({ ...form, cover: e.target.value })}
               placeholder="Ou cole a URL da imagem..."
-              className="w-full bg-quantum-bg border border-quantum-border rounded-lg px-2.5 py-1.5 text-xs text-text-main focus:outline-none focus:border-neon-cyan/50"
+              className="w-full bg-quantum-bg border border-quantum-border rounded-lg px-2.5 py-1.5 text-xs text-text-main focus:outline-none focus:border-gold-amber/50"
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
           <button
             onClick={handleSave}
             disabled={saving || !form.title || !form.embedUrl}
-            className="px-4 py-2 bg-neon-cyan text-quantum-bg text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-50 hover:bg-neon-cyan/90 transition-all cursor-pointer shadow-lg"
+            className="px-4 py-2 bg-gold-amber text-quantum-bg text-xs font-bold rounded-xl flex items-center gap-2 disabled:opacity-50 hover:bg-gold-amber/90 transition-all cursor-pointer shadow-lg"
           >
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Salvando...' : 'Salvar'}

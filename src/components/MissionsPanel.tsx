@@ -12,17 +12,17 @@ export default function MissionsPanel() {
   return (
     <div className="bg-white/5 backdrop-blur-lg rounded-3xl p-6 border border-white/10 flex flex-col">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-          <Zap className="text-[#ffd54f]" size={24} />
+        <h2 className="text-xl font-semibold text-text-main flex items-center gap-2">
+          <Zap className="text-gold-amber" size={24} />
           Missões do Dia
         </h2>
-        <span className="text-sm text-gray-400">{completedCount}/{total} concluídas</span>
+        <span className="text-sm text-text-muted">{completedCount}/{total} concluídas</span>
       </div>
 
       {/* Barra de progresso */}
-      <div className="w-full bg-white/10 rounded-full h-2 mb-4">
+      <div className="w-full bg-overlay-medium rounded-full h-2 mb-4">
         <div
-          className="bg-gradient-to-r from-[#bc13fe] to-[#ffd54f] h-2 rounded-full transition-all duration-500"
+          className="bg-gradient-to-r from-terracotta to-gold-amber h-2 rounded-full transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -50,7 +50,7 @@ export default function MissionsPanel() {
               <p className="text-xs text-gray-500">{mission.description}</p>
             </div>
             {!mission.completed && (
-              <span className="flex items-center gap-1 text-xs text-[#ffd54f]">
+              <span className="flex items-center gap-1 text-xs text-gold-amber">
                 <Star size={12} /> +{mission.xpReward}
               </span>
             )}

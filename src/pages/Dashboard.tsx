@@ -23,8 +23,8 @@ export default function Dashboard() {
     <div className="relative animate-in fade-in duration-500 flex flex-col space-y-6">
       {/* Background Atmospheric Effects from Bento Grid */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-40 z-[-1]">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[var(--color-violet-purple)] rounded-full blur-[120px] opacity-20"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[var(--color-neon-cyan)] rounded-full blur-[120px] opacity-20"></div>
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-[var(--color-terracotta)] rounded-full blur-[120px] opacity-20"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[var(--color-gold-amber)] rounded-full blur-[120px] opacity-20"></div>
       </div>
 
       <header className="flex items-end justify-between flex-wrap gap-4">
@@ -53,12 +53,12 @@ export default function Dashboard() {
                 </div>
                 <div className="text-2xl opacity-30 text-text-muted hidden md:block">→</div>
                 <div className="flex flex-col text-center md:text-left flex-1">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-violet-purple font-bold mb-1">Identidade Alvo (Persona B)</span>
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-terracotta font-bold mb-1">Identidade Alvo (Persona B)</span>
                   <h1 className="text-lg md:text-xl font-bold tracking-tight uppercase text-text-main line-clamp-1">{state.personaB.narrative}</h1>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <button onClick={() => navigate('/app/modulo-2')} className="text-sm text-neon-cyan hover:text-text-main transition-colors flex items-center gap-1 cursor-pointer">
+                <button onClick={() => navigate('/app/modulo-2')} className="text-sm text-gold-amber hover:text-text-main transition-colors flex items-center gap-1 cursor-pointer">
                   Editar <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -68,7 +68,7 @@ export default function Dashboard() {
               <p className="text-text-muted text-sm">Você ainda não configurou suas identidades.</p>
               <button 
                 onClick={() => navigate('/app/modulo-2')}
-                className="px-6 py-2 bg-neon-cyan/20 text-neon-cyan hover:bg-neon-cyan/30 rounded-full transition-colors text-xs uppercase tracking-widest font-bold border border-neon-cyan/30 cursor-pointer"
+                className="px-6 py-2 bg-gold-amber/20 text-gold-amber hover:bg-gold-amber/30 rounded-full transition-colors text-xs uppercase tracking-widest font-bold border border-gold-amber/30 cursor-pointer"
               >
                 Mapear Identidade
               </button>
@@ -77,17 +77,17 @@ export default function Dashboard() {
         </div>
 
         {/* Quantum Frequency Pulse */}
-        <div className="bg-quantum-card border border-neon-cyan/30 rounded-3xl p-6 flex flex-col justify-between">
-          <div className="text-[10px] uppercase tracking-widest text-gold-amber">Frequência de Salto</div>
-          <div className="text-5xl font-mono font-bold tracking-tighter text-neon-cyan">
+        <div className="bg-quantum-card border border-gold-amber/30 rounded-3xl p-6 flex flex-col justify-between">
+          <div className="text-[10px] uppercase tracking-widest text-gold-amber font-semibold">Frequência de Salto</div>
+          <div className="text-4xl font-mono font-bold tracking-tighter text-gold-amber">
             {Math.round(avgCoherence)}<span className="text-xl">%</span>
           </div>
           <div className="h-12 flex items-end gap-1 mt-4">
-            <div className="w-full h-2 bg-neon-cyan/20 rounded-full"></div>
-            <div className="w-full h-6 bg-neon-cyan/40 rounded-full"></div>
-            <div className="w-full h-8 bg-neon-cyan/60 rounded-full"></div>
-            <div className="w-full h-10 bg-neon-cyan/80 rounded-full"></div>
-            <div className="w-full h-3 bg-neon-cyan/30 rounded-full"></div>
+            <div className="w-full h-2 bg-gold-amber/20 rounded-full"></div>
+            <div className="w-full h-6 bg-gold-amber/40 rounded-full"></div>
+            <div className="w-full h-8 bg-gold-amber/60 rounded-full"></div>
+            <div className="w-full h-10 bg-gold-amber/80 rounded-full"></div>
+            <div className="w-full h-3 bg-gold-amber/30 rounded-full"></div>
           </div>
         </div>
 
@@ -107,20 +107,20 @@ export default function Dashboard() {
           {/* Behavior (C) */}
           <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 rounded-full bg-violet-purple shadow-[0_0_8px_var(--color-violet-purple)]"></div>
+              <div className="w-2 h-2 rounded-full bg-terracotta shadow-[0_0_8px_var(--color-terracotta)]"></div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">Comportamento (C)</span>
             </div>
-            <div className="text-sm text-violet-purple uppercase font-semibold line-clamp-2">
+            <div className="text-sm text-terracotta uppercase font-semibold line-clamp-2">
               {lastCheckIn?.decision || 'Manifestação Pendente'}
             </div>
           </div>
           {/* Feeling (S) */}
           <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 flex flex-col justify-center">
             <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 rounded-full bg-neon-cyan shadow-[0_0_8px_var(--color-neon-cyan)]"></div>
+              <div className="w-2 h-2 rounded-full bg-cyan-soft shadow-[0_0_8px_var(--color-cyan-soft)]"></div>
               <span className="text-[11px] font-bold uppercase tracking-widest text-text-muted">Sentimento (S)</span>
             </div>
-            <div className="text-sm font-bold text-neon-cyan line-clamp-2">
+            <div className="text-sm font-bold text-cyan-soft line-clamp-2">
               {lastCheckIn ? `Score atual: ${lastCheckIn.scoreS}/10` : 'Aguardando Sincronia'}
             </div>
           </div>
@@ -130,16 +130,16 @@ export default function Dashboard() {
         <div className="md:col-span-2 lg:col-span-3 relative bg-quantum-card border border-quantum-border rounded-[40px] overflow-hidden flex flex-col items-center justify-center p-8 group min-h-[300px]">
           <div className="absolute inset-0 flex items-center justify-center opacity-40">
             <div className="w-[300px] h-[300px] border border-gold-amber/30 rounded-full animate-pulse"></div>
-            <div className="absolute w-[200px] h-[200px] border border-violet-purple/30 rounded-full rotate-45"></div>
+            <div className="absolute w-[200px] h-[200px] border border-terracotta/30 rounded-full rotate-45"></div>
             <div className="absolute w-[100px] h-[100px] border border-quantum-border rounded-full"></div>
           </div>
           <div className="relative z-10 flex flex-col items-center w-full">
             <QuantumOrb className="mb-6 transform group-hover:scale-105 transition-transform duration-700" />
             <div className="text-[11px] uppercase tracking-[0.4em] text-text-muted mb-4 text-center">Campo de Infinitas Possibilidades</div>
-            <div className="text-3xl md:text-4xl font-bold tracking-tighter mb-6 bg-gradient-to-r from-neon-cyan via-violet-purple to-gold-amber bg-clip-text text-transparent text-center font-display">SALTO QUÂNTICO</div>
+            <div className="text-3xl md:text-4xl font-bold tracking-tighter mb-6 bg-gradient-to-r from-terracotta via-gold-amber to-cyan-soft bg-clip-text text-transparent text-center font-display">SALTO QUÂNTICO</div>
             <button 
               onClick={() => navigate('/app/checkin')}
-              className="px-6 py-2 rounded-full bg-neon-cyan text-quantum-bg text-xs font-bold uppercase tracking-widest hover:bg-gold-amber transition-all shadow-md cursor-pointer"
+              className="px-6 py-2 rounded-full bg-gold-amber text-quantum-bg text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all shadow-md cursor-pointer"
             >
               Ativar Salto
             </button>

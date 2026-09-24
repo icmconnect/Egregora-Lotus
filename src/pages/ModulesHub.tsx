@@ -20,13 +20,13 @@ export default function ModulesHub() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {modules.map((mod) => (
           <div key={mod.id} className="bg-quantum-card p-6 rounded-2xl border border-quantum-border">
-            <mod.icon className="w-8 h-8 text-neon-cyan mb-4" />
+            <mod.icon className="w-8 h-8 text-gold-amber mb-4" />
             <h2 className="text-xl font-bold mb-2">{mod.title}</h2>
             <p className="text-text-muted mb-4">{mod.description}</p>
             <button
               onClick={() => navigate(`/app/modulo-${mod.id}`)}
               disabled={mod.status === 'bloqueado' && !user?.isAdmin}
-              className={`w-full py-2 rounded-lg ${mod.status === 'bloqueado' && !user?.isAdmin ? 'bg-gray-500' : 'bg-neon-cyan'} text-white`}
+              className={`w-full py-2 rounded-lg ${mod.status === 'bloqueado' && !user?.isAdmin ? 'bg-gray-500' : 'bg-gold-amber'} text-white`}
             >
               {mod.status === 'bloqueado' && !user?.isAdmin ? 'Bloqueado' : 'Acessar'}
             </button>

@@ -92,21 +92,21 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
   };
 
   return (
-    <div className="bg-gradient-to-r from-[var(--color-quantum-border)]/40 to-[var(--color-quantum-bg)]/80 border border-quantum-border rounded-3xl p-5 md:p-6 space-y-4 relative overflow-hidden shadow-2xl">
+    <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 space-y-4 relative overflow-hidden shadow-2xl">
       {/* Background Animated Particle Pulse */}
-      <div className="absolute top-1/2 -right-12 -translate-y-1/2 w-48 h-48 bg-neon-cyan/10 rounded-full blur-3xl pointer-events-none animate-pulse" />
+      <div className="absolute top-1/2 -right-12 -translate-y-1/2 w-48 h-48 bg-gold-amber/10 rounded-full blur-3xl pointer-events-none animate-pulse" />
 
       {/* Header & Counter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--color-gold-amber)]/10 border border-[var(--color-gold-amber)]/30 flex items-center justify-center relative">
-            <Globe className="w-6 h-6 text-[var(--color-neon-cyan)] animate-pulse" />
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[var(--color-violet-purple)] rounded-full border-2 border-black animate-ping" />
+          <div className="w-12 h-12 rounded-2xl bg-gold-amber/10 border border-gold-amber/30 flex items-center justify-center relative">
+            <Globe className="w-6 h-6 text-gold-amber animate-pulse" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 bg-terracotta rounded-full border-2 border-quantum-card animate-ping" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base md:text-lg font-bold text-white">Campo Coletivo em Tempo Real</h3>
-              <span className="text-[10px] bg-[var(--color-violet-purple)]/20 text-[var(--color-violet-purple)] border border-[var(--color-violet-purple)]/40 px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
+              <h3 className="text-base md:text-lg font-bold text-text-main">Campo Coletivo em Tempo Real</h3>
+              <span className="text-[10px] bg-terracotta/20 text-terracotta border border-terracotta/40 px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider">
                 Sintonizado
               </span>
             </div>
@@ -119,39 +119,39 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
         {/* Action Button */}
         <button
           onClick={startCollectiveMeditation}
-          className="px-5 py-2.5 bg-gradient-to-r bg-[var(--color-neon-cyan)] hover:bg-[var(--color-gold-amber)] text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-[var(--color-neon-cyan)]/20 transition-all cursor-pointer transform active:scale-95"
+          className="px-5 py-2.5 bg-gold-amber hover:opacity-90 text-quantum-bg font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-gold-amber/20 transition-all cursor-pointer transform active:scale-95"
         >
-          <HeartHandshake className="w-4 h-4 text-white" />
+          <HeartHandshake className="w-4 h-4 text-quantum-bg" />
           <span>Meditar em Egrégora</span>
         </button>
       </div>
 
       {/* Stats Counter Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10 relative z-10">
-        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-quantum-border relative z-10">
+        <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
           <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Egrégora</span>
-          <div className="text-xl md:text-2xl font-display font-bold text-[var(--color-neon-cyan)] flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-[var(--color-neon-cyan)]" />
+          <div className="text-3xl md:text-4xl font-display font-bold text-gold-amber flex items-center gap-1.5">
+            <Users className="w-5 h-5 text-gold-amber" />
             <span>{onlineCount}</span>
           </div>
-          <span className="text-[9px] text-emerald-400 mt-0.5">● Campo ativo e expandido</span>
+          <span className="text-[9px] text-success-green mt-0.5">● Campo ativo e expandido</span>
         </div>
 
-        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center">
+        <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
           <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Coerência Global</span>
-          <div className="text-xl md:text-2xl font-display font-bold text-[var(--color-text-main)] flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-[var(--color-text-main)]" />
+          <div className="text-3xl md:text-4xl font-display font-bold text-text-main flex items-center gap-1.5">
+            <Zap className="w-5 h-5 text-cyan-soft" />
             <span>88.4%</span>
           </div>
-          <span className="text-[9px] text-[var(--color-text-main)]/70 mt-0.5">Frequência Unificada</span>
+          <span className="text-[9px] text-text-muted mt-0.5">Frequência Unificada</span>
         </div>
 
-        <div className="bg-black/40 border border-white/5 rounded-2xl p-3 flex flex-col items-center text-center col-span-2 sm:col-span-1">
+        <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center col-span-2 sm:col-span-1 min-h-[90px]">
           <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Intenção Coletiva</span>
-          <div className="text-xs font-bold text-[var(--color-neon-cyan)] truncate max-w-full">
+          <div className="text-xs font-bold text-gold-amber truncate max-w-full">
             "Abundância & Despertar"
           </div>
-          <span className="text-[9px] text-amber-300/70 mt-0.5">Sintonizado hoje</span>
+          <span className="text-[9px] text-gold-amber/80 mt-0.5">Sintonizado hoje</span>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
               </div>
             ) : (
               <div className="bg-black/50 p-4 rounded-2xl border border-white/10 space-y-2">
-                <div className="text-4xl font-mono font-bold text-[var(--color-neon-cyan)] tracking-wider">
+                <div className="text-4xl font-mono font-bold text-[var(--color-gold-amber)] tracking-wider">
                   {formatTimer(sessionSeconds)}
                 </div>
                 <p className="text-[11px] text-white/70 italic">

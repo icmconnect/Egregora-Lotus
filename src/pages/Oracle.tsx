@@ -175,7 +175,7 @@ export default function Oracle() {
     <div className="flex items-center gap-2">
       <Link
         to="/app/teste-eco"
-        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neon-cyan/80 hover:text-neon-cyan bg-neon-cyan/5 hover:bg-neon-cyan/10 border border-neon-cyan/20 hover:border-neon-cyan/40 px-3 py-1.5 rounded-lg transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-amber/80 hover:text-gold-amber bg-gold-amber/5 hover:bg-gold-amber/10 border border-gold-amber/20 hover:border-gold-amber/40 px-3 py-1.5 rounded-lg transition-colors"
       >
         <ShieldAlert className="w-3.5 h-3.5" />
         <span>Abrir Teste do Eco</span>

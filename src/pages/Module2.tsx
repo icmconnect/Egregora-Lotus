@@ -68,13 +68,13 @@ export default function Module2() {
       <BackButton />
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-neon-cyan mb-2">Módulo 2: Reconfiguração do Campo</h1>
+          <h1 className="text-3xl font-display font-bold text-gold-amber mb-2">Módulo 2: Reconfiguração do Campo</h1>
           <p className="text-text-muted">Aprenda a mecânica da assinatura eletromagnética e mapeie a transição da Persona A para a Persona B.</p>
         </div>
         {isMasterAdmin && (
           <Link
             to="/app/admin?tab=covers"
-            className="self-start md:self-auto inline-flex items-center gap-2 bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/40 text-neon-cyan text-xs font-bold px-3.5 py-2 rounded-xl transition-all shadow-sm"
+            className="self-start md:self-auto inline-flex items-center gap-2 bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/40 text-gold-amber text-xs font-bold px-3.5 py-2 rounded-xl transition-all shadow-sm"
           >
             <ImageIcon className="w-4 h-4" />
             <span>Gerenciar Capas das Aulas (Admin)</span>
@@ -85,7 +85,7 @@ export default function Module2() {
       {/* Video Section with 3 Master Classes */}
       <div className="space-y-3">
         <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-neon-cyan" />
+          <Sparkles className="w-4 h-4 text-gold-amber" />
           <span>Aulas do Módulo 2</span>
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -93,7 +93,7 @@ export default function Module2() {
             <div 
               key={video.id}
               onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(video.url), title: video.title })}
-              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-neon-cyan/50 transition-colors group shadow-lg"
+              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-gold-amber/50 transition-colors group shadow-lg"
             >
               <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
                 <img 
@@ -108,12 +108,12 @@ export default function Module2() {
                   }}
                 />
                 <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 flex items-center justify-center transition-colors">
-                  <PlayCircle className="text-white w-7 h-7 group-hover:text-neon-cyan transition-colors drop-shadow" />
+                  <PlayCircle className="text-white w-7 h-7 group-hover:text-gold-amber transition-colors drop-shadow" />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neon-cyan/90 block mb-1">Aula {video.id}</span>
-                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-neon-cyan transition-colors line-clamp-2">{video.title}</h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gold-amber/90 block mb-1">Aula {video.id}</span>
+                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-gold-amber transition-colors line-clamp-2">{video.title}</h3>
               </div>
             </div>
           ))}
@@ -122,13 +122,13 @@ export default function Module2() {
       
       {/* Ferramenta em preparação / Desbloqueio do Mapeamento de Identidade */}
       <div className="bg-quantum-card border border-quantum-border/60 rounded-2xl p-6 flex items-start gap-4 shadow-lg">
-        <div className="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center flex-shrink-0">
-          <Lock className="w-5 h-5 text-neon-cyan" />
+        <div className="w-10 h-10 rounded-xl bg-gold-amber/10 border border-gold-amber/30 flex items-center justify-center flex-shrink-0">
+          <Lock className="w-5 h-5 text-gold-amber" />
         </div>
         <div>
           <h3 className="text-text-main font-bold mb-1">Ferramenta em preparação</h3>
           <p className="text-text-muted text-sm leading-relaxed">
-            Ao concluir este módulo, o <strong className="text-neon-cyan">Mapeamento de Identidade</strong> será liberado no menu lateral para você mapear sua assinatura eletromagnética e a transição Persona A → Persona B.
+            Ao concluir este módulo, o <strong className="text-gold-amber">Mapeamento de Identidade</strong> será liberado no menu lateral para você mapear sua assinatura eletromagnética e a transição Persona A → Persona B.
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ export default function Module2() {
         {!isUnlocked ? (
           <button
             onClick={handleUnlockNext}
-            className="px-8 py-4 bg-[var(--color-neon-cyan)] text-[var(--color-quantum-bg)] font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95"
+            className="px-8 py-4 bg-[var(--color-gold-amber)] text-[var(--color-quantum-bg)] font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95"
           >
             <LockOpen className="w-5 h-5" />
             Concluir Módulo 2 e Desbloquear Módulo 3

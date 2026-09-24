@@ -54,22 +54,22 @@ export function JourneyFunnel() {
               key={mod.id}
               className={cn(
                 "p-4 rounded-2xl border transition-all duration-300",
-                isCompleted ? "border-[var(--color-violet-purple)]/30 bg-[var(--color-violet-purple)]/5" :
-                isActive ? "border-[var(--color-neon-cyan)]/50 bg-[var(--color-neon-cyan)]/10" : 
+                isCompleted ? "border-[var(--color-terracotta)]/30 bg-[var(--color-terracotta)]/5" :
+                isActive ? "border-[var(--color-gold-amber)]/50 bg-[var(--color-gold-amber)]/10" : 
                 "border-quantum-border/50 bg-black/20 opacity-60"
               )}
             >
               <div className="flex justify-between items-start mb-2">
                 <h3 className={cn(
                   "font-bold text-lg",
-                  isCompleted ? "text-[var(--color-violet-purple)]" :
-                  isActive ? "text-[var(--color-neon-cyan)]" : 
+                  isCompleted ? "text-[var(--color-terracotta)]" :
+                  isActive ? "text-[var(--color-gold-amber)]" : 
                   "text-text-muted"
                 )}>
                   {mod.title}
                 </h3>
-                {isCompleted ? <CheckCircle2 className="w-5 h-5 text-[var(--color-violet-purple)]" /> :
-                 isActive ? <Unlock className="w-5 h-5 text-[var(--color-neon-cyan)]" /> : 
+                {isCompleted ? <CheckCircle2 className="w-5 h-5 text-[var(--color-terracotta)]" /> :
+                 isActive ? <Unlock className="w-5 h-5 text-[var(--color-gold-amber)]" /> : 
                  <Lock className="w-5 h-5 text-text-muted" />}
               </div>
               <p className="text-sm text-text-muted mb-4">{mod.desc}</p>
@@ -80,7 +80,7 @@ export function JourneyFunnel() {
                 className={cn(
                   "w-full py-2.5 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all",
                   isUnlocked 
-                    ? "bg-[var(--color-neon-cyan)] text-black hover:bg-opacity-90" 
+                    ? "bg-[var(--color-gold-amber)] text-black hover:bg-opacity-90" 
                     : "bg-white/5 text-white/30 cursor-not-allowed"
                 )}
               >

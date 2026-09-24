@@ -11,7 +11,7 @@ export default function TermosServico() {
       <div className="max-w-3xl mx-auto bg-quantum-card p-8 rounded-3xl border border-quantum-border">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-xs text-text-muted hover:text-neon-cyan transition-colors mb-8 cursor-pointer"
+          className="flex items-center gap-2 text-xs text-text-muted hover:text-gold-amber transition-colors mb-8 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar
@@ -21,7 +21,7 @@ export default function TermosServico() {
             <LotusLogo size="md" />
         </div>
 
-        <h1 className="text-3xl font-display font-bold mb-6 text-neon-cyan">Termos de Serviço - Egrégora Lotus</h1>
+        <h1 className="text-3xl font-display font-bold mb-6 text-gold-amber">Termos de Serviço - Egrégora Lotus</h1>
 
         <section className="space-y-4 text-sm text-text-muted leading-relaxed">
           <h2 className="text-xl font-bold text-text-main pt-4">1. Descrição do Serviço</h2>

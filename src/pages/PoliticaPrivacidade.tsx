@@ -11,7 +11,7 @@ export default function PoliticaPrivacidade() {
       <div className="max-w-3xl mx-auto bg-quantum-card p-8 rounded-3xl border border-quantum-border">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-xs text-text-muted hover:text-neon-cyan transition-colors mb-8 cursor-pointer"
+          className="flex items-center gap-2 text-xs text-text-muted hover:text-gold-amber transition-colors mb-8 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Voltar
@@ -21,7 +21,7 @@ export default function PoliticaPrivacidade() {
             <LotusLogo size="md" />
         </div>
 
-        <h1 className="text-3xl font-display font-bold mb-6 text-neon-cyan">Política de Privacidade - Egrégora Lotus</h1>
+        <h1 className="text-3xl font-display font-bold mb-6 text-gold-amber">Política de Privacidade - Egrégora Lotus</h1>
 
         <section className="space-y-4 text-sm text-text-muted leading-relaxed">
           <p>Esta Política de Privacidade descreve como coletamos, usamos e protegemos suas informações pessoais ao utilizar nosso aplicativo.</p>
@@ -39,7 +39,7 @@ export default function PoliticaPrivacidade() {
           <p>Você tem o direito de solicitar a exclusão de seus dados a qualquer momento. Basta entrar em contato conosco através de nossos canais oficiais.</p>
 
           <h2 className="text-xl font-bold text-text-main pt-4">5. Contato</h2>
-          <p>Para dúvidas, suporte ou solicitações relacionadas a seus dados, entre em contato através do e-mail: <a href="mailto:suporte@nataliahalabi.com.br" className="text-neon-cyan hover:underline">suporte@nataliahalabi.com.br</a>.</p>
+          <p>Para dúvidas, suporte ou solicitações relacionadas a seus dados, entre em contato através do e-mail: <a href="mailto:suporte@nataliahalabi.com.br" className="text-gold-amber hover:underline">suporte@nataliahalabi.com.br</a>.</p>
         </section>
       </div>
     </div>

@@ -116,13 +116,13 @@ export function CoverManager() {
       <div className="bg-quantum-card border border-quantum-border rounded-2xl p-5 md:p-6 shadow-xl">
         <div className="flex items-center justify-between border-b border-quantum-border pb-4 mb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center text-neon-cyan">
+            <div className="w-10 h-10 rounded-xl bg-gold-amber/10 border border-gold-amber/30 flex items-center justify-center text-gold-amber">
               <ImageIcon className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-lg md:text-xl font-bold text-text-main flex items-center gap-2">
                 Gerenciador de Capas dos Vídeos
-                <span className="text-xs bg-neon-cyan/20 text-neon-cyan px-2 py-0.5 rounded-full font-mono">Admin Móvel</span>
+                <span className="text-xs bg-gold-amber/20 text-gold-amber px-2 py-0.5 rounded-full font-mono">Admin Móvel</span>
               </h2>
               <p className="text-xs md:text-sm text-text-muted">
                 Envie fotos e ilustrações direto da galeria do seu celular para aplicar nos vídeos das aulas.
@@ -131,7 +131,7 @@ export function CoverManager() {
           </div>
           <button
             onClick={() => setRefreshKey(Date.now())}
-            className="p-2 text-text-muted hover:text-neon-cyan transition-colors rounded-lg bg-quantum-bg border border-quantum-border cursor-pointer"
+            className="p-2 text-text-muted hover:text-gold-amber transition-colors rounded-lg bg-quantum-bg border border-quantum-border cursor-pointer"
             title="Atualizar miniaturas"
           >
             <RefreshCw className="w-4 h-4" />
@@ -140,7 +140,7 @@ export function CoverManager() {
 
         {/* Target Selector */}
         <div className="space-y-2 mb-6">
-          <label className="text-xs font-semibold uppercase tracking-wider text-neon-cyan flex items-center gap-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-gold-amber flex items-center gap-1.5">
             <Film className="w-3.5 h-3.5" /> Escolha o destino da capa:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -155,13 +155,13 @@ export function CoverManager() {
                   }}
                   className={`text-left p-3 rounded-xl border text-xs transition-all flex flex-col justify-between cursor-pointer ${
                     isSelected
-                      ? 'bg-neon-cyan/15 border-neon-cyan text-text-main shadow-[0_0_15px_rgba(212,175,55,0.2)]'
+                      ? 'bg-gold-amber/15 border-gold-amber text-text-main shadow-[0_0_15px_rgba(212,175,55,0.2)]'
                       : 'bg-quantum-elevated border-quantum-border text-text-muted hover:border-text-muted/50 hover:text-text-main'
                   }`}
                 >
                   <span className="font-bold flex items-center justify-between">
                     {t.name}
-                    {isSelected && <Check className="w-3.5 h-3.5 text-neon-cyan" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-gold-amber" />}
                   </span>
                   <span className="text-[11px] opacity-70 mt-1">{t.filename}</span>
                 </button>
@@ -176,11 +176,11 @@ export function CoverManager() {
           <div className="space-y-4">
             <div className="p-4 bg-quantum-elevated border border-quantum-border rounded-xl space-y-3">
               <h3 className="text-sm font-bold text-text-main flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-neon-cyan" />
-                Upload para: <span className="text-neon-cyan">{activeTarget.name}</span>
+                <Sparkles className="w-4 h-4 text-gold-amber" />
+                Upload para: <span className="text-gold-amber">{activeTarget.name}</span>
               </h3>
               <p className="text-xs text-text-muted">
-                {activeTarget.description}. O arquivo será salvo como <code className="text-neon-cyan bg-overlay-soft px-1 py-0.5 rounded">{activeTarget.filename}</code>.
+                {activeTarget.description}. O arquivo será salvo como <code className="text-gold-amber bg-overlay-soft px-1 py-0.5 rounded">{activeTarget.filename}</code>.
               </p>
 
               {/* Hidden File Input */}
@@ -195,13 +195,13 @@ export function CoverManager() {
 
               <label
                 htmlFor="mobile-cover-upload"
-                className="w-full flex flex-col items-center justify-center p-6 border-2 border-dashed border-quantum-border hover:border-neon-cyan/60 rounded-xl cursor-pointer bg-overlay-soft hover:bg-overlay-medium transition-all text-center group"
+                className="w-full flex flex-col items-center justify-center p-6 border-2 border-dashed border-quantum-border hover:border-gold-amber/60 rounded-xl cursor-pointer bg-overlay-soft hover:bg-overlay-medium transition-all text-center group"
               >
-                <Upload className="w-8 h-8 text-text-muted group-hover:text-neon-cyan transition-colors mb-2" />
+                <Upload className="w-8 h-8 text-text-muted group-hover:text-gold-amber transition-colors mb-2" />
                 <span className="text-sm font-bold text-text-main">Toque aqui para escolher foto</span>
                 <span className="text-xs text-text-muted mt-1">Abra a galeria ou tire uma foto no celular</span>
                 {selectedFile && (
-                  <span className="text-xs text-neon-cyan font-mono mt-2 bg-neon-cyan/10 px-2 py-0.5 rounded border border-neon-cyan/30">
+                  <span className="text-xs text-gold-amber font-mono mt-2 bg-gold-amber/10 px-2 py-0.5 rounded border border-gold-amber/30">
                     Selecionado: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(0)} KB)
                   </span>
                 )}
@@ -213,7 +213,7 @@ export function CoverManager() {
                 className={`w-full py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg ${
                   uploading || !base64Data
                     ? 'bg-quantum-border/50 text-text-muted cursor-not-allowed'
-                    : 'bg-neon-cyan text-quantum-bg hover:bg-neon-cyan/90 cursor-pointer shadow-[0_0_20px_rgba(212,175,55,0.3)]'
+                    : 'bg-gold-amber text-quantum-bg hover:bg-gold-amber/90 cursor-pointer shadow-[0_0_20px_rgba(212,175,55,0.3)]'
                 }`}
               >
                 {uploading ? (
@@ -253,7 +253,7 @@ export function CoverManager() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                <Eye className="w-3.5 h-3.5 text-neon-cyan" />
+                <Eye className="w-3.5 h-3.5 text-gold-amber" />
                 {previewUrl ? 'Pré-visualização da Nova Imagem' : 'Capa Atualmente em Uso'}
               </span>
               <span className="text-[11px] text-text-muted font-mono">{activeTarget.filename}</span>
@@ -274,7 +274,7 @@ export function CoverManager() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
               <div className="absolute bottom-3 left-3 right-3 text-white pointer-events-none">
-                <p className="text-xs font-bold text-neon-cyan drop-shadow">{activeTarget.name}</p>
+                <p className="text-xs font-bold text-gold-amber drop-shadow">{activeTarget.name}</p>
                 <p className="text-[11px] text-white/80 drop-shadow">Como os alunos verão nos cards</p>
               </div>
             </div>

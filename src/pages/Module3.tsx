@@ -45,14 +45,14 @@ export default function Module3() {
     <div className="space-y-8">
       <BackButton />
       <header className="mb-4">
-        <h1 className="text-3xl font-display font-bold text-[var(--color-neon-cyan)] mb-2">Módulo 3: Conexão e Expansão</h1>
+        <h1 className="text-3xl font-display font-bold text-[var(--color-gold-amber)] mb-2">Módulo 3: Conexão e Expansão</h1>
         <p className="text-text-muted">Aprofunde-se na linguagem da consciência, intuição, propósito e ancoragem de missão.</p>
       </header>
 
       {/* Video Section */}
       <div className="space-y-3">
         <h2 className="text-lg font-bold text-text-main flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-neon-cyan" />
+          <Sparkles className="w-4 h-4 text-gold-amber" />
           <span>Aulas do Módulo 3</span>
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -60,7 +60,7 @@ export default function Module3() {
             <div 
               key={video.id}
               onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(video.url), title: video.title })}
-              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-neon-cyan/50 transition-colors group shadow-lg"
+              className="bg-quantum-card border border-quantum-border p-3.5 rounded-2xl flex items-center gap-4 cursor-pointer hover:border-gold-amber/50 transition-colors group shadow-lg"
             >
               <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
                 <img 
@@ -69,12 +69,12 @@ export default function Module3() {
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
                 <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 flex items-center justify-center transition-colors">
-                  <PlayCircle className="text-white w-7 h-7 group-hover:text-neon-cyan transition-colors drop-shadow" />
+                  <PlayCircle className="text-white w-7 h-7 group-hover:text-gold-amber transition-colors drop-shadow" />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neon-cyan/90 block mb-1">Aula {video.id}</span>
-                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-neon-cyan transition-colors line-clamp-2">{video.title}</h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-gold-amber/90 block mb-1">Aula {video.id}</span>
+                <h3 className="text-xs sm:text-sm font-bold text-text-main leading-snug group-hover:text-gold-amber transition-colors line-clamp-2">{video.title}</h3>
               </div>
             </div>
           ))}
@@ -86,7 +86,7 @@ export default function Module3() {
         {!isUnlocked ? (
           <button
             onClick={handleUnlockNext}
-            className="px-8 py-4 bg-[var(--color-neon-cyan)] text-[var(--color-quantum-bg)] font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95"
+            className="px-8 py-4 bg-[var(--color-gold-amber)] text-[var(--color-quantum-bg)] font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(212,175,55,0.4)] hover:scale-105 active:scale-95"
           >
             <LockOpen className="w-5 h-5" />
             Concluir Módulo 3 e Desbloquear Meditações (Módulo 4)
@@ -94,7 +94,7 @@ export default function Module3() {
         ) : (
           <button
             onClick={() => navigate('/app/meditacao')}
-            className="px-8 py-4 bg-[var(--color-violet-purple)] text-white font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(78,159,61,0.4)] hover:scale-105 active:scale-95"
+            className="px-8 py-4 bg-[var(--color-terracotta)] text-white font-bold rounded-2xl hover:bg-opacity-90 transition-all flex items-center justify-center gap-3 shadow-[0_0_20px_rgba(78,159,61,0.4)] hover:scale-105 active:scale-95"
           >
             <Headphones className="w-5 h-5" />
             Acessar Módulo 4: Meditações e Ancoragens

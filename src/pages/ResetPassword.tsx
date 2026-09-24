@@ -60,7 +60,7 @@ export default function ResetPassword() {
     return (
       <div className="min-h-screen bg-quantum-bg flex items-center justify-center p-6 text-text-main">
         <div className="bg-quantum-card p-8 rounded-3xl border border-quantum-border text-center max-w-md w-full">
-          <CheckCircle className="w-16 h-16 text-neon-cyan mx-auto mb-4" />
+          <CheckCircle className="w-16 h-16 text-gold-amber mx-auto mb-4" />
           <h2 className="text-2xl font-bold mb-2">Senha redefinida!</h2>
           <p className="text-text-muted">Redirecionando para o login...</p>
         </div>
@@ -85,7 +85,7 @@ export default function ResetPassword() {
               zIndex: 100,
               position: 'relative'
             }}
-            className="text-xs text-text-muted hover:text-neon-cyan mt-4 block"
+            className="text-xs text-text-muted hover:text-gold-amber mt-4 block"
           >
             ← Voltar à página inicial
           </Link>
@@ -108,7 +108,7 @@ export default function ResetPassword() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="Nova Senha"
-                className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm focus:outline-none focus:border-neon-cyan/50 transition-all"
+                className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm focus:outline-none focus:border-gold-amber/50 transition-all"
               />
             </div>
           </div>
@@ -121,7 +121,7 @@ export default function ResetPassword() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 placeholder="Confirmar Nova Senha"
-                className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm focus:outline-none focus:border-neon-cyan/50 transition-all"
+                className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm focus:outline-none focus:border-gold-amber/50 transition-all"
               />
             </div>
           </div>
@@ -129,7 +129,7 @@ export default function ResetPassword() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-3.5 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Salvando...' : 'Definir Senha'}
           </button>

@@ -39,7 +39,7 @@ export default function IdentityLegacy() {
           </button>
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 px-6 py-3 bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30 hover:bg-neon-cyan/30 rounded-xl transition-all font-medium cursor-pointer"
+            className="flex items-center gap-2 px-6 py-3 bg-gold-amber/20 text-gold-amber border border-gold-amber/30 hover:bg-gold-amber/30 rounded-xl transition-all font-medium cursor-pointer"
           >
             <Save className="w-4 h-4" />
             {saved ? 'Salvo!' : 'Salvar Matriz'}
@@ -85,7 +85,7 @@ export default function IdentityLegacy() {
               <textarea
                 value={formA.narrative || ''}
                 onChange={(e) => setFormA({ ...formA, narrative: e.target.value })}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-neon-cyan"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-gold-amber"
                 rows={3}
                 placeholder="Como é a história que o Velho Eu conta sobre si mesmo?"
               />
@@ -95,7 +95,7 @@ export default function IdentityLegacy() {
               <textarea
                 value={formA.thoughts || ''}
                 onChange={(e) => setFormA({ ...formA, thoughts: e.target.value })}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-neon-cyan"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-gold-amber"
                 rows={2}
                 placeholder="Ex: É difícil demais, não vai dar certo..."
               />
@@ -105,7 +105,7 @@ export default function IdentityLegacy() {
               <textarea
                 value={formA.feelings || ''}
                 onChange={(e) => setFormA({ ...formA, feelings: e.target.value })}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-neon-cyan"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-gold-amber"
                 rows={2}
                 placeholder="Ex: Ansiedade, escassez, frustração..."
               />
@@ -115,7 +115,7 @@ export default function IdentityLegacy() {
               <textarea
                 value={formA.behaviors || ''}
                 onChange={(e) => setFormA({ ...formA, behaviors: e.target.value })}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-neon-cyan"
+                className="w-full bg-quantum-bg border border-quantum-border rounded-xl p-3 text-white focus:outline-none focus:border-gold-amber"
                 rows={2}
                 placeholder="Ex: Procrastinar, evitar conversas difíceis..."
               />

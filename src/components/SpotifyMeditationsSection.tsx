@@ -31,7 +31,7 @@ export default function SpotifyMeditationsSection() {
   if (meditations.length === 0) {
     return (
       <div className="text-center py-12 text-text-muted text-sm border border-dashed border-quantum-border rounded-2xl bg-quantum-card/30">
-        <Music2 className="w-8 h-8 text-neon-cyan/40 mx-auto mb-2" />
+        <Music2 className="w-8 h-8 text-gold-amber/40 mx-auto mb-2" />
         <p>Nenhuma meditação configurada ainda.</p>
         <p className="text-xs text-text-muted/70 mt-1">O administrador pode cadastrar novos episódios em /app/admin.</p>
       </div>
@@ -47,11 +47,11 @@ export default function SpotifyMeditationsSection() {
             onClick={() => {
               setActive(med);
             }}
-            className="bg-quantum-card border border-quantum-border rounded-2xl p-4 hover:border-neon-cyan/50 transition-all cursor-pointer group shadow-lg"
+            className="bg-quantum-card border border-quantum-border rounded-2xl p-4 hover:border-gold-amber/50 transition-all cursor-pointer group shadow-lg"
           >
-            <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-neon-cyan/20 via-quantum-card to-gold-amber/10">
+            <div className="relative aspect-video rounded-xl overflow-hidden mb-3 bg-gradient-to-br from-gold-amber/20 via-quantum-card to-gold-amber/10">
               {/* Badge numérico */}
-              <div className="absolute top-2 left-2 z-30 w-7 h-7 rounded-full bg-neon-cyan text-quantum-bg font-bold text-xs flex items-center justify-center shadow-lg border-2 border-white/40">
+              <div className="absolute top-2 left-2 z-30 w-7 h-7 rounded-full bg-gold-amber text-quantum-bg font-bold text-xs flex items-center justify-center shadow-lg border-2 border-white/40">
                 {index + 1}
               </div>
 
@@ -64,13 +64,13 @@ export default function SpotifyMeditationsSection() {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 relative z-10"
               />
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <Music2 className="w-16 h-16 text-neon-cyan/50" />
+                <Music2 className="w-16 h-16 text-gold-amber/50" />
               </div>
               <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent flex items-center justify-center transition-colors z-20">
-                <PlayCircle className="w-12 h-12 text-white group-hover:text-neon-cyan transition-colors drop-shadow-lg" />
+                <PlayCircle className="w-12 h-12 text-white group-hover:text-gold-amber transition-colors drop-shadow-lg" />
               </div>
             </div>
-            <h3 className="text-sm font-bold text-text-main mb-1 line-clamp-2 group-hover:text-neon-cyan transition-colors">
+            <h3 className="text-sm font-bold text-text-main mb-1 line-clamp-2 group-hover:text-gold-amber transition-colors">
               {med.title}
             </h3>
             <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">{med.description}</p>
@@ -97,7 +97,7 @@ export default function SpotifyMeditationsSection() {
               {/* Header minimalista — só título e fechar */}
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Music2 className="w-4 h-4 text-neon-cyan shrink-0" />
+                  <Music2 className="w-4 h-4 text-gold-amber shrink-0" />
                   <h3 className="font-bold text-text-main text-xs truncate">{active.title}</h3>
                 </div>
                 <button

@@ -117,8 +117,8 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center p-6 bg-quantum-bg relative overflow-hidden text-text-main">
       {/* Background ambient lighting effects */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-violet-purple/10 blur-[140px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-neon-cyan/10 blur-[140px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-terracotta/10 blur-[140px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-gold-amber/10 blur-[140px]" />
       </div>
 
       <div className="absolute top-6 right-6 z-20">
@@ -128,7 +128,8 @@ export default function Login() {
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-[420px] bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-8 rounded-[2.5rem] relative z-10 shadow-2xl"
+        style={{ maxHeight: '85vh' }}
+        className="w-full max-w-md bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-6 rounded-[2.5rem] relative z-10 shadow-2xl overflow-y-auto"
       >
         <Link 
           to="/" 
@@ -147,8 +148,8 @@ export default function Login() {
           ← Landing Page
         </Link>
 
-        <div className="text-center mb-8 mt-4 sm:mt-0">
-          <div className="mx-auto mb-5">
+        <div className="text-center mb-4 mt-4 sm:mt-0">
+          <div className="mx-auto mb-3">
             <LotusLogo size="xl" />
           </div>
           <h1 className="text-2xl font-display font-bold text-text-main mb-2 tracking-tight">Portal Egrégora Lotus</h1>
@@ -174,7 +175,7 @@ export default function Login() {
           )}
         </AnimatePresence>
 
-        <div className="relative min-h-[220px]">
+        <div className="relative min-h-[200px]">
           <AnimatePresence mode="wait">
             
             {activeTab === 'main' && (
@@ -183,18 +184,18 @@ export default function Login() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
-                className="space-y-3"
+                className="space-y-2.5"
               >
                 <button 
                   onClick={handleGoogleLogin}
                   disabled={loading}
-                  className="w-full py-3.5 bg-quantum-elevated text-text-main hover:bg-quantum-bg border border-quantum-border rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-3 cursor-pointer shadow-sm"
+                  className="w-full py-3 bg-quantum-elevated text-text-main hover:bg-quantum-bg border border-quantum-border rounded-2xl font-semibold text-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-sm"
                 >
                   <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                   Continuar com Google
                 </button>
 
-                <div className="relative flex py-4 items-center">
+                <div className="relative flex py-3 items-center">
                   <div className="flex-grow border-t border-quantum-border"></div>
                   <span className="flex-shrink mx-4 text-[10px] text-text-muted uppercase tracking-widest font-bold">Ou acessar via</span>
                   <div className="flex-grow border-t border-quantum-border"></div>
@@ -219,9 +220,9 @@ export default function Login() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 onSubmit={handleEmailLogin}
-                className="space-y-4"
+                className="space-y-3"
               >
-                <div className="text-center mb-6">
+                <div className="text-center mb-4">
                   <h2 className="text-lg font-bold text-text-main">Login por E-mail</h2>
                   <p className="text-xs text-text-muted mt-1">Bem-vindo de volta.</p>
                 </div>
@@ -235,7 +236,7 @@ export default function Login() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="E-mail"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -249,7 +250,7 @@ export default function Login() {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Senha"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -257,13 +258,13 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Acessando...' : 'Entrar'}
                 </button>
 
-                <p className="text-center text-xs text-text-muted pt-2">
-                  <button type="button" onClick={() => { setActiveTab('forgot-password'); setError(null); }} className="text-neon-cyan font-bold hover:underline cursor-pointer">Esqueceu a senha? Crie sua senha aqui</button>
+                <p className="text-center text-xs text-text-muted pt-1">
+                  <button type="button" onClick={() => { setActiveTab('forgot-password'); setError(null); }} className="text-gold-amber font-bold hover:underline cursor-pointer">Esqueceu a senha? Crie sua senha aqui</button>
                 </p>
               </motion.form>
             )}
@@ -275,9 +276,9 @@ export default function Login() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 onSubmit={handleForgotPassword}
-                className="space-y-4"
+                className="space-y-3"
               >
-                <div className="text-center mb-6">
+                <div className="text-center mb-4">
                   <h2 className="text-lg font-bold text-text-main">Recuperar Senha</h2>
                   <p className="text-xs text-text-muted mt-1">Insira o e-mail da sua compra.</p>
                 </div>
@@ -291,7 +292,7 @@ export default function Login() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="E-mail da compra"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -299,7 +300,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Enviando...' : 'Enviar link de recuperação'}
                 </button>

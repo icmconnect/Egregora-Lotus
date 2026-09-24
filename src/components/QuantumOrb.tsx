@@ -39,17 +39,17 @@ export function QuantumOrb({ className }: { className?: string }) {
   }, [avgCoherence, isPerfect]);
 
   const blurColor = useMemo(() => {
-    if (isPerfect) return 'rgba(0, 242, 254, 0.7)'; // High intensity cyan blur
-    if (avgCoherence < 40) return 'rgba(188, 19, 254, 0.4)';
-    if (avgCoherence < 70) return 'rgba(255, 215, 0, 0.4)';
-    return 'rgba(0, 242, 254, 0.5)';
+    if (isPerfect) return 'rgba(212, 175, 55, 0.7)'; // High intensity gold blur
+    if (avgCoherence < 40) return 'rgba(194, 112, 61, 0.4)';
+    if (avgCoherence < 70) return 'rgba(212, 175, 55, 0.4)';
+    return 'rgba(126, 201, 192, 0.5)';
   }, [avgCoherence, isPerfect]);
 
   const particleColor = useMemo(() => {
-    if (isPerfect) return '#00f2ff';
-    if (avgCoherence < 40) return '#bc13fe';
-    if (avgCoherence < 70) return '#ffd700';
-    return '#00f2ff';
+    if (isPerfect) return 'var(--color-gold-amber)';
+    if (avgCoherence < 40) return 'var(--color-terracotta)';
+    if (avgCoherence < 70) return 'var(--color-gold-amber)';
+    return 'var(--color-cyan-soft)';
   }, [avgCoherence, isPerfect]);
 
   return (
@@ -72,7 +72,7 @@ export function QuantumOrb({ className }: { className?: string }) {
       {/* Special Spinning Quantum Ring for 100% Coherence */}
       {isPerfect && (
         <motion.div 
-          className="absolute w-[150px] h-[150px] rounded-full border border-dashed border-[#00f2ff]/50"
+          className="absolute w-[150px] h-[150px] rounded-full border border-dashed border-gold-amber/50"
           animate={{ rotate: 360 }}
           transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
         />
@@ -82,7 +82,7 @@ export function QuantumOrb({ className }: { className?: string }) {
         className="relative z-10 w-32 h-32 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 overflow-hidden"
         style={{
           background: isPerfect 
-            ? 'radial-gradient(circle at 30% 30%, #00f2ff, #bc13fe)'
+            ? 'radial-gradient(circle at 30% 30%, var(--color-gold-amber), var(--color-terracotta))'
             : `radial-gradient(circle at 30% 30%, ${orbColor}, transparent)`
         }}
         animate={{

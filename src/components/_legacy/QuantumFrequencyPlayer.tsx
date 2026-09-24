@@ -370,7 +370,7 @@ export default function QuantumFrequencyPlayer({ embedded = false, onCloseModal 
           {/* Binaural Beat Selector */}
           <div>
             <label className="block text-[11px] font-bold text-text-muted uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Headphones className="w-3.5 h-3.5 text-neon-cyan" />
+              <Headphones className="w-3.5 h-3.5 text-gold-amber" />
               <span>Batimento Binaural (Frequência Cerebral)</span>
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -382,11 +382,11 @@ export default function QuantumFrequencyPlayer({ embedded = false, onCloseModal 
                     onClick={() => setSelectedBinaural(b)}
                     className={`p-2 rounded-xl text-left transition-all border text-xs cursor-pointer ${
                       isSelected 
-                        ? 'bg-neon-cyan/20 border-neon-cyan/50 text-white shadow-md' 
+                        ? 'bg-gold-amber/20 border-gold-amber/50 text-white shadow-md' 
                         : 'bg-white/5 border-white/5 text-white/70 hover:bg-white/10'
                     }`}
                   >
-                    <span className="block font-bold text-neon-cyan text-[11px]">{b.name}</span>
+                    <span className="block font-bold text-gold-amber text-[11px]">{b.name}</span>
                     <span className="block text-[9px] text-white/50 truncate">{b.type}</span>
                   </button>
                 );
@@ -402,7 +402,7 @@ export default function QuantumFrequencyPlayer({ embedded = false, onCloseModal 
                 onClick={() => setIsMuted(!isMuted)} 
                 className="text-white/60 hover:text-white cursor-pointer"
               >
-                {isMuted || volume === 0 ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-neon-cyan" />}
+                {isMuted || volume === 0 ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-gold-amber" />}
               </button>
               <input 
                 type="range"
@@ -414,7 +414,7 @@ export default function QuantumFrequencyPlayer({ embedded = false, onCloseModal 
                   setVolume(parseFloat(e.target.value));
                   if (isMuted) setIsMuted(false);
                 }}
-                className="w-full accent-neon-cyan cursor-pointer"
+                className="w-full accent-gold-amber cursor-pointer"
               />
             </div>
 

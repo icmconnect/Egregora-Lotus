@@ -9,33 +9,33 @@ export default function Wisdom() {
     {
       title: 'Bíblia Simbólica',
       icon: BookOpen,
-      color: 'text-[var(--color-neon-cyan)]',
-      bg: 'bg-[var(--color-neon-cyan)]/10',
-      border: 'border-[var(--color-neon-cyan)]/20',
+      color: 'text-[var(--color-gold-amber)]',
+      bg: 'bg-[var(--color-gold-amber)]/10',
+      border: 'border-[var(--color-gold-amber)]/20',
       content: '"Pedis e não recebeis" (Tiago 4:3). Pedir na frequência da falta (ID A) apenas cria mais falta. A mecânica quântica da fé exige que o sentimento de gratidão preceda a materialização (ID B). O "deserto" não é um castigo, é o vácuo quântico necessário para a morte do ego.'
     },
     {
       title: 'Espiritismo',
       icon: Sparkles,
-      color: 'text-[var(--color-neon-cyan)]',
-      bg: 'bg-[var(--color-neon-cyan)]/10',
-      border: 'border-[var(--color-neon-cyan)]/20',
+      color: 'text-[var(--color-gold-amber)]',
+      bg: 'bg-[var(--color-gold-amber)]/10',
+      border: 'border-[var(--color-gold-amber)]/20',
       content: 'A afinidade de ondas fluídicas. Segundo o Espiritismo, nós atraímos espíritos e situações que estão na mesma faixa vibratória que nós. A reforma íntima nada mais é do que a alteração da matriz P+C+S para sintonizar com realidades e frequências superiores.'
     },
     {
       title: 'Umbanda / Ifá',
       icon: Flame,
-      color: 'text-[var(--color-neon-cyan)]',
-      bg: 'bg-[var(--color-neon-cyan)]/10',
-      border: 'border-[var(--color-neon-cyan)]/20',
+      color: 'text-[var(--color-gold-amber)]',
+      bg: 'bg-[var(--color-gold-amber)]/10',
+      border: 'border-[var(--color-gold-amber)]/20',
       content: 'Os Orixás como frequências primordiais da natureza e do campo quântico. As firmezas e oferendas não são "compras de favores", mas âncoras simbólicas que ajustam a mente subconsciente e alteram o magnetismo do observador para sintonizar com a força do arquétipo.'
     },
     {
       title: 'Neurociência (Dr. Joe Dispenza)',
       icon: Eye,
-      color: 'text-violet-purple',
-      bg: 'bg-violet-purple/10',
-      border: 'border-violet-purple/20',
+      color: 'text-terracotta',
+      bg: 'bg-terracotta/10',
+      border: 'border-terracotta/20',
       content: 'Células que disparam juntas, se conectam. O corpo não sabe a diferença entre uma experiência real e uma puramente imaginada. Ao treinar mentalmente a Nova Identidade com emoção elevada, você sinaliza novos genes e condiciona o corpo ao futuro antes que ele aconteça.'
     }
   ];
@@ -68,7 +68,7 @@ export default function Wisdom() {
       {/* Aulas Modulo 1 Section */}
       <section>
         <h2 className="text-xl font-display font-bold text-text-main mb-6 flex items-center gap-2">
-          <PlayCircle className="w-5 h-5 text-neon-cyan" />
+          <PlayCircle className="w-5 h-5 text-gold-amber" />
           Módulo 1: A Jornada de Consciência
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -76,7 +76,7 @@ export default function Wisdom() {
             <div
               key={aula.id}
               onClick={() => setActiveVideo({ url: formatYouTubeEmbedUrl(aula.url), title: aula.title })}
-              className="bg-quantum-card border border-quantum-border rounded-2xl overflow-hidden group hover:border-neon-cyan/50 transition-colors cursor-pointer block"
+              className="bg-quantum-card border border-quantum-border rounded-2xl overflow-hidden group hover:border-gold-amber/50 transition-colors cursor-pointer block"
             >
               <div className="relative h-40 overflow-hidden">
                 <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors z-10" />
@@ -91,7 +91,7 @@ export default function Wisdom() {
                 </div>
               </div>
               <div className="p-4">
-                <h3 className="font-bold text-sm text-text-main mb-1 group-hover:text-neon-cyan transition-colors">{aula.title}</h3>
+                <h3 className="font-bold text-sm text-text-main mb-1 group-hover:text-gold-amber transition-colors">{aula.title}</h3>
               </div>
             </div>
           ))}
@@ -101,7 +101,7 @@ export default function Wisdom() {
       {/* Grid de Arquétipos */}
       <section>
         <h2 className="text-xl font-display font-bold text-text-main mb-6 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-neon-cyan" />
+          <BookOpen className="w-5 h-5 text-gold-amber" />
           Cards de Sabedoria Diária
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
