@@ -126,44 +126,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           // ignore claims failure
         }
 
-        // Buscar por email no Firestore
-        const usersRef = collection(db, 'users');
-        const q = query(usersRef, where('email', '==', email), limit(1));
-        const snap = await getDocs(q);
-        
+        // 1. Ler o documento pelo UID (respeita as regras do Firestore)
         let userData: any = null;
-        if (!snap.empty) {
-          userData = snap.docs[0].data();
-        } else {
-          // Check by direct UID
+        try {
           const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
           if (userDocSnap.exists()) {
             userData = userDocSnap.data();
           }
+        } catch (err) {
+          console.warn('[Access] Falha ao ler por UID, tentando por email:', err);
         }
-        
+
+        // 2. Fallback: buscar por email (se UID não achou)
         if (!userData) {
+          try {
+            const usersRef = collection(db, 'users');
+            const q = query(usersRef, where('email', '==', email), limit(1));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+              userData = snap.docs[0].data();
+            }
+          } catch (err) {
+            console.warn('[Access] Falha ao ler por email:', err);
+          }
+        }
+
+        if (!userData) {
+          console.warn('[Access] Usuário não encontrado no Firestore');
           setAccessStatus('blocked');
           setLoading(false);
           return;
         }
-        
+
         const status_assinatura = (userData?.status_assinatura || '').toLowerCase();
         const expiresAt = userData?.expiresAt;
-        
+
         // Checar expiração
         if (expiresAt) {
-          const expiryDate = typeof expiresAt === 'string' 
-            ? new Date(expiresAt) 
+          const expiryDate = typeof expiresAt === 'string'
+            ? new Date(expiresAt)
             : expiresAt.toDate?.() || new Date(expiresAt);
-          
+
           if (expiryDate < new Date()) {
             setAccessStatus('expired');
             setLoading(false);
             return;
           }
         }
-        
+
         // Checar status RÍGIDO: APENAS "ativo"
         if (status_assinatura === 'ativo') {
           setAccessStatus('active');
