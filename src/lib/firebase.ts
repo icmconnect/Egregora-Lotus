@@ -6,7 +6,6 @@ import {
   signOut,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signInAnonymously,
   updateProfile
 } from 'firebase/auth';
 import { getFirestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -47,30 +46,7 @@ export const loginWithGoogle = async () => {
   }
 };
 
-export const loginAnonymously = async (name: string, phoneNumber?: string) => {
-  const cleanPhone = phoneNumber ? phoneNumber.trim() : '';
-  const displayName = name.trim() || (cleanPhone ? `Usuário (${cleanPhone})` : 'Visitante Quântico');
-  const userEmail = cleanPhone ? `${cleanPhone.replace(/\D/g, '')}@telefone.internal` : 'visitante@quantico.internal';
-
-  try {
-    const result = await signInAnonymously(auth);
-    const user = result.user;
-    await updateProfile(user, { displayName });
-    await setDoc(doc(db, 'users', user.uid), {
-      email: user.email || userEmail,
-      displayName,
-      phone: cleanPhone,
-      isAnonymous: true,
-      plan: 'visitante',
-      status: 'active',
-      lastLoginAt: serverTimestamp()
-    }, { merge: true });
-    return user;
-  } catch (error: any) {
-    console.error("Erro na autenticação anônima:", error);
-    throw error;
-  }
-};
+// Login anônimo removido
 
 export const registerWithEmail = async (email: string, password: string, name: string) => {
   if (password.length < 6) {

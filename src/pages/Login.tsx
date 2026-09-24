@@ -4,7 +4,6 @@ import { useAppContext } from '../context/AppContext';
 import { 
   loginWithGoogle, 
   loginWithEmail, 
-  loginAnonymously,
   resetPassword
 } from '../lib/firebase';
 import { getAuth, OAuthProvider, signInWithPopup } from 'firebase/auth';
@@ -14,7 +13,7 @@ import LotusLogo from '../components/LotusLogo';
 import QuantumPortalLoader from '../components/QuantumPortalLoader';
 import ThemeToggle from '../components/ThemeToggle';
 
-type TabType = 'main' | 'email-login' | 'forgot-password' | 'guest';
+type TabType = 'main' | 'email-login' | 'forgot-password';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -32,7 +31,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [guestName, setGuestName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -268,14 +266,6 @@ export default function Login() {
                     <span>Entrar com E-mail</span>
                   </button>
                 </div>
-
-                <button 
-                  onClick={() => setActiveTab('guest')}
-                  className="w-full mt-3 py-3.5 bg-violet-purple/10 border border-violet-purple/30 hover:bg-violet-purple/20 rounded-2xl text-xs font-bold text-violet-purple transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                >
-                  <Sparkles className="w-4 h-4 text-gold-amber" />
-                  Entrar como Visitante Anônimo
-                </button>
               </motion.div>
             )}
 
@@ -478,45 +468,6 @@ export default function Login() {
               </motion.form>
             )}
 
-            {activeTab === 'guest' && (
-              <motion.form
-                key="guest"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                onSubmit={handleGuestLogin}
-                className="space-y-4"
-              >
-                <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-text-main">Visitante Anônimo</h2>
-                  <p className="text-xs text-text-muted mt-1 max-w-[260px] mx-auto">
-                    Acesso imediato, perfeito para iOS. Seus dados ficam salvos de forma privada sem necessidade de senha.
-                  </p>
-                </div>
-
-                <div>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input 
-                      type="text"
-                      value={guestName}
-                      onChange={(e) => setGuestName(e.target.value)}
-                      placeholder="Como quer ser chamado?"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3.5 bg-quantum-elevated text-text-main hover:bg-quantum-bg border border-quantum-border rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  <LogIn className="w-4 h-4" />
-                  {loading ? 'Entrando...' : 'Acessar Agora'}
-                </button>
-              </motion.form>
-            )}
 
           </AnimatePresence>
         </div>

@@ -461,13 +461,15 @@ export function Layout() {
           <div className="grid grid-cols-1 gap-2 pt-1">
             
 
-            <button
-              onClick={() => { setIsSidebarOpen(false); setShowTeamModal(true); }}
-              className="py-1.5 px-2 bg-quantum-elevated hover:bg-overlay-soft text-[11px] font-bold rounded-xl border border-quantum-border text-text-main transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Users className="w-3 h-3 text-gold-amber" />
-              Equipe ({currentTeamCount}/{teamLimit})
-            </button>
+            {isMasterAdmin && (
+              <button
+                onClick={() => { setIsSidebarOpen(false); setShowTeamModal(true); }}
+                className="py-1.5 px-2 bg-quantum-elevated hover:bg-overlay-soft text-[11px] font-bold rounded-xl border border-quantum-border text-text-main transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Users className="w-3 h-3 text-gold-amber" />
+                Equipe ({currentTeamCount}/{teamLimit})
+              </button>
+            )}
           </div>
         </div>
 
