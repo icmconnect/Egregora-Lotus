@@ -19,9 +19,10 @@ export const MEDITATIONS: MeditationItem[] = [
   { id: '1', number: '01', shortTitle: 'Limpeza e Alinhamento dos Chakras', filename: 'capa-med-1.jpg', youtubeId: 'cgNLeOVvmC4', duration: '15 min' },
   { id: '2', number: '02', shortTitle: 'Desprogramação Celular', filename: 'capa-med-2.jpg', youtubeId: 'UaZ19LCeNt8', duration: '20 min' },
   { id: '3', number: '03', shortTitle: 'Conexão com o Campo de Possibilidades', filename: 'capa-med-3.jpg', youtubeId: 'l2mQLo6L3bQ', duration: '18 min' },
-  { id: '4', number: '04', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '16 min' },
-  { id: '5', number: '05', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '22 min' },
-  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '25 min' },
+  { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min' },
+  { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min' },
+  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min' },
+  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min' },
 ];
 // ... (rest of the code)
 

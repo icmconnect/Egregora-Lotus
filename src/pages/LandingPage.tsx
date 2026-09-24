@@ -360,7 +360,12 @@ export default function LandingPage() {
 
         <div className="space-y-4">
           {[
-            { q: "O que é a Egrégora Lotus?", a: "É um ecossistema completo de reprogramação neuro-vibracional. Diferente de cursos comuns, aqui você rastreia a sua mudança de consciência na prática por meio de ferramentas estruturadas, gráficos e meditações frequenciais." },
+            { q: "O que é a Egrégora?", a: "A Egrégora é um campo coletivo de consciência. Ao se conectar, você sustenta sua transformação com o apoio de uma comunidade vibracional." },
+            { q: "Como funciona o acesso à plataforma?", a: "Após a compra, você recebe um e-mail com um link para criar sua senha. Basta usar o mesmo e-mail da compra para fazer login." },
+            { q: "Preciso instalar algum aplicativo?", a: "Não é obrigatório. O Egrégora Lotus funciona direto no navegador. Se quiser, pode instalá-lo na tela inicial do celular (PWA) para acesso mais rápido." },
+            { q: "Posso acessar pelo celular?", a: "Sim, a plataforma é 100% responsiva e funciona em qualquer dispositivo (celular, tablet ou computador)." },
+            { q: "Como faço para cancelar ou pedir reembolso?", a: "Você tem até 4 dias após a compra para solicitar reembolso. Basta entrar em contato pelo e-mail suporte@nataliahalabi.com.br." },
+            { q: "Preciso ter experiência com meditação?", a: "Não. As meditações são guiadas e foram desenhadas para iniciantes e praticantes avançados." },
             { q: "Como funciona o Botão Ponto Zero?", a: "O Ponto Zero é uma ferramenta de emergência (S.O.S) projetada para regular seu sistema nervoso autônomo. Em momentos de crise ou pico de estresse, a respiração guiada desativa o pânico em poucos minutos." },
             { q: "Meus dados e diários são seguros?", a: "Totalmente. Utilizamos tecnologia em nuvem com criptografia de ponta e autenticação segura para garantir que seus relatos e reflexões sejam 100% privados e confidenciais." }
           ].map((faq, i) => (
@@ -379,28 +384,9 @@ export default function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-quantum-border py-12 px-6 text-center text-xs text-text-muted bg-quantum-card/40">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
-          <div className="flex items-center gap-3">
-            <LotusLogo size="sm" />
-            <span className="font-display font-bold text-base text-text-main">Egrégora Lotus</span>
-          </div>
-          <p className="max-w-md text-text-muted">
-            Plataforma de reprogramação neuro-vibracional e expansão de consciência.
-          </p>
-          <a
-            href="https://wa.me/5512988287707?text=Ol%C3%A1!%20Sou%20aluno%20da%20%C3%89gr%C3%A9gora%20Lotus%20e%20preciso%20de%20suporte%20t%C3%A9cnico%20com%20a%20plataforma."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 bg-success-green/20 hover:bg-success-green/30 text-success-green border border-success-green/40 px-4 py-2 rounded-xl transition-all cursor-pointer font-bold"
-          >
-            <PhoneCall className="w-4 h-4" />
-            Suporte Comunidade WhatsApp
-          </a>
-        </div>
-        <p className="text-[11px] text-text-muted/60">
-          © {new Date().getFullYear()} Egrégora Lotus. Todos os direitos reservados.
-        </p>
+      <footer className="text-center text-xs text-text-muted py-8 border-t border-quantum-border">
+        <p>© 2026 Egrégora Lotus. Todos os direitos reservados.</p>
+        <p className="mt-1 opacity-70">Feito por <a href="https://connectid.com.br" target="_blank" rel="noopener noreferrer" className="hover:text-gold-amber underline">Connect ID</a></p>
       </footer>
 
       {/* Floating WhatsApp Button Bottom-Right */}

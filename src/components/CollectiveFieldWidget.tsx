@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
-import { doc, onSnapshot, setDoc, increment } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, increment, collection, query, where, getCountFromServer } from 'firebase/firestore';
 import { useAppContext } from '../context/AppContext';
 import { 
   Users, 
@@ -27,9 +27,21 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [hasCompletedSession, setHasCompletedSession] = useState(false);
 
-  // Firestore Real-Time Listener for Collective Field Presence
+  // Firestore Real-Time Listener for Collective Field Presence & Active Users count
   useEffect(() => {
     if (!db) return;
+
+    const fetchCount = async () => {
+      try {
+        const q = query(collection(db, 'users'), where('status_assinatura', '==', 'ativo'));
+        const snapshot = await getCountFromServer(q);
+        const count = snapshot.data().count;
+        setOnlineCount(Math.max(count, 10));
+      } catch (e) {
+        console.warn("Error fetching active users count:", e);
+      }
+    };
+    fetchCount();
 
     const fieldRef = doc(db, 'collective_field', 'global_presence');
 
@@ -37,11 +49,11 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (data.activeCount) {
-          setOnlineCount(data.activeCount);
+          setOnlineCount(Math.max(data.activeCount, 10));
         }
       } else {
         // Initialize doc if missing
-        setDoc(fieldRef, { activeCount: 348, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+        setDoc(fieldRef, { activeCount: 42, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
       }
     }, (error) => {
       console.warn("Firestore collective field snapshot error:", error);
