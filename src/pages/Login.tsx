@@ -6,9 +6,8 @@ import {
   loginWithEmail, 
   resetPassword
 } from '../lib/firebase';
-import { getAuth, OAuthProvider, signInWithPopup } from 'firebase/auth';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, Lock, User, LogIn, Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle } from 'lucide-react';
 import LotusLogo from '../components/LotusLogo';
 import QuantumPortalLoader from '../components/QuantumPortalLoader';
 import ThemeToggle from '../components/ThemeToggle';
@@ -29,8 +28,6 @@ export default function Login() {
   const [activeTab, setActiveTab] = useState<TabType>('main');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -47,12 +44,9 @@ export default function Login() {
       case 'auth/invalid-email':
         return 'Formato de e-mail inválido.';
       case 'auth/popup-blocked':
-        return 'O login foi bloqueado pelo seu navegador. Use E-mail ou Visitante.';
+        return 'O login foi bloqueado pelo seu navegador.';
       case 'auth/popup-closed-by-user':
         return 'Login cancelado.';
-      case 'auth/operation-not-allowed':
-      case 'auth/admin-restricted-operation':
-        return 'O login de visitante precisa estar ativo no Console do Firebase (Authentication > Provedores > Anônimo).';
       default:
         if (code && typeof code === 'string' && code.length > 15 && !code.startsWith('auth/')) {
           return code;
@@ -66,24 +60,6 @@ export default function Login() {
     setLoading(true);
     try {
       await loginWithGoogle();
-    } catch (err: any) {
-      console.error(err);
-      setError(getFriendlyErrorMessage(err.code || err.message));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePhoneLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!phone.trim()) {
-      setError("Por favor, digite seu número de telefone.");
-      return;
-    }
-    setError(null);
-    setLoading(true);
-    try {
-      await loginAnonymously(name || 'Usuário Telefone', phone.trim());
     } catch (err: any) {
       console.error(err);
       setError(getFriendlyErrorMessage(err.code || err.message));
@@ -133,20 +109,6 @@ export default function Login() {
     }
   };
 
-  const handleGuestLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      await loginAnonymously(guestName.trim() || 'Visitante');
-    } catch (err: any) {
-      console.error('Guest login error:', err);
-      setError('Erro ao conectar. Verifique sua internet e tente novamente.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   if (showLoader) {
     return <QuantumPortalLoader onComplete={() => navigate('/app')} />;
   }
@@ -168,41 +130,22 @@ export default function Login() {
         animate={{ opacity: 1, scale: 1 }}
         className="w-full max-w-[420px] bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-8 rounded-[2.5rem] relative z-10 shadow-2xl"
       >
-        {activeTab !== 'main' ? (
-          <Link 
-            to="/" 
-            style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '8px',
-              cursor: 'pointer',
-              pointerEvents: 'auto',
-              zIndex: 100, 
-              position: 'relative'
-            }}
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
-            title="Voltar para a Landing Page"
-          >
-            ← Voltar
-          </Link>
-        ) : (
-          <Link 
-            to="/" 
-            style={{ 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '8px',
-              cursor: 'pointer',
-              pointerEvents: 'auto',
-              zIndex: 100,
-              position: 'relative'
-            }}
-            className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
-            title="Voltar para a Landing Page"
-          >
-            ← Landing Page
-          </Link>
-        )}
+        <Link 
+          to="/" 
+          style={{ 
+            display: 'inline-flex', 
+            alignItems: 'center', 
+            gap: '8px',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            zIndex: 100,
+            position: 'relative'
+          }}
+          className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
+          title="Voltar para a Landing Page"
+        >
+          ← Landing Page
+        </Link>
 
         <div className="text-center mb-8 mt-4 sm:mt-0">
           <div className="mx-auto mb-5">
@@ -362,113 +305,6 @@ export default function Login() {
                 </button>
               </motion.form>
             )}
-
-            {activeTab === 'email-register' && (
-              <motion.form
-                key="email-register"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                onSubmit={handleEmailRegister}
-                className="space-y-4"
-              >
-                <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-text-main">Criar Nova Conta</h2>
-                  <p className="text-xs text-text-muted mt-1">Sua jornada começa aqui.</p>
-                </div>
-
-                <div>
-                  <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input 
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      placeholder="Seu Nome"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input 
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      placeholder="E-mail"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input 
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      placeholder="Senha (mín. 6 caracteres)"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  {loading ? 'Cadastrando...' : 'Criar Conta'}
-                </button>
-              </motion.form>
-            )}
-
-            {activeTab === 'phone' && (
-              <motion.form
-                key="phone"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                onSubmit={handlePhoneLogin}
-                className="space-y-4"
-              >
-                <div className="text-center mb-6">
-                  <h2 className="text-lg font-bold text-text-main">Acesso por SMS</h2>
-                  <p className="text-xs text-text-muted mt-1">Enviaremos um código para seu celular.</p>
-                </div>
-
-                <div>
-                  <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input 
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      required
-                      placeholder="(DD) 90000-0000"
-                      className="w-full pl-11 pr-4 py-3.5 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-neon-cyan/50 focus:bg-quantum-card transition-all"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3.5 bg-gradient-to-r from-violet-purple to-neon-cyan text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  Enviar Código SMS
-                </button>
-              </motion.form>
-            )}
-
-
           </AnimatePresence>
         </div>
       </motion.div>
