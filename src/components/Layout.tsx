@@ -606,7 +606,7 @@ export function Layout() {
       </aside>
 
       {/* Conteúdo Principal / Main View Container */}
-      <main className="flex-1 w-full overflow-y-auto p-4 sm:p-6 md:p-10 z-10">
+      <main className="flex-1 w-full p-4 sm:p-6 md:p-10 z-10">
         {isOffline && (
           <div className="mb-6 bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-amber-500/20 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-amber-200 shadow-lg text-xs md:text-sm animate-in fade-in">
             <div className="flex items-center gap-2.5">

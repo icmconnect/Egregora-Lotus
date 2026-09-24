@@ -17,13 +17,15 @@
 html, body {
   margin: 0;
   padding: 0;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 #root {
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
+  flex-direction: column;
 }
 
 :root {
