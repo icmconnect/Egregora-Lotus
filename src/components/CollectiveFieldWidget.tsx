@@ -21,55 +21,40 @@ interface Props {
 
 export default function CollectiveFieldWidget({ embedded = false }: Props) {
   const { user, state } = useAppContext();
-  const [onlineCount, setOnlineCount] = useState<number>(342); // Baseline fallback
+  const [totalActiveCount, setTotalActiveCount] = useState<number>(91);
+  const [onlineNowCount, setOnlineNowCount] = useState<number>(12);
   const [isSyncMeditationOpen, setIsSyncMeditationOpen] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(600); // 10 minutes
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [hasCompletedSession, setHasCompletedSession] = useState(false);
 
-  // Firestore Real-Time Listener for Collective Field Presence & Active Users count
+  // Fetch real counts from Firestore
   useEffect(() => {
     if (!db) return;
 
-    const fetchCount = async () => {
+    const fetchCounts = async () => {
       try {
-        const q = query(collection(db, 'users'), where('status_assinatura', '==', 'ativo'));
-        const snapshot = await getCountFromServer(q);
-        const count = snapshot.data().count;
-        setOnlineCount(Math.max(count, 10));
+        const qTotal = query(collection(db, 'users'), where('status_assinatura', '==', 'ativo'));
+        const snapTotal = await getCountFromServer(qTotal);
+        setTotalActiveCount(Math.max(snapTotal.data().count, 10));
+
+        const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+        const qOnline = query(
+          collection(db, 'users'),
+          where('status_assinatura', '==', 'ativo'),
+          where('lastSeen', '>', fiveMinAgo)
+        );
+        const snapOnline = await getCountFromServer(qOnline);
+        setOnlineNowCount(Math.max(snapOnline.data().count, 1));
       } catch (e) {
-        console.warn("Error fetching active users count:", e);
+        console.warn("Error fetching field counts:", e);
       }
     };
-    fetchCount();
 
-    const fieldRef = doc(db, 'collective_field', 'global_presence');
-
-    const unsubscribe = onSnapshot(fieldRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (data.activeCount) {
-          setOnlineCount(Math.max(data.activeCount, 10));
-        }
-      } else {
-        // Initialize doc if missing
-        setDoc(fieldRef, { activeCount: 42, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
-      }
-    }, (error) => {
-      console.warn("Firestore collective field snapshot error:", error);
-    });
-
-    // Register active user in presence
-    if (user) {
-      setDoc(fieldRef, { 
-        activeCount: increment(1),
-        lastUser: user.displayName || user.email || 'Anônimo',
-        updatedAt: new Date().toISOString()
-      }, { merge: true }).catch(() => {});
-    }
-
-    return () => unsubscribe();
-  }, [user]);
+    fetchCounts();
+    const interval = setInterval(fetchCounts, 60000); // every 1 min
+    return () => clearInterval(interval);
+  }, []);
 
   // Session timer countdown
   useEffect(() => {
@@ -139,14 +124,23 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
       </div>
 
       {/* Stats Counter Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-quantum-border relative z-10">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-quantum-border relative z-10">
         <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
           <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Egrégora</span>
           <div className="text-3xl md:text-4xl font-display font-bold text-gold-amber flex items-center gap-1.5">
             <Users className="w-5 h-5 text-gold-amber" />
-            <span>{onlineCount}</span>
+            <span>{totalActiveCount}</span>
           </div>
-          <span className="text-[9px] text-success-green mt-0.5">● Campo ativo e expandido</span>
+          <span className="text-[9px] text-text-muted mt-0.5">Total de assinantes ativos</span>
+        </div>
+
+        <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
+          <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Conectadas Agora</span>
+          <div className="text-3xl md:text-4xl font-display font-bold text-success-green flex items-center gap-1.5">
+            <Radio className="w-5 h-5 text-success-green animate-pulse" />
+            <span>{onlineNowCount}</span>
+          </div>
+          <span className="text-[9px] text-success-green mt-0.5">Online nos últimos 5 min</span>
         </div>
 
         <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
@@ -163,7 +157,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
           <div className="text-xs font-bold text-gold-amber truncate max-w-full">
             "Abundância & Despertar"
           </div>
-          <span className="text-[9px] text-gold-amber/80 mt-0.5">Sintonizado hoje</span>
+          <span className="text-[9px] text-gold-amber/80 mt-0.5">Almas agora: {onlineNowCount}</span>
         </div>
       </div>
 
@@ -190,7 +184,7 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
                 Sintonia Coletiva em Egrégora
               </h3>
               <p className="text-xs text-text-muted">
-                Você está em ressonância com <strong>{onlineCount} {onlineCount === 1 ? 'praticante' : 'praticantes'}</strong> ao redor do mundo.
+                Você está em ressonância com <strong>{onlineNowCount} {onlineNowCount === 1 ? 'praticante' : 'praticantes'}</strong> ao redor do mundo.
               </p>
             </div>
 

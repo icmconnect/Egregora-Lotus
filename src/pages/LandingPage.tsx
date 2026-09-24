@@ -61,6 +61,28 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-quantum-bg text-text-main selection:bg-gold-amber/30 selection:text-text-main font-sans relative overflow-x-hidden">
+      {/* JSON-LD Structured Data */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {"@type": "Question", "name": "Como funciona o acesso?", "acceptedAnswer": {"@type": "Answer", "text": "Após a compra, você recebe um e-mail com link para criar sua senha."}},
+          {"@type": "Question", "name": "Preciso instalar algum app?", "acceptedAnswer": {"@type": "Answer", "text": "Não é obrigatório. Funciona no navegador ou como PWA."}}
+        ]
+      })}} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Egrégora Lotus",
+        "url": "https://lotus.nataliahalabi.com.br",
+        "logo": "https://lotus.nataliahalabi.com.br/logo.png",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "email": "suporte@nataliahalabi.com.br",
+          "contactType": "customer support"
+        }
+      })}} />
+
       <AnimatePresence>
         {showLoader && <QuantumPortalLoader onComplete={finalizeAccess} />}
       </AnimatePresence>

@@ -81,6 +81,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
 
+  // Update lastSeen every 1 minute
+  useEffect(() => {
+    if (!user?.uid) return;
+    const updateLastSeen = () => {
+      setDoc(doc(db, 'users', user.uid), { lastSeen: new Date().toISOString() }, { merge: true }).catch(() => {});
+    };
+    updateLastSeen();
+    const interval = setInterval(updateLastSeen, 60000); // 1 min
+    return () => clearInterval(interval);
+  }, [user?.uid]);
+
   // Authentication and Access Checking
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
