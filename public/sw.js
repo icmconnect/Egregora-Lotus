@@ -104,6 +104,11 @@ self.addEventListener('fetch', (event) => {
   // Ignore non-http/https requests
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
+  // Bypass Service Worker for API calls and backend proxy
+  if (url.pathname.startsWith('/api')) {
+    return;
+  }
+
   // Let Firebase handle auth & firestore requests natively
   if (
     url.host.includes('firestore.googleapis.com') || 
@@ -155,22 +160,22 @@ self.addEventListener('fetch', (event) => {
   // Stale-While-Revalidate Strategy for Static Assets (js, css, images, fonts)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          // Ignore network errors in background revalidation
-        });
+      if (cachedResponse) {
+        // Revalidate in background
+        fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              const responseToCache = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put(event.request, responseToCache);
+              });
+            }
+          })
+          .catch(() => {});
+        return cachedResponse;
+      }
 
-      // Return cached version immediately if available, or wait for network
-      return cachedResponse || fetchPromise;
+      return fetch(event.request);
     })
   );
 });

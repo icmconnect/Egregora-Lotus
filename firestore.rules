@@ -25,6 +25,15 @@ service cloud.firestore {
       allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
     }
     
+    match /user_missions/{userId} {
+      allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+    }
+
+    match /missions/{missionId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+    
     match /notifications/{docId} {
       allow read: if request.auth != null;
       allow write: if isAdmin();
