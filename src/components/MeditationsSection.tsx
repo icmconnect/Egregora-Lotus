@@ -13,16 +13,17 @@ export interface MeditationItem {
   filename: string;
   youtubeId: string;
   duration: string;
+  defaultCover?: string;
 }
 
 export const MEDITATIONS: MeditationItem[] = [
-  { id: '1', number: '01', shortTitle: 'Limpeza e Alinhamento dos Chakras', filename: 'capa-med-1.jpg', youtubeId: 'cgNLeOVvmC4', duration: '15 min' },
-  { id: '2', number: '02', shortTitle: 'Desprogramação Celular', filename: 'capa-med-2.jpg', youtubeId: 'UaZ19LCeNt8', duration: '20 min' },
-  { id: '3', number: '03', shortTitle: 'Conexão com o Campo de Possibilidades', filename: 'capa-med-3.jpg', youtubeId: 'l2mQLo6L3bQ', duration: '18 min' },
-  { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min' },
-  { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min' },
-  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min' },
-  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min' },
+  { id: '1', number: '01', shortTitle: 'Limpeza e Alinhamento dos Chakras', filename: 'capa-med-1.jpg', youtubeId: 'cgNLeOVvmC4', duration: '15 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
+  { id: '2', number: '02', shortTitle: 'Desprogramação Celular', filename: 'capa-med-2.jpg', youtubeId: 'UaZ19LCeNt8', duration: '20 min', defaultCover: 'https://i.ibb.co/My4g11np/A-minimalist-line-art-illustration-of-a-DNA-double-helix-wit-1.jpg' },
+  { id: '3', number: '03', shortTitle: 'Conexão com o Campo de Possibilidades', filename: 'capa-med-3.jpg', youtubeId: 'l2mQLo6L3bQ', duration: '18 min', defaultCover: 'https://i.ibb.co/bR5j3gv8/A-minimalist-line-art-illustration-of-infinite-parallel-univ.jpg' },
+  { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min', defaultCover: 'https://i.ibb.co/nvtqgCC/A-minimalist-line-art-illustration-of-a-human-body-silhouett.jpg' },
+  { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min', defaultCover: 'https://i.ibb.co/y98L3z7/A-minimalist-line-art-illustration-of-a-meditating-figure-wi.jpg' },
+  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min', defaultCover: 'https://i.ibb.co/7Npy43fj/A-minimalist-line-art-illustration-of-a-portal-opening-in-co.jpg' },
+  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', defaultCover: 'https://i.ibb.co/TMqZ24p1/A-minimalist-line-art-illustration-of-a-human-head-with-a-gl.jpg' },
 ];
 // ... (rest of the code)
 
@@ -160,13 +161,21 @@ export default function MeditationsSection() {
                 <span>{med.duration}</span>
               </div>
 
-              {customCovers[med.filename] ? (
-                <img src={customCovers[med.filename]} alt={med.shortTitle} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Headphones className="w-16 h-16 text-gold-amber/30" />
-                </div>
-              )}
+              {(customCovers[med.filename] || med.defaultCover) ? (
+                <img 
+                  src={customCovers[med.filename] || med.defaultCover} 
+                  alt={med.shortTitle} 
+                  className="w-full h-full object-cover" 
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                    const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                    if (fallback) fallback.classList.remove('hidden');
+                  }}
+                />
+              ) : null}
+              <div className={`w-full h-full flex items-center justify-center ${(customCovers[med.filename] || med.defaultCover) ? 'hidden' : ''}`}>
+                <Headphones className="w-16 h-16 text-gold-amber/30" />
+              </div>
 
               <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full bg-gold-amber/90 group-hover:bg-gold-amber text-quantum-bg flex items-center justify-center shadow-xl group-hover:scale-110 transition-all">

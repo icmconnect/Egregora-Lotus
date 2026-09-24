@@ -14,25 +14,33 @@ export function JourneyFunnel() {
       id: 1,
       title: "1. Desbloqueio Biológico",
       desc: "Módulo atual. Inicie seus protocolos aqui.",
-      path: "/app/modulo-1"
+      path: "/app/modulo-1",
+      iconUrl: "https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg",
+      FallbackIcon: Unlock
     },
     {
       id: 2,
       title: "2. Reconfiguração de Campo",
       desc: currentLevel >= 2 ? "Acesse o Mapeamento da sua Persona." : "Bloqueado (Conclua o Desbloqueio Biológico)",
-      path: "/app/modulo-2"
+      path: "/app/modulo-2",
+      iconUrl: "https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg",
+      FallbackIcon: Unlock
     },
     {
       id: 3,
       title: "3. Conexão e Expansão",
       desc: currentLevel >= 3 ? "Acesse a Sabedoria e Expansão." : "Bloqueado (Conclua as etapas anteriores)",
-      path: "/app/modulo-3"
+      path: "/app/modulo-3",
+      iconUrl: "https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg",
+      FallbackIcon: Unlock
     },
     {
       id: 4,
       title: "4. Meditações e Ancoragens",
       desc: currentLevel >= 4 ? "Acesse as Meditações e Reprogramações Quânticas." : "Bloqueado (Conclua as etapas anteriores)",
-      path: "/app/meditacao"
+      path: "/app/meditacao",
+      iconUrl: "https://i.ibb.co/sp9N0JxT/A-minimalist-line-art-illustration-of-a-seated-meditating-fi.jpg",
+      FallbackIcon: Unlock
     }
   ];
 
@@ -60,14 +68,29 @@ export function JourneyFunnel() {
               )}
             >
               <div className="flex justify-between items-start mb-2">
-                <h3 className={cn(
-                  "font-bold text-lg",
-                  isCompleted ? "text-[var(--color-terracotta)]" :
-                  isActive ? "text-[var(--color-gold-amber)]" : 
-                  "text-text-muted"
-                )}>
-                  {mod.title}
-                </h3>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+                    <img 
+                      src={mod.iconUrl} 
+                      alt={mod.title} 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                        const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                        if (fallback) fallback.classList.remove('hidden');
+                      }}
+                    />
+                    <mod.FallbackIcon className="w-5 h-5 text-gold-amber hidden shrink-0" />
+                  </div>
+                  <h3 className={cn(
+                    "font-bold text-lg",
+                    isCompleted ? "text-[var(--color-terracotta)]" :
+                    isActive ? "text-[var(--color-gold-amber)]" : 
+                    "text-text-muted"
+                  )}>
+                    {mod.title}
+                  </h3>
+                </div>
                 {isCompleted ? <CheckCircle2 className="w-5 h-5 text-[var(--color-terracotta)]" /> :
                  isActive ? <Unlock className="w-5 h-5 text-[var(--color-gold-amber)]" /> : 
                  <Lock className="w-5 h-5 text-text-muted" />}

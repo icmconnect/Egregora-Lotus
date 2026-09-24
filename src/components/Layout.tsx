@@ -52,14 +52,14 @@ import { TeamMember } from '../types';
 const WHATSAPP_NUMBER = (import.meta as any).env.VITE_WHATSAPP_SUPPORT || '5512988287707';
 
 const NAV_ITEMS = [
-  { path: '/app', icon: Home, label: 'Início' },
-  { path: '/app/modulo-1', icon: BrainCircuit, label: 'Módulo 1: Desbloqueio Biológico', moduleRequired: 1 },
-  { path: '/app/modulo-2', icon: Layers, label: 'Módulo 2: Reconfiguração do Campo', moduleRequired: 2 },
-  { path: '/app/modulo-3', icon: BookOpen, label: 'Módulo 3: Conexão e Expansão', moduleRequired: 3 },
-  { path: '/app/meditacao', icon: Headphones, label: 'Módulo 4: Meditações Quânticas' },
-  { path: '/app/metacognicao', icon: Brain, label: 'Espaço da Metacognição' },
-  { path: '/app/identity', icon: Fingerprint, label: 'Mapeamento de Identidade', moduleRequired: 3 },
-  { path: '/app/oracle', icon: Compass, label: 'Oráculo Quântico' },
+  { path: '/app', icon: Home, label: 'Início', iconUrl: 'https://i.ibb.co/qF2ttGtX/A-minimalist-line-art-illustration-of-a-golden-lotus-flower.jpg' },
+  { path: '/app/modulo-1', icon: BrainCircuit, label: 'Módulo 1: Desbloqueio Biológico', moduleRequired: 1, iconUrl: 'https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg' },
+  { path: '/app/modulo-2', icon: Layers, label: 'Módulo 2: Reconfiguração do Campo', moduleRequired: 2, iconUrl: 'https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg' },
+  { path: '/app/modulo-3', icon: BookOpen, label: 'Módulo 3: Conexão e Expansão', moduleRequired: 3, iconUrl: 'https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg' },
+  { path: '/app/meditacao', icon: Headphones, label: 'Módulo 4: Meditações Quânticas', iconUrl: 'https://i.ibb.co/sp9N0JxT/A-minimalist-line-art-illustration-of-a-seated-meditating-fi.jpg' },
+  { path: '/app/metacognicao', icon: Brain, label: 'Espaço da Metacognição', iconUrl: 'https://i.ibb.co/MxmSWcMf/A-minimalist-line-art-illustration-of-a-human-head-profile-w.jpg' },
+  { path: '/app/identity', icon: Fingerprint, label: 'Mapeamento de Identidade', moduleRequired: 3, iconUrl: 'https://i.ibb.co/fPB0YSS/A-minimalist-line-art-illustration-of-two-overlapping-silhou.jpg' },
+  { path: '/app/oracle', icon: Compass, label: 'Oráculo Quântico', iconUrl: 'https://i.ibb.co/sdqqjMpt/A-minimalist-sacred-geometry-illustration-of-an-all-seeing-e.jpg' },
 ];
 
 const MOBILE_NAV_ITEMS = [
@@ -188,7 +188,7 @@ export function Layout() {
 
   const navItems = [...NAV_ITEMS];
   if (isMasterAdmin) {
-    navItems.push({ path: '/app/admin', icon: Shield, label: 'Admin' });
+    navItems.push({ path: '/app/admin', icon: Shield, label: 'Admin', iconUrl: 'https://i.ibb.co/wZyZcrtM/A-minimalist-line-art-illustration-of-a-golden-crown-made-of.jpg' });
   }
 
   const currentPlan = userProfile?.plan || 'Plano Básico';
@@ -512,7 +512,19 @@ export function Layout() {
             }}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold text-gold-amber bg-gold-amber/15 hover:bg-gold-amber/25 border border-gold-amber/30 group cursor-pointer text-left mb-2 shadow-sm"
           >
-            <Sparkles className="w-4 h-4 shrink-0 text-gold-amber group-hover:rotate-12 transition-transform" />
+            <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+              <img 
+                src="https://i.ibb.co/qF2ttGtX/A-minimalist-line-art-illustration-of-a-golden-lotus-flower.jpg" 
+                alt="Boas-Vindas" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                  const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                  if (fallback) fallback.classList.remove('hidden');
+                }}
+              />
+              <Sparkles className="w-3.5 h-3.5 text-gold-amber hidden shrink-0" />
+            </div>
             <span className="truncate">Boas-Vindas & Módulos</span>
           </button>
           
@@ -524,11 +536,23 @@ export function Layout() {
             }}
             className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-soft bg-cyan-soft/10 hover:bg-cyan-soft/20 border border-cyan-soft/30 group cursor-pointer text-left mb-4 shadow-sm transition-all"
           >
-            <BookOpen className="w-4 h-4 shrink-0 text-cyan-soft" />
+            <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+              <img 
+                src="https://i.ibb.co/PZnH1sBh/A-minimalist-line-art-illustration-of-an-open-alchemical-boo.jpg" 
+                alt="Manual do Aluno" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                  const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                  if (fallback) fallback.classList.remove('hidden');
+                }}
+              />
+              <BookOpen className="w-3.5 h-3.5 text-cyan-soft hidden shrink-0" />
+            </div>
             <span className="truncate">Manual do Aluno</span>
           </button>
 
-          {navItems.map((item) => {
+          {navItems.map((item: any) => {
             const isGuestLocked = guestTimer.isGuest && item.path !== '/app' && item.path !== '/app/meditacao';
             const isLevelLocked = item.moduleRequired ? !isAdminEmail(userProfile?.email) && (userProfile?.unlockedModule || 1) < item.moduleRequired : false;
             const isLocked = isGuestLocked || isLevelLocked;
@@ -575,7 +599,23 @@ export function Layout() {
                   )
                 }
               >
-                <item.icon className="w-4 h-4 shrink-0 group-hover:text-gold-amber transition-colors" />
+                {item.iconUrl ? (
+                  <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+                    <img 
+                      src={item.iconUrl} 
+                      alt={item.label} 
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                        const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                        if (fallback) fallback.classList.remove('hidden');
+                      }}
+                    />
+                    <item.icon className="w-3.5 h-3.5 text-gold-amber hidden shrink-0" />
+                  </div>
+                ) : (
+                  <item.icon className="w-4 h-4 shrink-0 group-hover:text-gold-amber transition-colors" />
+                )}
                 <span className="truncate">{item.label}</span>
               </NavLink>
             );
@@ -591,7 +631,19 @@ export function Layout() {
             }}
             className="px-4 py-2.5 rounded-xl bg-danger-red/15 border border-danger-red/30 text-danger-red font-bold hover:bg-danger-red/25 transition-all text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm"
           >
-            <Activity className="w-4 h-4 text-danger-red" />
+            <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+              <img 
+                src="https://i.ibb.co/27KyHHwH/A-minimalist-line-art-illustration-of-a-golden-triangle-poin.jpg" 
+                alt="Ponto Zero" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLElement).style.display = 'none';
+                  const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                  if (fallback) fallback.classList.remove('hidden');
+                }}
+              />
+              <Activity className="w-3.5 h-3.5 text-danger-red hidden shrink-0" />
+            </div>
             <span>Ponto Zero (Pânico / S.O.S)</span>
           </button>
           
