@@ -1,49 +1,6 @@
 @import "tailwindcss";
 
-/* Prevenção mínima de overflow horizontal */
-html, body {
-  max-width: 100%;
-  overflow-x: clip; /* clip é melhor que hidden — não quebra position sticky */
-}
-
-body {
-  margin: 0;
-  padding: 0;
-}
-
-@layer base {
-  :root {
-    color-scheme: dark;
-    --bg-primary: #0a0a0f;
-    --bg-card: #12121a;
-    --bg-elevated: #1a1a24;
-    --border-default: rgba(255, 255, 255, 0.08);
-    --text-primary: #ffffff;
-    --text-secondary: #9ca3af;
-    --accent-cyan: #00e5ff;
-    --accent-gold: #d4af37;
-    --accent-violet: #8b5cf6;
-    --accent-danger: #ef4444;
-    --accent-success: #10b981;
-  }
-
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg-primary: #ebe6dc;
-    --bg-card: #ffffff;
-    --bg-elevated: #f5f0e6;
-    --border-default: rgba(0, 0, 0, 0.10);
-    --text-primary: #14110d;
-    --text-secondary: #5c5347;
-    --accent-cyan: #006b7a;
-    --accent-gold: #7a5a10;
-    --accent-violet: #4d2f96;
-    --accent-danger: #b82525;
-    --accent-success: #0a6b46;
-  }
-}
-
-@theme {
+@theme inline {
   --color-quantum-bg: var(--bg-primary);
   --color-quantum-card: var(--bg-card);
   --color-quantum-elevated: var(--bg-elevated);
@@ -57,67 +14,32 @@ body {
   --color-success-green: var(--accent-success);
 }
 
-
-body {
-  @apply bg-quantum-bg text-text-main font-sans min-h-screen antialiased transition-colors duration-200;
+:root {
+  color-scheme: dark;
+  --bg-primary: #0a0a0f;
+  --bg-card: #12121a;
+  --bg-elevated: #1a1a24;
+  --border-default: rgba(255, 255, 255, 0.08);
+  --text-primary: #ffffff;
+  --text-secondary: #9ca3af;
+  --accent-cyan: #00e5ff;
+  --accent-gold: #d4af37;
+  --accent-violet: #8b5cf6;
+  --accent-danger: #ef4444;
+  --accent-success: #10b981;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  @apply bg-quantum-bg;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-quantum-border rounded-full;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-violet-purple;
-}
-
-/* Forçar iframes do YouTube a ocupar 100% sem borda/scroll */
-iframe[src*="youtube.com"] {
-  width: 100% !important;
-  height: 100% !important;
-  border: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: block !important;
-  overflow: hidden !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-}
-
-/* Inputs e textarea devem ter espaçamento adequado */
-input, textarea, select {
-  line-height: 1.5;
-  padding: 0.75rem 1rem;
-  position: relative;
-  z-index: 1;
-}
-
-/* Labels não devem se sobrepor aos inputs */
-label {
-  display: block;
-  margin-bottom: 0.5rem;
-  position: relative;
-  z-index: 2;
-}
-
-/* Cards precisam de espaçamento entre elementos internos */
-.card, [class*="bg-quantum-card"] {
-  position: relative;
-}
-
-/* Textos dentro de cards não devem sobrepor */
-.card > *, [class*="bg-quantum-card"] > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Esconder botões flutuantes quando vídeo estiver aberto */
-body.video-modal-open [data-floating-button] {
-  display: none !important;
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #ebe6dc;
+  --bg-card: #ffffff;
+  --bg-elevated: #f5f0e6;
+  --border-default: rgba(0, 0, 0, 0.10);
+  --text-primary: #14110d;
+  --text-secondary: #5c5347;
+  --accent-cyan: #006b7a;
+  --accent-gold: #7a5a10;
+  --accent-violet: #4d2f96;
+  --accent-danger: #b82525;
+  --accent-success: #166534;
 }
