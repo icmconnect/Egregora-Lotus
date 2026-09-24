@@ -43,17 +43,12 @@ export default function LandingPage() {
     setIsStandalone(checkStandalone);
   }, []);
 
-  const handlePortalAccess = () => {
-    setShowLoader(true);
-  };
-
-  const finalizeAccess = () => {
+// Redireciona se logado
+  useEffect(() => {
     if (user) {
       navigate('/app');
-    } else {
-      navigate('/login');
     }
-  };
+  }, [user, navigate]);
 
   return (
     <div className="min-h-screen bg-quantum-bg text-text-main selection:bg-neon-cyan/30 selection:text-text-main font-sans relative overflow-x-hidden">
