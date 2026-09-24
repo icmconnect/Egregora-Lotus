@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Upload, Save, Image as ImageIcon } from 'lucide-react';
-import { uploadImageToStorage } from '../lib/storageUpload';
+import { uploadImage } from '../lib/uploadImage';
 
 export interface Meditation {
   id: string;
@@ -54,7 +54,7 @@ export default function SpotifyMeditationModal({ isOpen, onClose, meditation, on
 
     setUploading(true);
     try {
-      const url = await uploadImageToStorage(file, `spotify-covers/${form.id}`);
+      const url = await uploadImage(file, { folder: 'spotify-covers', filename: form.id });
       setForm((prev) => ({ ...prev, cover: url }));
     } catch (err: any) {
       console.error('Erro upload:', err);

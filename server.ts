@@ -5,7 +5,7 @@ import { GoogleGenAI } from "@google/genai";
 import { Resend } from 'resend';
 import dotenv from "dotenv";
 import fs from "fs";
-import { adminDb, adminAuth, admin } from "./src/lib/firebaseAdmin";
+import { adminDb, adminAuth, admin, ensureFirebaseAdmin } from "./src/lib/firebaseAdmin";
 import { uploadBase64ToCloudinary } from "./src/lib/cloudinary";
 import crypto from 'crypto';
 

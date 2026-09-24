@@ -116,15 +116,12 @@ let initializedDb: any = null;
 let initializedAuth: any = null;
 
 export async function ensureFirebaseAdmin() {
-  if (initializedApp) return { adminDb: initializedDb, adminAuth: initializedAuth, admin };
+  if (initializedApp && initializedDb && initializedAuth) {
+    return { adminDb: initializedDb, adminAuth: initializedAuth, admin };
+  }
 
   console.log('[Firebase Admin] 🔧 Inicializando SDK lazy...');
-  
-  const admin: any = (adminNamespace as any)?.default || adminNamespace;
-  let app: any;
-  // ... mover lógica de inicialização de credenciais para cá ...
-  // [Assumindo que a lógica de credenciais já foi refatorada para cá]
-  
+
   initializedApp = app;
   initializedDb = firestoreDatabaseId && firestoreDatabaseId !== '(default)'
     ? getFirestore(app, firestoreDatabaseId)

@@ -411,7 +411,7 @@ export function Layout() {
       {/* Barra Lateral Escondida (Drawer / Sidebar Retrátil) */}
       <aside
         className={cn(
-          "fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-quantum-card border-r border-quantum-border z-50 flex flex-col p-6 overflow-y-auto transition-transform duration-300 ease-out shadow-2xl",
+          "fixed top-0 left-0 h-screen w-80 max-w-[85vw] bg-quantum-card border-r border-quantum-border z-50 flex flex-col p-6 overflow-y-auto transition-transform duration-300 ease-out shadow-2xl",
           impersonatedUser && "pt-14",
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
