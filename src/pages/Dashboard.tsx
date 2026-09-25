@@ -5,6 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import { InactivityAlert } from '../components/InactivityAlert';
 import CollectiveFieldWidget from '../components/CollectiveFieldWidget';
 import LifeWheel from '../components/LifeWheel';
+import { PremiumIcon } from '../components/PremiumIcon';
 
 export default function Dashboard() {
   const { userProfile } = useAppContext();
@@ -16,8 +17,9 @@ export default function Dashboard() {
     {
       id: 'welcome',
       title: 'Boas-Vindas & Guia Inicial',
-      description: 'Vídeo de introdução, ativação do campo e instruções de navegação.',
+      description: 'Sua jornada começa aqui: ative seu campo e aprenda a navegar com maestria.',
       icon: Sparkles,
+      iconUrl: 'https://i.ibb.co/qF2ttGtX/A-minimalist-line-art-illustration-of-a-golden-lotus-flower.jpg',
       action: () => window.dispatchEvent(new CustomEvent('open-onboarding-guide')),
       badge: 'Essencial',
       color: 'text-gold-amber border-gold-amber/30 bg-gold-amber/10'
@@ -25,8 +27,9 @@ export default function Dashboard() {
     {
       id: 1,
       title: 'Módulo 1: Desbloqueio Biológico',
-      description: 'Aprenda sobre a linguagem do corpo, crenças limitantes e regulação do sistema nervoso.',
+      description: 'Desbloqueie seu corpo: entenda a linguagem da biologia, crenças limitantes e regulação do sistema nervoso.',
       icon: BrainCircuit,
+      iconUrl: 'https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg',
       action: () => navigate('/app/modulo-1'),
       badge: 'Módulo 1',
       color: 'text-cyan-soft border-cyan-soft/30 bg-cyan-soft/10'
@@ -34,8 +37,9 @@ export default function Dashboard() {
     {
       id: 2,
       title: 'Módulo 2: Reconfiguração do Campo',
-      description: 'Mapeamento de crenças, desativação da Persona A e alinhamento do campo.',
+      description: 'Mapeie suas crenças, desative a Persona A e alinhe seu campo quântico à sua nova identidade.',
       icon: Layers,
+      iconUrl: 'https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg',
       action: () => navigate('/app/modulo-2'),
       badge: 'Módulo 2',
       color: 'text-terracotta border-terracotta/30 bg-terracotta/10'
@@ -43,8 +47,9 @@ export default function Dashboard() {
     {
       id: 3,
       title: 'Módulo 3: Conexão e Expansão',
-      description: 'Consolidação da Persona B e ativação das leis de ressonância.',
+      description: 'Consolide a Persona B, ative as leis de ressonância e expanda sua realidade desejada.',
       icon: BookOpen,
+      iconUrl: 'https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg',
       action: () => navigate('/app/modulo-3'),
       badge: 'Módulo 3',
       color: 'text-gold-amber border-gold-amber/30 bg-gold-amber/10'
@@ -52,8 +57,9 @@ export default function Dashboard() {
     {
       id: 4,
       title: 'Módulo 4: Meditações Quânticas',
-      description: 'Áudios de reprogramação e alinhamento com frequências Solfeggio.',
+      description: 'Áudios de alta tecnologia para reprogramação cerebral e alinhamento vibracional.',
       icon: Headphones,
+      iconUrl: 'https://i.ibb.co/sp9N0JxT/A-minimalist-line-art-illustration-of-a-seated-meditating-fi.jpg',
       action: () => navigate('/app/meditacao'),
       badge: 'Módulo 4',
       color: 'text-success-green border-success-green/30 bg-success-green/10'
@@ -98,7 +104,12 @@ export default function Dashboard() {
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${mod.color}`}>
-                      <Icon className="w-6 h-6" />
+                      <PremiumIcon 
+                        url={mod.iconUrl} 
+                        alt={mod.title}
+                        fallbackIcon={<Icon className="w-6 h-6" />}
+                        className="w-8 h-8 object-contain"
+                      />
                     </div>
                     <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-overlay-soft text-text-muted border border-quantum-border">
                       {mod.badge}

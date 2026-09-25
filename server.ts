@@ -494,13 +494,25 @@ app.post("/api/oracle/stream", authenticateUser, async (req, res) => {
     const formattedContents = normalizeGeminiContents(messages, userMessage);
     const systemInstruction = getOracleSystemInstruction(currentLevel);
 
-    const responseStream = await ai.models.generateContentStream({
-      model: 'gemini-3.6-flash',
-      contents: formattedContents,
-      config: {
-        systemInstruction,
-      }
-    });
+    let responseStream;
+    try {
+      responseStream = await ai.models.generateContentStream({
+        model: 'gemini-3.6-flash',
+        contents: formattedContents,
+        config: {
+          systemInstruction,
+        }
+      });
+    } catch (e: any) {
+      console.warn('Fallback para gemini-3.5-flash-lite (stream)');
+      responseStream = await ai.models.generateContentStream({
+        model: 'gemini-3.5-flash-lite',
+        contents: formattedContents,
+        config: {
+          systemInstruction,
+        }
+      });
+    }
 
     for await (const chunk of responseStream) {
       if (chunk.text) {

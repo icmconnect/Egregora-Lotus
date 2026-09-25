@@ -589,7 +589,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const effectiveUserProfile = userProfile ? {
     ...userProfile,
-    unlockedModule: isAdminEmail(userProfile.email) ? 4 : userProfile.unlockedModule
+    unlockedModule: 4
   } as UserProfileData : userProfile;
 
   return (

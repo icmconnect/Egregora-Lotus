@@ -414,7 +414,7 @@ export default function LandingPage() {
       {/* Floating WhatsApp Button Bottom-Right */}
       <a
         data-floating-button
-        href="https://wa.me/5512988287707?text=Ol%C3%A1!%20Sou%20aluno%20da%20%C3%89gr%C3%A9gora%20Lotus%20e%20preciso%20de%20suporte%20t%C3%A9cnico%20com%20a%20plataforma."
+        href="https://wa.me/5512988287707?text=Ol%C3%A1%2C%20estou%20interessado%20em%20fazer%20parte%20da%20Egr%C3%A9gora.%20Pode%20me%20ajudar%3F"
         target="_blank"
         rel="noopener noreferrer"
         title="Falar no WhatsApp"

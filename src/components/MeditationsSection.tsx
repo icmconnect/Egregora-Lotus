@@ -24,6 +24,7 @@ export const MEDITATIONS: MeditationItem[] = [
   { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min', defaultCover: 'https://i.ibb.co/y98L3z7/A-minimalist-line-art-illustration-of-a-meditating-figure-wi.jpg' },
   { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min', defaultCover: 'https://i.ibb.co/7Npy43fj/A-minimalist-line-art-illustration-of-a-portal-opening-in-co.jpg' },
   { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', defaultCover: 'https://i.ibb.co/TMqZ24p1/A-minimalist-line-art-illustration-of-a-human-head-with-a-gl.jpg' },
+  { id: '8', number: '08', shortTitle: 'Criança Interior', filename: 'capa-med-8.jpg', youtubeId: 'Yv6iw7xL48Y', duration: '14 min', defaultCover: 'https://i.ibb.co/L9Hw3Y2d/A-minimalist-line-art-illustration-of-a-child-silhouette-i.jpg' },
 ];
 // ... (rest of the code)
 

@@ -48,17 +48,18 @@ import OnboardingGuide from './OnboardingGuide';
 import { useGuestTimer } from '../hooks/useGuestTimer';
 import GuestUpsellModal from './GuestUpsellModal';
 import { TeamMember } from '../types';
+import { PremiumIcon } from './PremiumIcon';
 
 const WHATSAPP_NUMBER = (import.meta as any).env.VITE_WHATSAPP_SUPPORT || '5512988287707';
 
 const NAV_ITEMS = [
   { path: '/app', icon: Home, label: 'Início', iconUrl: 'https://i.ibb.co/qF2ttGtX/A-minimalist-line-art-illustration-of-a-golden-lotus-flower.jpg' },
-  { path: '/app/modulo-1', icon: BrainCircuit, label: 'Módulo 1: Desbloqueio Biológico', moduleRequired: 1, iconUrl: 'https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg' },
-  { path: '/app/modulo-2', icon: Layers, label: 'Módulo 2: Reconfiguração do Campo', moduleRequired: 2, iconUrl: 'https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg' },
-  { path: '/app/modulo-3', icon: BookOpen, label: 'Módulo 3: Conexão e Expansão', moduleRequired: 3, iconUrl: 'https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg' },
+  { path: '/app/modulo-1', icon: BrainCircuit, label: 'Módulo 1: Desbloqueio Biológico', iconUrl: 'https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg' },
+  { path: '/app/modulo-2', icon: Layers, label: 'Módulo 2: Reconfiguração do Campo', iconUrl: 'https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg' },
+  { path: '/app/modulo-3', icon: BookOpen, label: 'Módulo 3: Conexão e Expansão', iconUrl: 'https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg' },
   { path: '/app/meditacao', icon: Headphones, label: 'Módulo 4: Meditações Quânticas', iconUrl: 'https://i.ibb.co/sp9N0JxT/A-minimalist-line-art-illustration-of-a-seated-meditating-fi.jpg' },
   { path: '/app/metacognicao', icon: Brain, label: 'Espaço da Metacognição', iconUrl: 'https://i.ibb.co/MxmSWcMf/A-minimalist-line-art-illustration-of-a-human-head-profile-w.jpg' },
-  { path: '/app/identity', icon: Fingerprint, label: 'Mapeamento de Identidade', moduleRequired: 3, iconUrl: 'https://i.ibb.co/fPB0YSS/A-minimalist-line-art-illustration-of-two-overlapping-silhou.jpg' },
+  { path: '/app/identity', icon: Fingerprint, label: 'Mapeamento de Identidade', iconUrl: 'https://i.ibb.co/fPB0YSS/A-minimalist-line-art-illustration-of-two-overlapping-silhou.jpg' },
   { path: '/app/oracle', icon: Compass, label: 'Oráculo Quântico', iconUrl: 'https://i.ibb.co/sdqqjMpt/A-minimalist-sacred-geometry-illustration-of-an-all-seeing-e.jpg' },
 ];
 

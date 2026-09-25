@@ -173,13 +173,6 @@ export default function Oracle() {
 
   const headerBadge = (
     <div className="flex items-center gap-2">
-      <Link
-        to="/app/teste-eco"
-        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-amber/80 hover:text-gold-amber bg-gold-amber/5 hover:bg-gold-amber/10 border border-gold-amber/20 hover:border-gold-amber/40 px-3 py-1.5 rounded-lg transition-colors"
-      >
-        <ShieldAlert className="w-3.5 h-3.5" />
-        <span>Abrir Teste do Eco</span>
-      </Link>
       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono font-medium">
         <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
         <span>{levelLabels[userLevel] || 'Nível 0'}</span>
