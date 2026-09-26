@@ -595,18 +595,24 @@ export function Layout() {
                 }
               >
                 {item.iconUrl ? (
-                  <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+                  <div className={cn(
+                    "w-8 h-8 rounded-lg flex items-center justify-center ring-1 shrink-0 transition-all",
+                    isActive 
+                      ? "bg-gold-amber/20 ring-gold-amber/40" 
+                      : "bg-gold-amber/10 ring-gold-amber/20 [data-theme='light'] &]:bg-[rgba(139,105,20,0.12)] [data-theme='light'] &]:ring-[rgba(139,105,20,0.25)]"
+                  )}>
                     <img 
                       src={item.iconUrl} 
                       alt={item.label} 
-                      className="w-full h-full object-cover"
+                      className="w-5 h-5 object-contain"
+                      style={{ filter: 'brightness(1.3) contrast(1.1)' }}
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = 'none';
                         const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
                         if (fallback) fallback.classList.remove('hidden');
                       }}
                     />
-                    <item.icon className="w-3.5 h-3.5 text-gold-amber hidden shrink-0" />
+                    <item.icon className="w-4 h-4 text-gold-amber hidden shrink-0" />
                   </div>
                 ) : (
                   <item.icon className="w-4 h-4 shrink-0 group-hover:text-gold-amber transition-colors" />
