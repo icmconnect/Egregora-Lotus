@@ -138,28 +138,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         // 1. Ler o documento pelo UID (respeita as regras do Firestore)
-        let userData: any = null;
-        try {
-          const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
-          if (userDocSnap.exists()) {
-            userData = userDocSnap.data();
-          }
-        } catch (err) {
-          console.warn('[Access] Falha ao ler por UID, tentando por email:', err);
-        }
+        await new Promise(resolve => setTimeout(resolve, 500)); // aguarda propagação do token
 
-        // 2. Fallback: buscar por email (se UID não achou)
-        if (!userData) {
+        let userData: any = null;
+        let lastError: any = null;
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
           try {
-            const usersRef = collection(db, 'users');
-            const q = query(usersRef, where('email', '==', email), limit(1));
-            const snap = await getDocs(q);
-            if (!snap.empty) {
-              userData = snap.docs[0].data();
+            const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
+            if (userDocSnap.exists()) {
+              userData = userDocSnap.data();
+              break;
             }
           } catch (err) {
-            console.warn('[Access] Falha ao ler por email:', err);
+            lastError = err;
+            console.warn(`[Access] Tentativa ${attempt} falhou:`, err);
+            await new Promise(resolve => setTimeout(resolve, 800 * attempt)); // backoff
           }
+        }
+
+        if (!userData && !lastError) {
+          // Documento realmente não existe — tenta criar (auto-registro)
+          await setDoc(doc(db, 'users', firebaseUser.uid), {
+            email: email,
+            displayName: firebaseUser.displayName || 'Aluno Egrégora Lotus',
+            createdAt: new Date().toISOString(),
+          }, { merge: true });
+          // Re-lê
+          const retry = await getDoc(doc(db, 'users', firebaseUser.uid));
+          if (retry.exists()) userData = retry.data();
         }
 
         if (!userData) {

@@ -12,6 +12,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifest: false,
+        includeAssets: ['icon-192.png', 'icon-512.png'],
         workbox: {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
