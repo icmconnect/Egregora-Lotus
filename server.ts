@@ -807,39 +807,13 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
     switch (event) {
       case 'myeduzz.invoice_paid': {
         console.log('[Eduzz] ▶ Processando pagamento...');
-        
         const cleanEmail = customerEmail.toLowerCase().trim();
-        const usersRef = adminDb.collection('users');
-        const snapshot = await usersRef.where('email', '==', cleanEmail).limit(1).get();
         
-        const subscriptionData: any = {
-          status_assinatura: 'ativo',
-          status: 'Ativo',
-          plan: 'Plano Avançado',
-          eduzzCustomerId: data?.customer?.id || data?.buyer?.id || null,
-          eduzzTransactionId: data?.id || data?.trans_cod || null,
-          updatedAt: new Date().toISOString(),
-          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-        };
-        
-        // 1. Criar/atualizar usuário no Firestore
-        if (snapshot.empty) {
-          await usersRef.add({
-            email: cleanEmail,
-            displayName: data?.customer?.name || data?.buyer?.name || cleanEmail.split('@')[0],
-            ...subscriptionData,
-            createdAt: new Date().toISOString(),
-          });
-          console.log('[Eduzz] ✅ Novo usuário criado no Firestore:', cleanEmail);
-        } else {
-          await snapshot.docs[0].ref.update(subscriptionData);
-          console.log('[Eduzz] ✅ Usuário atualizado no Firestore:', cleanEmail);
-        }
-        
-        // 2. Criar/recuperar usuário no Firebase Auth
+        // 1. Criar/recuperar usuário no Firebase Auth PRIMEIRO
         let firebaseUser;
         try {
           firebaseUser = await admin.auth().getUserByEmail(cleanEmail);
+          console.log('[Eduzz] ✅ Usuário já existe no Firebase Auth:', cleanEmail);
         } catch (error: any) {
           if (error.code === 'auth/user-not-found') {
             firebaseUser = await admin.auth().createUser({
@@ -852,6 +826,24 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
             throw error;
           }
         }
+
+        const userUid = firebaseUser.uid;
+
+        const subscriptionData: any = {
+          status_assinatura: 'ativo',
+          status: 'Ativo',
+          plan: 'Plano Avançado',
+          eduzzCustomerId: data?.customer?.id || data?.buyer?.id || null,
+          eduzzTransactionId: data?.id || data?.trans_cod || null,
+          updatedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+          email: cleanEmail,
+          displayName: data?.customer?.name || data?.buyer?.name || cleanEmail.split('@')[0],
+        };
+
+        // 2. Salvar no Firestore USANDO O UID COMO ID DO DOCUMENTO
+        await adminDb.collection('users').doc(userUid).set(subscriptionData, { merge: true });
+        console.log('[Eduzz] ✅ Firestore atualizado para UID:', userUid);
         
         // 3. Gerar link de reset de senha
         const firebaseLink = await admin.auth().generatePasswordResetLink(cleanEmail);
