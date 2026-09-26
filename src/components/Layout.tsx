@@ -599,27 +599,28 @@ export function Layout() {
                   return (
                     <>
                       {item.iconUrl ? (
-                        <div className={cn(
-                          "w-8 h-8 rounded-lg flex items-center justify-center ring-1 shrink-0 transition-all",
-                          isActive 
-                            ? "bg-gold-amber/20 ring-gold-amber/40" 
-                            : "bg-gold-amber/10 ring-gold-amber/20 [data-theme='light'] &]:bg-[rgba(139,105,20,0.12)] [data-theme='light'] &]:ring-[rgba(139,105,20,0.25)]"
-                        )}>
-                          <img 
-                            src={item.iconUrl} 
-                            alt={item.label} 
-                            className="w-5 h-5 object-contain"
-                            style={{ filter: 'brightness(1.3) contrast(1.1)' }}
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                              const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
-                              if (fallback) fallback.classList.remove('hidden');
-                            }}
-                          />
-                          <item.icon className="w-4 h-4 text-gold-amber hidden shrink-0" />
-                        </div>
+                        <img 
+                          src={item.iconUrl} 
+                          alt=""
+                          className={cn(
+                            "w-6 h-6 object-contain shrink-0 transition-opacity",
+                            isActive ? "opacity-100" : "opacity-70"
+                          )}
+                          style={{ 
+                            filter: 'brightness(1.15) saturate(1.1)',
+                            mixBlendMode: 'lighten'
+                          }}
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                            const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                            if (fallback) fallback.classList.remove('hidden');
+                          }}
+                        />
                       ) : (
-                        <item.icon className="w-4 h-4 shrink-0 group-hover:text-gold-amber transition-colors" />
+                        <item.icon className={cn(
+                          "w-5 h-5 shrink-0 transition-opacity",
+                          isActive ? "opacity-100" : "opacity-70"
+                        )} />
                       )}
                       <span className="truncate">{item.label}</span>
                     </>
