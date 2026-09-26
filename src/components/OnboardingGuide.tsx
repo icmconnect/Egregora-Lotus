@@ -139,12 +139,43 @@ export default function OnboardingGuide() {
 
   const steps = [
     {
-      id: 'video1',
+      id: 'welcome',
       title: 'Bem-vindo(a) à Egrégora Lotus',
-      subtitle: 'Visão Geral dos 4 Módulos da Sua Transformação',
+      subtitle: 'Conheça sua jornada de transformação',
       content: (
         <div className="space-y-4">
-          {/* YouTube Video Player */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { title: 'Boas-Vindas', subtitle: 'VISÃO GERAL', desc: 'Introdução aos pilares da transformação quântica.' },
+              { title: 'Módulo 1', subtitle: 'DESBLOQUEIO BIOLÓGICO', desc: 'Mapeamento das crenças e gatilhos corporais.' },
+              { title: 'Módulo 2', subtitle: 'RECONFIGURAÇÃO', desc: 'Ressignificação da linha do tempo e memórias.' },
+              { title: 'Módulo 3', subtitle: 'CONEXÃO E EXPANSÃO', desc: 'Instalação da Persona B e coerência quântica.' },
+              { title: 'Módulo 4', subtitle: 'MEDITAÇÕES QUÂNTICAS', desc: 'Reprogramação via player de coerência diária.' },
+              { title: 'Oráculo Quântico', subtitle: 'DIAGNÓSTICO E ALINHAMENTO', desc: 'Acesso a orientações para reprogramação.' },
+              { title: 'Espaço da Metacognição', subtitle: 'NEUROCIÊNCIA PRÁTICA', desc: 'Diário guiado para reconhecer e interromper padrões.' },
+              { title: 'Mapeamento de Identidade', subtitle: 'DR. JOE DISPENZA ENGINE', desc: 'Leitura do Velho Eu (Persona A) e da nova versão (Persona B).' },
+              { title: 'Meditações Guiadas & Rituais', subtitle: 'CAMPO ELETROMAGNÉTICO', desc: 'Áudios para alinhamento e regulação do sistema nervoso.' },
+            ].map((card, idx) => (
+              <div key={idx} className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
+                <p className="text-[10px] font-bold text-gold-amber mb-0.5">{card.subtitle}</p>
+                <h4 className="text-sm font-bold text-text-main mb-1">{card.title}</h4>
+                <p className="text-[11px] text-text-muted leading-relaxed">{card.desc}</p>
+              </div>
+            ))}
+            <div className="sm:col-span-2 p-3 bg-quantum-bg border border-quantum-border rounded-xl">
+              <h4 className="text-sm font-bold text-text-main mb-1">Matriz da Vida</h4>
+              <p className="text-[11px] text-text-muted">Acompanhe as 8 áreas da sua evolução diária.</p>
+            </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: 'video1',
+      title: 'Mergulho Profundo',
+      subtitle: 'Conheça a Metodologia de Reprogramação',
+      content: (
+        <div className="space-y-4">
           <div className="rounded-2xl overflow-hidden border border-quantum-border shadow-2xl">
             <QuantumVideoPlayer 
               key={`welcome-video-${videoUrl}`}
@@ -152,8 +183,6 @@ export default function OnboardingGuide() {
               title="Vídeo de Boas-Vindas da Egrégora"
             />
           </div>
-
-          {/* Option to customize/host YouTube video */}
           <div className="pt-1">
             {!showVideoConfig ? (
               <div className="flex items-center justify-between">
@@ -203,65 +232,12 @@ export default function OnboardingGuide() {
               </form>
             )}
           </div>
-
-          {/* Modules Overview */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
-                <BrainCircuit className="w-3.5 h-3.5" />
-                <span>Módulo 1: Desbloqueio Biológico</span>
-              </div>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Mapeamento das crenças da Persona A e desarme de gatilhos corporais.
-              </p>
-            </div>
-
-            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-terracotta text-xs font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Módulo 2: Reconfiguração do Campo</span>
-              </div>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Ressignificação da linha do tempo e transmutação de memórias limitantes.
-              </p>
-            </div>
-
-            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Módulo 3: Conexão e Expansão</span>
-              </div>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Instalação da Persona B e alinhamento coerente Pensamento + Sentimento + Sabedoria.
-              </p>
-            </div>
-
-            <div className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-              <div className="flex items-center gap-2 mb-1 text-emerald-400 text-xs font-bold">
-                <Headphones className="w-3.5 h-3.5" />
-                <span>Módulo 4: Meditações Quânticas</span>
-              </div>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Áudios frequenciais imersivos com player de coerência diária.
-              </p>
-            </div>
-
-            <div className="p-3 bg-quantum-bg/70 border border-gold-amber/30 rounded-xl hover:border-gold-amber/50 transition-all">
-              <div className="flex items-center gap-2 mb-1 text-gold-amber text-xs font-bold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Oráculo Quântico</span>
-              </div>
-              <p className="text-[11px] text-text-muted leading-relaxed">
-                Acesse a qualquer momento no menu lateral para diagnósticos profundos e reprogramação de padrões limitantes.
-              </p>
-            </div>
-          </div>
         </div>
       )
     },
     {
       id: 'video2',
-      title: 'O Diagnóstico Inicial & Metodologia',
+      title: 'O Diagnóstico Inicial',
       subtitle: 'Mapeando seu ponto de partida para o Salto Quântico',
       content: (
         <div className="space-y-4">
@@ -272,36 +248,17 @@ export default function OnboardingGuide() {
               title="Diagnóstico da Egrégora"
             />
           </div>
-
           <div className="bg-quantum-bg border border-quantum-border rounded-xl p-3.5 text-xs text-text-muted leading-relaxed space-y-2">
             <p className="font-semibold text-white">
               Para transmutar, precisamos reconhecer com honestidade a nossa frequência atual.
             </p>
-            <p>
-              Nos próximos dois passos, você realizará o preenchimento da <strong>Roda da Vida</strong> (para localizar sua Área Pivô) e a seleção do <strong>Filtro Emocional</strong> (para parametrizar sua Identidade Atual - Persona A).
-            </p>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: 'roda-vida',
-      title: 'Passo 1: Roda da Vida',
-      subtitle: 'Avalie as 8 áreas para encontrarmos sua Área Pivô de Expansão',
-      content: (
-        <div className="space-y-3">
-          <p className="text-text-muted text-xs">
-            Ajuste a pontuação de cada setor para que o campo quântico identifique onde sua energia está sendo drenada.
-          </p>
-          <div className="bg-quantum-bg rounded-2xl border border-quantum-border max-h-[320px] overflow-y-auto p-3">
-             <LifeWheel />
           </div>
         </div>
       )
     },
     {
       id: 'filtro-emocional',
-      title: 'Passo 2: Filtro Emocional',
+      title: 'Passo Final: Filtro Emocional',
       subtitle: 'Identificação dos vícios da Persona A',
       content: (
         <div className="space-y-3">
