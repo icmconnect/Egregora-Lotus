@@ -766,6 +766,14 @@ app.get('/api/eduzz/debug', async (req, res) => {
 // ... (remover updateUserSubscription e criar versão nova com adminDb/adminAuth injetados) ...
 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
+  console.log('═══════════════════════════════════════════════');
+  console.log('[DEBUG-WEBHOOK] req.body RAW:', JSON.stringify(req.body, null, 2));
+  console.log('[DEBUG-WEBHOOK] req.body keys:', Object.keys(req.body || {}));
+  console.log('[DEBUG-WEBHOOK] req.body.event:', req.body?.event);
+  console.log('[DEBUG-WEBHOOK] req.body.data?.buyer?.email:', req.body?.data?.buyer?.email);
+  console.log('[DEBUG-WEBHOOK] Content-Type:', req.headers['content-type']);
+  console.log('═══════════════════════════════════════════════');
+  
   const { event, data } = req.body || {};
   
   let attempts = 0;
