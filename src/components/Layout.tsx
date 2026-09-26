@@ -450,12 +450,6 @@ export function Layout() {
             <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-success-green/20 text-success-green border border-success-green/40">
               Plano: {currentPlan}
             </span>
-            <button
-              onClick={() => { setIsSidebarOpen(false); navigate('/'); }}
-              className="text-[10px] font-bold text-gold-amber hover:underline cursor-pointer"
-            >
-              Upgrade
-            </button>
           </div>
 
           {/* Action buttons: Central de Recursos & Invite Team */}

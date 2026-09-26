@@ -124,12 +124,11 @@ export default function Login() {
       <div className="absolute top-6 right-6 z-20">
         <ThemeToggle />
       </div>
-      
-      <motion.div 
+            <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         style={{ maxHeight: '85vh' }}
-        className="w-full max-w-md bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-6 rounded-[2.5rem] relative z-10 shadow-2xl overflow-y-auto"
+        className="w-full max-w-sm bg-quantum-card/95 backdrop-blur-2xl border border-quantum-border p-5 rounded-[2.5rem] relative z-10 shadow-2xl overflow-y-auto"
       >
         <Link 
           to="/" 
@@ -142,21 +141,21 @@ export default function Login() {
             zIndex: 100,
             position: 'relative'
           }}
-          className="absolute top-6 left-6 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
+          className="absolute top-5 left-5 text-text-muted hover:text-gold-amber transition-colors text-xs font-semibold"
           title="Voltar para a Landing Page"
         >
           ← Landing Page
         </Link>
 
-        <div className="text-center mb-4 mt-4 sm:mt-0">
-          <div className="mx-auto mb-3">
-            <LotusLogo size="xl" />
+        <div className="text-center mb-3 mt-3 sm:mt-0">
+          <div className="mx-auto mb-2">
+            <LotusLogo size="lg" />
           </div>
-          <h1 className="text-2xl font-display font-bold text-text-main mb-2 tracking-tight">Portal Egrégora Lotus</h1>
-          <p className="text-text-muted text-sm">Acesse sua jornada de evolução.</p>
+          <h1 className="text-xl font-display font-bold text-text-main mb-1 tracking-tight">Portal Egrégora Lotus</h1>
+          <p className="text-text-muted text-xs">Acesse sua jornada de evolução.</p>
         </div>
 
-        <p className="text-xs text-text-muted text-center mb-4">
+        <p className="text-[10px] text-text-muted text-center mb-3">
           Já comprou? Use o <strong className="text-text-main">mesmo email da compra</strong> ao entrar.
         </p>
 
@@ -214,15 +213,15 @@ export default function Login() {
             )}
 
             {activeTab === 'email-login' && (
-              <motion.form
+                <motion.form
                 key="email-login"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
                 onSubmit={handleEmailLogin}
-                className="space-y-3"
+                className="space-y-2"
               >
-                <div className="text-center mb-4">
+                <div className="text-center mb-2">
                   <h2 className="text-lg font-bold text-text-main">Login por E-mail</h2>
                   <p className="text-xs text-text-muted mt-1">Bem-vindo de volta.</p>
                 </div>
@@ -236,7 +235,7 @@ export default function Login() {
                       onChange={(e) => setEmail(e.target.value)}
                       required
                       placeholder="E-mail"
-                      className="w-full pl-11 pr-4 py-3 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
+                      className="w-full pl-11 pr-4 py-2 bg-quantum-bg border border-quantum-border rounded-xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -250,7 +249,7 @@ export default function Login() {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       placeholder="Senha"
-                      className="w-full pl-11 pr-4 py-3 bg-quantum-bg border border-quantum-border rounded-2xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
+                      className="w-full pl-11 pr-4 py-2 bg-quantum-bg border border-quantum-border rounded-xl text-sm text-text-main placeholder:text-text-muted/60 focus:outline-none focus:border-gold-amber/50 focus:bg-quantum-card transition-all"
                     />
                   </div>
                 </div>
@@ -258,7 +257,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-2xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 bg-gradient-to-r from-terracotta to-gold-amber text-white hover:opacity-95 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'Acessando...' : 'Entrar'}
                 </button>

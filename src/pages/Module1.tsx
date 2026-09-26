@@ -47,12 +47,14 @@ export default function Module1() {
   };
 
   const isUnlocked = isAdminEmail(userProfile?.email) || (userProfile?.unlockedModule || 1) >= 2;
-  // Mock progress for UI demonstration (Task 5)
-  const videoProgress: Record<string, { watchedSeconds: number, duration: number, completed: boolean }> = {
-    '1': { watchedSeconds: 920, duration: 920, completed: true },
-    'm2_1': { watchedSeconds: 1155, duration: 1155, completed: true },
-    'm3_1': { watchedSeconds: 1105, duration: 1105, completed: true },
-  };
+  // Progress from Firestore
+  const [videoProgress, setVideoProgress] = useState<Record<string, { watchedSeconds: number, duration: number, completed: boolean }>>({});
+  
+  useEffect(() => {
+    // TODO: Fetch real progress from Firestore based on user UID
+    // For now, start with empty object to fix "Already Completed" bug
+    setVideoProgress({});
+  }, [userProfile?.uid]);
   const isMasterAdmin = userProfile?.email === 'gustavomacedo.consultor@gmail.com' || 
                         userProfile?.email === 'nataliacontilo@gmail.com' || 
                         userProfile?.role === 'admin' || 
