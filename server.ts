@@ -774,23 +774,141 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
   console.log('[DEBUG-WEBHOOK] Content-Type:', req.headers['content-type']);
   console.log('═══════════════════════════════════════════════');
   
-  const { event, data } = req.body || {};
+  const { event, data, id } = req.body || {};
   
-  let attempts = 0;
-  const maxAttempts = 3;
+  console.log('═══════════════════════════════════════════════');
+  console.log('[Eduzz] WEBHOOK RECEBIDO');
+  console.log('[Eduzz] Event:', event);
+  console.log('[Eduzz] ID:', id);
   
-  while (attempts < maxAttempts) {
-    try {
-      const { adminDb, adminAuth, admin } = await ensureFirebaseAdmin();
-      // ... (toda a lógica do webhook aqui dentro, usando as instâncias injetadas) ...
-      // Certifique-se de substituir `adminDb` global por `adminDb` local.
-      return res.status(200).json({ ok: true });
-    } catch (error) {
-      attempts++;
-      console.error(`[Eduzz] Tentativa ${attempts} falhou:`, error);
-      if (attempts >= maxAttempts) return res.status(500).json({ ok: false, error: String(error) });
-      await new Promise(resolve => setTimeout(resolve, 2000));
+  if (event === 'ping') {
+    return res.status(200).json({ ok: true, message: 'Pong!' });
+  }
+  
+  const customerEmail = 
+    data?.customer?.email ||
+    data?.buyer?.email ||
+    data?.client?.email ||
+    data?.email ||
+    data?.customer_email ||
+    data?.buyer_email ||
+    data?.user?.email;
+  
+  console.log('[Eduzz] Email extraído:', customerEmail);
+  
+  if (!customerEmail) {
+    console.error('[Eduzz] ❌ Nenhum email encontrado no payload');
+    return res.status(200).json({ ok: false, error: 'Missing customer email' });
+  }
+  
+  try {
+    const { adminDb, adminAuth, admin } = await ensureFirebaseAdmin();
+    
+    switch (event) {
+      case 'myeduzz.invoice_paid': {
+        console.log('[Eduzz] ▶ Processando pagamento...');
+        
+        const cleanEmail = customerEmail.toLowerCase().trim();
+        const usersRef = adminDb.collection('users');
+        const snapshot = await usersRef.where('email', '==', cleanEmail).limit(1).get();
+        
+        const subscriptionData: any = {
+          status_assinatura: 'ativo',
+          status: 'Ativo',
+          plan: 'Plano Avançado',
+          eduzzCustomerId: data?.customer?.id || data?.buyer?.id || null,
+          eduzzTransactionId: data?.id || data?.trans_cod || null,
+          updatedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        };
+        
+        // 1. Criar/atualizar usuário no Firestore
+        if (snapshot.empty) {
+          await usersRef.add({
+            email: cleanEmail,
+            displayName: data?.customer?.name || data?.buyer?.name || cleanEmail.split('@')[0],
+            ...subscriptionData,
+            createdAt: new Date().toISOString(),
+          });
+          console.log('[Eduzz] ✅ Novo usuário criado no Firestore:', cleanEmail);
+        } else {
+          await snapshot.docs[0].ref.update(subscriptionData);
+          console.log('[Eduzz] ✅ Usuário atualizado no Firestore:', cleanEmail);
+        }
+        
+        // 2. Criar/recuperar usuário no Firebase Auth
+        let firebaseUser;
+        try {
+          firebaseUser = await admin.auth().getUserByEmail(cleanEmail);
+        } catch (error: any) {
+          if (error.code === 'auth/user-not-found') {
+            firebaseUser = await admin.auth().createUser({
+              email: cleanEmail,
+              emailVerified: false,
+              displayName: data?.customer?.name || data?.buyer?.name || 'Aluno Egrégora Lotus',
+            });
+            console.log('[Eduzz] ✅ Usuário criado no Firebase Auth:', cleanEmail);
+          } else {
+            throw error;
+          }
+        }
+        
+        // 3. Gerar link de reset de senha
+        const firebaseLink = await admin.auth().generatePasswordResetLink(cleanEmail);
+        const oobCode = new URL(firebaseLink).searchParams.get('oobCode');
+        const resetLink = `https://lotus.nataliahalabi.com.br/reset-password?oobCode=${oobCode}`;
+        
+        // 4. Enviar e-mail via Resend
+        if (resend) {
+          try {
+            await resend.emails.send({
+              from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
+              to: cleanEmail,
+              subject: 'Sua compra foi aprovada! Crie sua senha de acesso ao Egrégora Lotus',
+              html: `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+                  <h1 style="color: #d4af37;">Seja bem-vindo(a) à Egrégora Lotus.</h1>
+                  <p>A partir de agora você faz parte do ecossistema de reprogramação neuro-vibracional.</p>
+                  <p>Para acessar o aplicativo, você precisa criar sua senha. Clique no botão abaixo:</p>
+                  <a href="${resetLink}" style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">Criar minha senha</a>
+                  <p style="margin-top: 20px; font-size: 14px; color: #666;">Use o mesmo e-mail da compra (<strong>${cleanEmail}</strong>) para fazer login.</p>
+                  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+                  <p style="font-size: 12px; color: #999;">Egrégora Lotus - Reprogramação Neuro-Vibracional<br>Política de Reembolso: 4 dias após a compra.</p>
+                </div>
+              `
+            });
+            console.log('[Eduzz] ✅ E-mail de boas-vindas enviado para:', cleanEmail);
+          } catch (emailErr) {
+            console.error('[Eduzz] ⚠️ Erro ao enviar e-mail:', emailErr);
+          }
+        }
+        break;
+      }
+      case 'myeduzz.invoice_refunded':
+      case 'myeduzz.invoice_chargeback': {
+        const cleanEmail = customerEmail.toLowerCase().trim();
+        const snap = await adminDb.collection('users').where('email', '==', cleanEmail).limit(1).get();
+        if (!snap.empty) {
+          await snap.docs[0].ref.update({ status_assinatura: 'reembolsado', status: 'Inativo' });
+        }
+        break;
+      }
+      case 'myeduzz.invoice_canceled': {
+        const cleanEmail = customerEmail.toLowerCase().trim();
+        const snap = await adminDb.collection('users').where('email', '==', cleanEmail).limit(1).get();
+        if (!snap.empty) {
+          await snap.docs[0].ref.update({ status_assinatura: 'cancelado', status: 'Inativo' });
+        }
+        break;
+      }
+      default:
+        console.log('[Eduzz] Evento não mapeado:', event);
     }
+    
+    return res.status(200).json({ ok: true, event, email: customerEmail });
+  } catch (error: any) {
+    console.error('[Eduzz] ❌ ERRO ao processar:', error);
+    return res.status(200).json({ ok: false, error: String(error) });
   }
 });
 
