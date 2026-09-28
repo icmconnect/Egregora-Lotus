@@ -660,7 +660,7 @@ export function Layout() {
       </aside>
 
       {/* Conteúdo Principal / Main View Container */}
-      <main className="flex-1 w-full px-4 sm:px-6 md:px-8 pt-4 pb-8 z-10">
+      <main className="flex-1 w-full px-4 sm:px-6 md:px-8 pt-20 pb-8 z-10">
         {isOffline && (
           <div className="mb-6 bg-gradient-to-r from-amber-500/20 via-amber-600/10 to-amber-500/20 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-amber-200 shadow-lg text-xs md:text-sm animate-in fade-in">
             <div className="flex items-center gap-2.5">

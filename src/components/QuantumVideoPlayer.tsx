@@ -104,6 +104,25 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
           className="absolute inset-0 w-full h-full border-0"
           style={{ pointerEvents: 'none' }}
         />
+
+        {/* Máscara Superior — esconde título do canal */}
+        <div 
+          className="absolute top-0 left-0 right-0 h-24 z-20 pointer-events-none"
+          style={{ background: 'linear-gradient(to bottom, #0a1410 30%, transparent)' }} 
+        />
+
+        {/* Máscara Canto Inferior Direito — esconde "Assista no YouTube" */}
+        <div 
+          className="absolute bottom-0 right-0 w-48 h-20 z-20 pointer-events-none"
+          style={{ background: 'linear-gradient(to left, #0a1410 60%, transparent)' }} 
+        />
+
+        {/* Máscara Canto Inferior Esquerdo — esconde compartilhar/relógio */}
+        <div 
+          className="absolute bottom-0 left-0 w-40 h-20 z-20 pointer-events-none"
+          style={{ background: 'linear-gradient(to right, #0a1410 60%, transparent)' }} 
+        />
+
         {/* Overlay transparente que impede qualquer interação com o YouTube */}
         <div 
           className="absolute inset-0 z-10"

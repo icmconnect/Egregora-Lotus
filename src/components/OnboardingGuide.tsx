@@ -160,7 +160,7 @@ export default function OnboardingGuide() {
             ].map((card, idx) => (
               <div key={idx} className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
                 <p className="text-[10px] font-bold text-gold-amber mb-0.5">{card.subtitle}</p>
-                <h4 className="text-sm font-bold text-text-main mb-1">{card.title}</h4>
+                <h4 className="text-sm sm:text-base font-bold text-text-main mb-1">{card.title}</h4>
                 <p className="text-[11px] text-text-muted leading-relaxed">{card.desc}</p>
               </div>
             ))}
@@ -301,13 +301,12 @@ export default function OnboardingGuide() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-quantum-bg/85 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.95, opacity: 0 }}
-          className="bg-quantum-card/90 backdrop-blur-md border border-quantum-border rounded-3xl p-6 max-w-2xl w-full shadow-[0_0_60px_-15px_rgba(212,175,55,0.15)] ring-1 ring-gold-amber/10 flex flex-col relative"
-          style={{ maxHeight: '85vh' }}
+          className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-quantum-card border border-quantum-border p-4 sm:p-6 flex flex-col relative shadow-[0_0_60px_-15px_rgba(212,175,55,0.15)] ring-1 ring-gold-amber/10"
         >
           {/* Close Button */}
           <button
