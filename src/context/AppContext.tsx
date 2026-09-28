@@ -95,6 +95,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Authentication and Access Checking
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      console.log('[Auth] Estado mudou. User:', firebaseUser?.email || 'null');
       try {
         if (!firebaseUser) {
           setUser(null);

@@ -25,7 +25,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-setPersistence(auth, browserLocalPersistence).catch(console.error);
+setPersistence(auth, browserLocalPersistence)
+  .then(() => console.log('[Auth] Persistência local ativa'))
+  .catch(err => console.error('[Auth] Erro na persistência:', err));
 export const db = config.firestoreDatabaseId 
   ? getFirestore(app, config.firestoreDatabaseId) 
   : getFirestore(app);
