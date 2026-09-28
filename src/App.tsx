@@ -7,6 +7,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { MissionsProvider } from './context/MissionsContext';
+import { RequireAuth } from './components/RequireAuth';
 import { Layout } from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import ModulesHub from './pages/ModulesHub';
@@ -72,7 +73,11 @@ export default function App() {
             <Route path="/landing" element={<Navigate to="/" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/app" element={<Layout />}>
+            <Route path="/app/*" element={
+              <RequireAuth>
+                <Layout />
+              </RequireAuth>
+            }>
               <Route index element={<Dashboard />} />
               <Route path="modulos" element={<ModulesHub />} />
               <Route path="modulo-1" element={

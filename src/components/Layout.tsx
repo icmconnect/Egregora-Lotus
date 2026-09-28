@@ -601,27 +601,19 @@ export function Layout() {
                   return (
                     <>
                       {item.iconUrl ? (
-                        <div className="w-7 h-7 flex items-center justify-center shrink-0 rounded-md overflow-hidden">
-                          <img 
-                            src={item.iconUrl} 
-                            alt=""
-                            className="w-full h-full object-cover"
-                            style={{ 
-                              filter: 'brightness(1.2) saturate(1.1)',
-                              mixBlendMode: 'normal'
-                            }}
-                            onError={(e) => {
-                              (e.target as HTMLElement).style.display = 'none';
-                              const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
-                              if (fallback) fallback.classList.remove('hidden');
-                            }}
-                          />
-                        </div>
+                        <img 
+                          src={item.iconUrl} 
+                          alt=""
+                          width={24}
+                          height={24}
+                          className="shrink-0"
+                          style={{ 
+                            imageRendering: 'auto',
+                            filter: 'none'
+                          }}
+                        />
                       ) : (
-                        <item.icon className={cn(
-                          "w-5 h-5 shrink-0 transition-opacity",
-                          isActive ? "opacity-100" : "opacity-75"
-                        )} />
+                        <item.icon className="w-5 h-5 shrink-0" />
                       )}
                       <span className="truncate">{item.label}</span>
                     </>
