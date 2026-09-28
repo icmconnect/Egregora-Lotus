@@ -81,49 +81,51 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
 
   return (
     <div className="w-full flex flex-col gap-3">
-      <div ref={containerRef} className="relative w-full rounded-xl overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
-        <iframe
-          ref={iframeRef}
-          src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&controls=0&rel=0&modestbranding=1&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&cc_load_policy=0&origin=${typeof window !== 'undefined' ? window.location.origin : ''}`}
-          title={title || 'Vídeo'}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          className="absolute inset-0 w-full h-full border-0"
-        />
-
-        {/* Floating Close Button */}
-        {onClose && (
+      {onClose && (
+        <div className="flex items-center justify-end">
           <button onClick={onClose}
-            className="absolute top-3 right-3 z-40 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90 transition-colors">
+            className="w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90 transition-colors">
             <X className="w-5 h-5" />
           </button>
-        )}
+        </div>
+      )}
 
-        {/* MÁSCARAS CSS — bloqueiam os botões do YouTube sem quebrar o player */}
-        <div className="absolute top-0 left-0 right-0 h-16 z-30 pointer-events-auto bg-transparent" />
-        <div className="absolute bottom-0 left-0 right-0 h-16 z-30 pointer-events-auto bg-transparent" />
-
-        {/* Centro clicável — permite play/pause nativo do YouTube */}
+      {/* Container do vídeo */}
+      <div 
+        ref={containerRef} 
+        className="relative w-full rounded-xl overflow-hidden bg-black" 
+        style={{ aspectRatio: '16 / 9' }}
+      >
+        <iframe
+          ref={iframeRef}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&rel=0&modestbranding=1&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&cc_load_policy=1&origin=${typeof window !== 'undefined' ? window.location.origin : ''}`}
+          title="Vídeo da aula"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="absolute inset-0 w-full h-full border-0"
+          style={{ pointerEvents: 'none' }}
+        />
+        {/* Overlay transparente que impede qualquer interação com o YouTube */}
         <div 
-          className="absolute z-20 pointer-events-auto cursor-pointer"
-          style={{ top: '64px', bottom: '64px', left: 0, right: 0 }}
+          className="absolute inset-0 z-10"
           onClick={togglePlay}
+          style={{ cursor: 'pointer' }}
         />
       </div>
 
       {/* Controles customizados */}
       <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl px-4 py-3 border border-quantum-border">
         <button onClick={togglePlay}
-          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity">
+          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90">
           {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
         </button>
 
         <button onClick={() => skip(-10)}
-          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber transition-colors">
+          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <RotateCcw className="w-4 h-4" />
         </button>
 
         <button onClick={() => skip(10)}
-          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber transition-colors">
+          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <RotateCw className="w-4 h-4" />
         </button>
 
@@ -131,7 +133,7 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
           className="flex-1 h-2 bg-quantum-bg rounded-full cursor-pointer relative group">
           <div className="h-full bg-gold-amber rounded-full transition-all"
             style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }} />
-          <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-gold-amber opacity-0 group-hover:opacity-100 transition-opacity"
+          <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-gold-amber opacity-0 group-hover:opacity-100"
             style={{ left: `calc(${duration > 0 ? (currentTime / duration) * 100 : 0}% - 6px)` }} />
         </div>
 
@@ -140,7 +142,7 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
         </span>
 
         <button onClick={toggleFullscreen}
-          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber transition-colors">
+          className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <Maximize className="w-4 h-4" />
         </button>
       </div>
