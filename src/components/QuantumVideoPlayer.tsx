@@ -214,6 +214,7 @@ export default function QuantumVideoPlayer({
           showinfo: 0,
           cc_load_policy: 0,
           origin: window.location.origin,
+          enablejsapi: 1,
         },
         events: {
           onReady: (e: any) => {
@@ -289,6 +290,21 @@ export default function QuantumVideoPlayer({
 
   return (
     <div className={`relative w-full ${className}`}>
+      {/* Botão de fechar - SEMPRE VISÍVEL ACIMA DO PLAYER */}
+      <div className="flex justify-end mb-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (isFullscreen) toggleFullscreen();
+            // Handle external close if needed
+          }}
+          aria-label="Fechar"
+          className="w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
       {/* Container do player: condicional entre normal e fullscreen */}
       <div
         ref={containerRef}
@@ -299,6 +315,7 @@ export default function QuantumVideoPlayer({
         }
         style={isFullscreen ? undefined : { aspectRatio: '16/9' }}
       >
+
         <div ref={playerContainerRef} className="absolute inset-0 w-full h-full overflow-hidden" />
         <div className="absolute inset-0 z-10" onClick={(e) => e.stopPropagation()} />
 
@@ -306,19 +323,6 @@ export default function QuantumVideoPlayer({
         {!isFullscreen && (
           <div className="absolute bottom-0 left-0 right-0 bg-black z-10 h-[9%]" />
         )}
-
-        {/* Botão de fechar fullscreen - SEMPRE VISÍVEL */}
-        <button
-          type="button"
-          onClick={() => isFullscreen ? toggleFullscreen() : null}
-          aria-label="Fechar"
-          className={cn(
-            "absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center transition-opacity",
-            isFullscreen ? "opacity-100" : "opacity-0 pointer-events-none"
-          )}
-        >
-          <X className="w-5 h-5" />
-        </button>
 
         {/* Controles em fullscreen */}
         {isFullscreen && (
