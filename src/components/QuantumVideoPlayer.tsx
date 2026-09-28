@@ -75,6 +75,30 @@ export default function QuantumVideoPlayer({
 
   const videoId = extractYouTubeId(videoUrl);
 
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://www.youtube.com') return;
+      try {
+        const data = JSON.parse(event.data);
+        if (data.event === 'infoDelivery' && data.info) {
+          if (data.info.currentTime !== undefined) setCurrentTime(data.info.currentTime);
+          if (data.info.duration !== undefined) setDuration(data.info.duration);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
   const toggleFullscreen = () => {
     setIsFullscreen(prev => !prev);
   };
@@ -283,18 +307,18 @@ export default function QuantumVideoPlayer({
           <div className="absolute bottom-0 left-0 right-0 bg-black z-10 h-[9%]" />
         )}
 
-        {/* Botão de fechar fullscreen */}
-        {isFullscreen && (
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label="Fechar tela cheia"
-            className="absolute right-4 z-30 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center backdrop-blur-sm"
-            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 1rem)' }}
-          >
-            <X className="w-5 h-5" />
-          </button>
-        )}
+        {/* Botão de fechar fullscreen - SEMPRE VISÍVEL */}
+        <button
+          type="button"
+          onClick={() => isFullscreen ? toggleFullscreen() : null}
+          aria-label="Fechar"
+          className={cn(
+            "absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center transition-opacity",
+            isFullscreen ? "opacity-100" : "opacity-0 pointer-events-none"
+          )}
+        >
+          <X className="w-5 h-5" />
+        </button>
 
         {/* Controles em fullscreen */}
         {isFullscreen && (
@@ -310,9 +334,11 @@ export default function QuantumVideoPlayer({
               {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </button>
             <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden cursor-pointer" onClick={handleSeek}>
-              <div className="h-full bg-cyan-400" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-cyan-400" style={{ width: `${(currentTime / (duration || 1)) * 100}%` }} />
             </div>
-            <span className="text-xs font-mono text-white shrink-0">{Math.round(progress)}%</span>
+            <span className="text-xs font-mono text-white shrink-0">
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
             <button
               onClick={toggleFullscreen}
               aria-label="Sair da tela cheia"
@@ -336,9 +362,11 @@ export default function QuantumVideoPlayer({
               {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </button>
             <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden cursor-pointer" onClick={handleSeek}>
-              <div className="h-full bg-cyan-400" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-cyan-400" style={{ width: `${(currentTime / (duration || 1)) * 100}%` }} />
             </div>
-            <span className="text-xs font-mono text-text-muted shrink-0">{Math.round(progress)}%</span>
+            <span className="text-sm text-text-muted shrink-0">
+              {formatTime(currentTime)} / {formatTime(duration)}
+            </span>
             <button
               onClick={toggleFullscreen}
               disabled={!isPlayerReady}
