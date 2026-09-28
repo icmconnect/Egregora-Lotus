@@ -601,12 +601,15 @@ export function Layout() {
                   return (
                     <>
                       {item.iconUrl ? (
-                        <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-gold-amber/10 flex items-center justify-center shrink-0">
                           <img 
                             src={item.path === '/app/identity' ? 'https://res.cloudinary.com/omdvcma9/image/upload/v1790623745/deixe_o_fundo_da_imagem_igual_nao_podende_ter_os_fundos_CLar.jpg' : item.iconUrl} 
                             alt=""
-                            className="w-8 h-8 object-contain"
-                            style={{ filter: 'brightness(1.15) saturate(1.1)' }}
+                            className="w-9 h-9 object-contain"
+                            style={{ 
+                              filter: 'brightness(1.3) contrast(1.15)',
+                              mixBlendMode: item.label === 'Mapeamento de Identidade' ? 'multiply' : 'normal'
+                            }}
                           />
                         </div>
                       ) : (

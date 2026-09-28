@@ -95,42 +95,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Authentication and Access Checking
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (!firebaseUser) {
-        setUser(null);
-        setIsMasterAdmin(false);
-        setAccessStatus('no-user');
-        setLoading(false);
-        return;
-      }
-      
-      setUser(firebaseUser);
-      const email = firebaseUser.email?.toLowerCase().trim();
-      if (!email) {
-        setAccessStatus('blocked');
-        setLoading(false);
-        return;
-      }
-      
-      // Admin bypass
-      const adminEmails = [
-        'gustavomacedo.consultor@gmail.com',
-        'nataliacontilo@gmail.com'
-      ];
-      if (adminEmails.includes(email)) {
-        setIsMasterAdmin(true);
-        setAccessStatus('active');
-        setLoading(false);
-        return;
-      }
-      
       try {
+        if (!firebaseUser) {
+          setUser(null);
+          setIsMasterAdmin(false);
+          setAccessStatus('no-user');
+          return;
+        }
+        
+        setUser(firebaseUser);
+        const email = firebaseUser.email?.toLowerCase().trim();
+        if (!email) {
+          setAccessStatus('blocked');
+          return;
+        }
+        
+        // Admin bypass
+        const adminEmails = [
+          'gustavomacedo.consultor@gmail.com',
+          'nataliacontilo@gmail.com'
+        ];
+        if (adminEmails.includes(email)) {
+          setIsMasterAdmin(true);
+          setAccessStatus('active');
+          return;
+        }
+        
         // Fetch custom claims if any
         try {
           const tokenResult = await firebaseUser.getIdTokenResult();
           if (tokenResult.claims.admin === true) {
             setIsMasterAdmin(true);
             setAccessStatus('active');
-            setLoading(false);
             return;
           }
         } catch {
@@ -175,7 +171,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (!userData) {
           console.warn('[Access] Usuário não encontrado no Firestore');
           setAccessStatus('blocked');
-          setLoading(false);
           return;
         }
 
@@ -190,7 +185,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           if (expiryDate < new Date()) {
             setAccessStatus('expired');
-            setLoading(false);
             return;
           }
         }
@@ -202,7 +196,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setAccessStatus('blocked');
         }
       } catch (err) {
-        console.error('[Access] Erro ao verificar:', err);
+        console.error('[Auth] Erro:', err);
         setAccessStatus('blocked');
       } finally {
         setLoading(false);

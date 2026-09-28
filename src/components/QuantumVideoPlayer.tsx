@@ -81,16 +81,6 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
 
   return (
     <div className="w-full flex flex-col gap-3">
-      {onClose && (
-        <div className="flex items-center justify-between">
-          {title && <h3 className="text-text-main font-semibold text-lg">{title}</h3>}
-          <button onClick={onClose}
-            className="w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90 transition-colors shrink-0">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
       <div ref={containerRef} className="relative w-full rounded-xl overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
         <iframe
           ref={iframeRef}
@@ -100,18 +90,23 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
           className="absolute inset-0 w-full h-full border-0"
         />
 
+        {/* Floating Close Button */}
+        {onClose && (
+          <button onClick={onClose}
+            className="absolute top-3 right-3 z-40 w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+
         {/* MÁSCARAS CSS — bloqueiam os botões do YouTube sem quebrar o player */}
-        <div className="absolute top-0 right-0 w-1/3 h-16 z-20 pointer-events-auto bg-transparent" />
-        <div className="absolute bottom-0 right-0 w-1/3 h-12 z-20 pointer-events-auto bg-transparent" />
-        <div className="absolute bottom-0 left-0 w-1/3 h-12 z-20 pointer-events-auto bg-transparent" />
-        <div className="absolute top-0 left-0 w-1/3 h-16 z-20 pointer-events-auto bg-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-16 z-30 pointer-events-auto bg-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-16 z-30 pointer-events-auto bg-transparent" />
 
         {/* Centro clicável — permite play/pause nativo do YouTube */}
-        <div
-          className="absolute inset-0 z-10 pointer-events-none"
-          style={{
-            top: '64px', bottom: '48px', left: '33%', right: '33%',
-          }}
+        <div 
+          className="absolute z-20 pointer-events-auto cursor-pointer"
+          style={{ top: '64px', bottom: '64px', left: 0, right: 0 }}
+          onClick={togglePlay}
         />
       </div>
 
