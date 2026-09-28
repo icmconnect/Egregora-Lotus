@@ -2,12 +2,29 @@ import React, { useRef, useState, useEffect } from 'react';
 import { X, Play, Pause } from 'lucide-react';
 
 interface QuantumVideoPlayerProps {
-  videoId: string;
+  videoUrl: string;
   title?: string;
   onClose?: () => void;
 }
 
-export default function QuantumVideoPlayer({ videoId, title, onClose }: QuantumVideoPlayerProps) {
+export function extractYouTubeId(url: string): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (trimmed.length === 11 && !/[/.]/.test(trimmed)) return trimmed;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)([\w-]{11})/,
+    /youtube\.com\/shorts\/([\w-]{11})/,
+    /youtube\.com\/live\/([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = trimmed.match(p);
+    if (m) return m[1];
+  }
+  return '';
+}
+
+export default function QuantumVideoPlayer({ videoUrl, title, onClose }: QuantumVideoPlayerProps) {
+  const videoId = extractYouTubeId(videoUrl);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -103,8 +120,7 @@ export default function QuantumVideoPlayer({ videoId, title, onClose }: QuantumV
       {/* Controles customizados */}
       <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl p-3 border border-quantum-border">
         <button onClick={togglePlay}
-          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg 
-                     flex items-center justify-center shrink-0 hover:opacity-90">
+          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90">
           {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
         </button>
 
@@ -124,7 +140,7 @@ export default function QuantumVideoPlayer({ videoId, title, onClose }: QuantumV
           />
         </div>
 
-        <span className="text-sm text-text-muted font-mono shrink-0 tabular-nums">
+        <span className="text-sm text-text-muted font-mono tabular-nums shrink-0">
           {formatTime(currentTime)} / {formatTime(duration)}
         </span>
       </div>

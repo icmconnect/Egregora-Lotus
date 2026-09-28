@@ -103,13 +103,8 @@ export default function Dashboard() {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${mod.color}`}>
-                      <PremiumIcon 
-                        url={mod.iconUrl} 
-                        alt={mod.title}
-                        fallbackIcon={<Icon className="w-6 h-6" />}
-                        className="w-8 h-8 object-contain"
-                      />
+                    <div className="w-14 h-14 rounded-2xl bg-gold-amber/10 ring-1 ring-gold-amber/20 flex items-center justify-center shrink-0">
+                      <img src={mod.iconUrl} alt={mod.title} className="w-10 h-10 object-contain" />
                     </div>
                     <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-overlay-soft text-text-muted border border-quantum-border">
                       {mod.badge}

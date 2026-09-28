@@ -601,17 +601,14 @@ export function Layout() {
                   return (
                     <>
                       {item.iconUrl ? (
-                        <img 
-                          src={item.iconUrl} 
-                          alt=""
-                          width={24}
-                          height={24}
-                          className="shrink-0"
-                          style={{ 
-                            imageRendering: 'auto',
-                            filter: 'none'
-                          }}
-                        />
+                        <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                          <img 
+                            src={item.path === '/app/identity' ? 'https://res.cloudinary.com/omdvcma9/image/upload/v1790623745/deixe_o_fundo_da_imagem_igual_nao_podende_ter_os_fundos_CLar.jpg' : item.iconUrl} 
+                            alt=""
+                            className="w-8 h-8 object-contain"
+                            style={{ filter: 'brightness(1.15) saturate(1.1)' }}
+                          />
+                        </div>
                       ) : (
                         <item.icon className="w-5 h-5 shrink-0" />
                       )}
