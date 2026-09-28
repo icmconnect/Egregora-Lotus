@@ -247,6 +247,22 @@ export default function QuantumVideoPlayer({
     } catch {}
   };
 
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!playerRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const percent = x / rect.width;
+    const duration = playerRef.current.getDuration();
+    const newTime = duration * percent;
+    playerRef.current.seekTo(newTime, true);
+  };
+
+  const handleJump = (seconds: number) => {
+    if (!playerRef.current) return;
+    const currentTime = playerRef.current.getCurrentTime();
+    playerRef.current.seekTo(currentTime + seconds, true);
+  };
+
   return (
     <div className={`relative w-full ${className}`}>
       {/* Container do player: condicional entre normal e fullscreen */}
@@ -293,7 +309,7 @@ export default function QuantumVideoPlayer({
             >
               {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </button>
-            <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden cursor-pointer" onClick={handleSeek}>
               <div className="h-full bg-cyan-400" style={{ width: `${progress}%` }} />
             </div>
             <span className="text-xs font-mono text-white shrink-0">{Math.round(progress)}%</span>
@@ -310,26 +326,42 @@ export default function QuantumVideoPlayer({
 
       {/* Controles no modo normal */}
       {!isFullscreen && (
-        <div className="mt-3 flex items-center gap-4 px-1">
-          <button
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Pausar' : 'Reproduzir'}
-            className="w-12 h-12 rounded-full bg-cyan-400 text-black flex items-center justify-center shrink-0"
-          >
-            {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
-          </button>
-          <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
-            <div className="h-full bg-cyan-400" style={{ width: `${progress}%` }} />
+        <div className="mt-3 space-y-3">
+          <div className="flex items-center gap-4 px-1">
+            <button
+              onClick={togglePlay}
+              aria-label={isPlaying ? 'Pausar' : 'Reproduzir'}
+              className="w-12 h-12 rounded-full bg-cyan-400 text-black flex items-center justify-center shrink-0"
+            >
+              {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
+            </button>
+            <div className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden cursor-pointer" onClick={handleSeek}>
+              <div className="h-full bg-cyan-400" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="text-xs font-mono text-text-muted shrink-0">{Math.round(progress)}%</span>
+            <button
+              onClick={toggleFullscreen}
+              disabled={!isPlayerReady}
+              aria-label="Tela cheia"
+              className="w-10 h-10 rounded-full bg-overlay-soft text-text-main border border-quantum-border flex items-center justify-center shrink-0 disabled:opacity-50"
+            >
+              <Maximize2 className="w-5 h-5" />
+            </button>
           </div>
-          <span className="text-xs font-mono text-text-muted shrink-0">{Math.round(progress)}%</span>
-          <button
-            onClick={toggleFullscreen}
-            disabled={!isPlayerReady}
-            aria-label="Tela cheia"
-            className="w-10 h-10 rounded-full bg-overlay-soft text-text-main border border-quantum-border flex items-center justify-center shrink-0 disabled:opacity-50"
-          >
-            <Maximize2 className="w-5 h-5" />
-          </button>
+          <div className="flex justify-center gap-4">
+            <button
+              onClick={() => handleJump(-10)}
+              className="px-4 py-2 bg-overlay-soft hover:bg-overlay-medium text-text-main rounded-lg text-xs font-bold"
+            >
+              -10s
+            </button>
+            <button
+              onClick={() => handleJump(10)}
+              className="px-4 py-2 bg-overlay-soft hover:bg-overlay-medium text-text-main rounded-lg text-xs font-bold"
+            >
+              +10s
+            </button>
+          </div>
         </div>
       )}
     </div>
