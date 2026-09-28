@@ -146,6 +146,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
             const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
+            console.log('[Access] UID:', firebaseUser.uid);
+            console.log('[Access] Doc existe?', userDocSnap.exists());
+            console.log('[Access] Dados:', userDocSnap.data());
             if (userDocSnap.exists()) {
               userData = userDocSnap.data();
               break;

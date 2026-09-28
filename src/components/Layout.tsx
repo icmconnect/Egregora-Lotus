@@ -499,13 +499,14 @@ export function Layout() {
             </div>
           )}
 
+          {/* Static Buttons (Boas-Vindas) */}
           <button
             type="button"
             onClick={() => {
               setIsSidebarOpen(false);
               window.dispatchEvent(new CustomEvent('open-onboarding-guide'));
             }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold text-gold-amber bg-gold-amber/15 hover:bg-gold-amber/25 border border-gold-amber/30 group cursor-pointer text-left mb-2 shadow-sm"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold text-gold-amber bg-gold-amber/15 hover:bg-gold-amber/25 border border-gold-amber/30 group cursor-pointer text-left mb-4 shadow-sm"
           >
             <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
               <img 
@@ -522,30 +523,31 @@ export function Layout() {
             </div>
             <span className="truncate">Boas-Vindas & Módulos</span>
           </button>
-          
-          <button
-            type="button"
-            onClick={() => {
-              setIsSidebarOpen(false);
-              setShowInAppManual(true);
-            }}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-soft bg-cyan-soft/10 hover:bg-cyan-soft/20 border border-cyan-soft/30 group cursor-pointer text-left mb-4 shadow-sm transition-all"
-          >
-            <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
-              <img 
-                src="https://i.ibb.co/PZnH1sBh/A-minimalist-line-art-illustration-of-an-open-alchemical-boo.jpg" 
-                alt="Manual do Aluno" 
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = 'none';
-                  const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
-                  if (fallback) fallback.classList.remove('hidden');
-                }}
-              />
-              <BookOpen className="w-3.5 h-3.5 text-cyan-soft hidden shrink-0" />
-            </div>
-            <span className="truncate">Manual do Aluno</span>
-          </button>
+
+          {isMasterAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setIsSidebarOpen(false);
+                setShowInAppManual(true);
+              }}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-soft bg-cyan-soft/10 hover:bg-cyan-soft/20 border border-cyan-soft/30 group cursor-pointer text-left mb-4 shadow-sm transition-all"
+            >
+              <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 flex items-center justify-center bg-quantum-elevated border border-quantum-border">
+                <img 
+                  src="https://i.ibb.co/PZnH1sBh/A-minimalist-line-art-illustration-of-an-open-alchemical-boo.jpg" 
+                  alt="Manual do Aluno" 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = 'none';
+                    const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                    if (fallback) fallback.classList.remove('hidden');
+                  }}
+                />
+              </div>
+              <span className="truncate">Manual do Aluno (Admin)</span>
+            </button>
+          )}
 
           {navItems.map((item: any) => {
             const isGuestLocked = guestTimer.isGuest && item.path !== '/app' && item.path !== '/app/meditacao';
@@ -599,27 +601,26 @@ export function Layout() {
                   return (
                     <>
                       {item.iconUrl ? (
-                        <img 
-                          src={item.iconUrl} 
-                          alt=""
-                          className={cn(
-                            "w-6 h-6 object-contain shrink-0 transition-opacity",
-                            isActive ? "opacity-100" : "opacity-70"
-                          )}
-                          style={{ 
-                            filter: 'brightness(1.15) saturate(1.1)',
-                            mixBlendMode: 'lighten'
-                          }}
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                            const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
-                            if (fallback) fallback.classList.remove('hidden');
-                          }}
-                        />
+                        <div className="w-7 h-7 flex items-center justify-center shrink-0 rounded-md overflow-hidden">
+                          <img 
+                            src={item.iconUrl} 
+                            alt=""
+                            className="w-full h-full object-cover"
+                            style={{ 
+                              filter: 'brightness(1.2) saturate(1.1)',
+                              mixBlendMode: 'normal'
+                            }}
+                            onError={(e) => {
+                              (e.target as HTMLElement).style.display = 'none';
+                              const fallback = (e.target as HTMLElement).nextElementSibling as HTMLElement;
+                              if (fallback) fallback.classList.remove('hidden');
+                            }}
+                          />
+                        </div>
                       ) : (
                         <item.icon className={cn(
                           "w-5 h-5 shrink-0 transition-opacity",
-                          isActive ? "opacity-100" : "opacity-70"
+                          isActive ? "opacity-100" : "opacity-75"
                         )} />
                       )}
                       <span className="truncate">{item.label}</span>
