@@ -10,7 +10,8 @@ export interface MeditationItem {
   filename: string;
   youtubeId: string;
   duration: string;
-  defaultCover?: string;
+  defaultCover: string;
+  innerCover?: string;
 }
 
 export const MEDITATIONS: MeditationItem[] = [
@@ -20,8 +21,8 @@ export const MEDITATIONS: MeditationItem[] = [
   { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min', defaultCover: 'https://i.ibb.co/nvtqgCC/A-minimalist-line-art-illustration-of-a-human-body-silhouett.jpg' },
   { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min', defaultCover: 'https://i.ibb.co/y98L3z7/A-minimalist-line-art-illustration-of-a-meditating-figure-wi.jpg' },
   { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min', defaultCover: 'https://i.ibb.co/7Npy43fj/A-minimalist-line-art-illustration-of-a-portal-opening-in-co.jpg' },
-  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', defaultCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689978/gland-med.jpg' },
-  { id: '8', number: '08', shortTitle: 'Criança Interior', filename: 'capa-med-8.jpg', youtubeId: 'Yv6iw7xL48Y', duration: '14 min', defaultCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689979/crianca-med.jpg' },
+  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg', innerCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689978/gland-med.jpg' },
+  { id: '8', number: '08', shortTitle: 'Criança Interior', filename: 'capa-med-8.jpg', youtubeId: 'Yv6iw7xL48Y', duration: '14 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg', innerCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689979/crianca-med.jpg' },
 ];
 
 export default function MeditationsSection() {
@@ -88,30 +89,28 @@ export default function MeditationsSection() {
           onClick={() => setActive(null)}
         >
           <div 
-            className="bg-quantum-card border border-quantum-border rounded-3xl p-2 max-w-xs w-full" 
+            className="bg-quantum-card border border-quantum-border rounded-3xl p-2.5 max-w-[280px] w-full" 
             onClick={(e) => e.stopPropagation()}
           >
             {/* Botão Fechar */}
             <div className="flex justify-end mb-2">
               <button 
                 onClick={() => setActive(null)}
-                className="w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 transition-colors"
+                className="w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Capa da Meditação */}
-            <div className="relative w-full rounded-2xl overflow-hidden mb-3" style={{ aspectRatio: '3 / 2' }}>
+            <div className="flex justify-center mb-2">
               <img 
-                src={active.defaultCover || '/capa-video.jpg'} 
+                src={active.innerCover || active.defaultCover}
                 alt={active.shortTitle}
-                className="w-full h-full object-cover"
+                className="w-[70%] aspect-square object-cover rounded-xl"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
-                <h3 className="text-white font-semibold text-sm">{active.shortTitle}</h3>
-              </div>
             </div>
+            <h3 className="text-white font-semibold text-xs text-center mb-3">{active.shortTitle}</h3>
 
             {/* Player de Áudio */}
             <AudioPlayer 
