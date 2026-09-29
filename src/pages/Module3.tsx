@@ -28,11 +28,16 @@ export default function Module3() {
     return match ? `https://www.youtube.com/embed/${match[1]}` : url;
   };
 
-  const getThumbnail = (id: number) => {
-    const specificKey = `capa-aula-m3-${id}.jpg`;
-    if (customCovers[specificKey]) return customCovers[specificKey];
-    if (customCovers['capa-video.jpg']) return customCovers['capa-video.jpg'];
-    return '/capa-video.jpg';
+  const getYouTubeIdFromUrl = (url: string): string => {
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/watch\?v=)([^&?/]+)/);
+    return match ? match[1] : '';
+  };
+
+  const getThumbnailFromUrl = (url: string): string => {
+    const videoId = getYouTubeIdFromUrl(url);
+    return videoId 
+      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+      : '/capa-video.jpg';
   };
 
   const handleUnlockNext = async () => {
@@ -64,7 +69,7 @@ export default function Module3() {
             >
               <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
                 <img 
-                  src={getThumbnail(video.id)} 
+                  src={getThumbnailFromUrl(video.url)} 
                   alt={video.title} 
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />

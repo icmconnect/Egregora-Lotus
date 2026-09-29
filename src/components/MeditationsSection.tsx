@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { PlayCircle, Headphones } from 'lucide-react';
+import { PlayCircle, Headphones, X } from 'lucide-react';
 import { subscribeVideoCovers } from '../lib/videoCovers';
-import QuantumVideoPlayer from './QuantumVideoPlayer';
+import AudioPlayer from './AudioPlayer';
 
 export interface MeditationItem {
   id: string;
@@ -83,12 +83,40 @@ export default function MeditationsSection() {
       </div>
 
       {active && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" onClick={() => setActive(null)}>
-          <div className="bg-quantum-card border border-quantum-border rounded-3xl p-4 md:p-6 max-w-lg w-full" onClick={(e) => e.stopPropagation()}>
-            <QuantumVideoPlayer 
-              videoUrl={`https://www.youtube.com/watch?v=${active.youtubeId}`} 
-              title={active.shortTitle} 
-              onClose={() => setActive(null)}
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" 
+          onClick={() => setActive(null)}
+        >
+          <div 
+            className="bg-quantum-card border border-quantum-border rounded-3xl p-4 md:p-6 max-w-lg w-full" 
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Botão Fechar */}
+            <div className="flex justify-end mb-3">
+              <button 
+                onClick={() => setActive(null)}
+                className="w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/90 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Capa da Meditação */}
+            <div className="relative w-full rounded-2xl overflow-hidden mb-4" style={{ aspectRatio: '16 / 9' }}>
+              <img 
+                src={active.defaultCover || '/capa-video.jpg'} 
+                alt={active.shortTitle}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                <h3 className="text-white font-semibold text-lg">{active.shortTitle}</h3>
+              </div>
+            </div>
+
+            {/* Player de Áudio */}
+            <AudioPlayer 
+              youtubeId={active.youtubeId} 
+              title={active.shortTitle}
             />
           </div>
         </div>

@@ -77,6 +77,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loading, setLoading] = useState(true);
   const [accessStatus, setAccessStatus] = useState<AccessStatus>('loading');
   const [isMasterAdmin, setIsMasterAdmin] = useState(false);
+  const [authRetry, setAuthRetry] = useState(0);
+
+  useEffect(() => {
+    const handler = () => setAuthRetry(prev => prev + 1);
+    window.addEventListener('retry-auth', handler);
+    return () => window.removeEventListener('retry-auth', handler);
+  }, []);
 
   const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
@@ -95,7 +102,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Authentication and Access Checking
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log('[Auth] Estado mudou. User:', firebaseUser?.email || 'null');
+      console.log('[Auth Debug]', firebaseUser ? `LOGADO: ${firebaseUser.email}` : 'DESLOGADO');
       try {
         if (!firebaseUser) {
           setUser(null);
@@ -197,15 +204,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setAccessStatus('blocked');
         }
       } catch (err) {
-        console.error('[Auth] Erro:', err);
-        setAccessStatus('blocked');
+        console.error('[Auth] Erro ao verificar acesso (não bloqueia):', err);
+        setTimeout(() => {
+          window.dispatchEvent(new Event('retry-auth'));
+        }, 2000);
       } finally {
         setLoading(false);
       }
     });
 
     return () => unsubscribeAuth();
-  }, []);
+  }, [authRetry]);
 
   // Determine effective UID to fetch data from
   const activeUid = impersonatedUser ? impersonatedUser.uid : user?.uid;

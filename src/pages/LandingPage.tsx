@@ -300,26 +300,16 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Renata's Video Testimonial Card with YouTube thumbnail */}
-          <div 
-            className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm cursor-pointer hover:border-gold-amber/50 transition-all group flex flex-col"
-            onClick={() => setActiveVideo({ url: 'https://youtu.be/-3HVHsyweQ8', title: 'Depoimento Renata - Egrégora Lotus' })}
-          >
-            <div className="relative w-full aspect-video bg-black overflow-hidden">
-              <img 
-                src="https://img.youtube.com/vi/-3HVHsyweQ8/maxresdefault.jpg" 
-                alt="Depoimento Renata"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onError={(e) => {
-                  // Fallback para hqdefault se maxresdefault não estiver disponível
-                  (e.target as HTMLImageElement).src = 'https://img.youtube.com/vi/-3HVHsyweQ8/hqdefault.jpg';
-                }}
+          {/* Renata's Video Testimonial Card */}
+          <div className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm flex flex-col">
+            <div className="relative w-full aspect-video bg-black overflow-hidden p-2">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/-3HVHsyweQ8?rel=0&modestbranding=1&playsinline=1"
+                title="Depoimento"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                className="w-full aspect-video rounded-xl border-0"
+                loading="lazy"
               />
-              <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                <div className="w-12 h-12 rounded-full bg-gold-amber text-black flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform pl-0.5">
-                  <Play className="w-5 h-5 fill-current" />
-                </div>
-              </div>
             </div>
             <div className="p-6 flex flex-col flex-1">
               <h4 className="font-bold text-text-main text-base mb-1">Depoimento da Renata</h4>
