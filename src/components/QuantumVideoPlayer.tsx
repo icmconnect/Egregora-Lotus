@@ -7,6 +7,13 @@ interface QuantumVideoPlayerProps {
   onClose?: () => void;
 }
 
+declare global {
+  interface Window {
+    YT: any;
+    onYouTubeIframeAPIReady: (() => void) | undefined;
+  }
+}
+
 const getYouTubeId = (url: string): string => {
   if (!url) return '';
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&?/]+)/);
@@ -14,62 +21,99 @@ const getYouTubeId = (url: string): string => {
 };
 
 export default function QuantumVideoPlayer({ videoUrl, title, onClose }: QuantumVideoPlayerProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const playerRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const ytDivRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const videoId = getYouTubeId(videoUrl);
 
+  // Carregar API do YouTube
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.includes('youtube.com')) return;
-      try {
-        const data = JSON.parse(event.data);
-        if (data.event === 'infoDelivery' && data.info) {
-          if (typeof data.info.currentTime === 'number') setCurrentTime(data.info.currentTime);
-          if (typeof data.info.duration === 'number' && data.info.duration > 0) setDuration(data.info.duration);
-          if (typeof data.info.playerState === 'number') setIsPlaying(data.info.playerState === 1);
-        }
-      } catch {}
+    const loadAPI = () => {
+      if (window.YT && window.YT.Player) {
+        initPlayer();
+        return;
+      }
+      if (!document.getElementById('yt-iframe-api')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+      window.onYouTubeIframeAPIReady = () => initPlayer();
     };
-    window.addEventListener('message', handleMessage);
-    const t = setInterval(() => {
-      iframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'
-      );
-    }, 1000);
-    return () => {
-      window.removeEventListener('message', handleMessage);
-      clearInterval(t);
-    };
-  }, []);
 
-  const sendCommand = (func: string, args: any[] = []) => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func, args, channel: 'widget' }), '*'
-    );
-  };
+    const initPlayer = () => {
+      if (!ytDivRef.current) return;
+      playerRef.current = new window.YT.Player(ytDivRef.current, {
+        videoId,
+        playerVars: {
+          controls: 0,
+          rel: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          playsinline: 1,
+          modestbranding: 1,
+          showinfo: 0,
+          cc_load_policy: 1,
+        },
+        events: {
+          onReady: (e: any) => {
+            setDuration(e.target.getDuration());
+          },
+          onStateChange: (e: any) => {
+            setIsPlaying(e.data === 1);
+          },
+        },
+      });
+    };
+
+    loadAPI();
+
+    const interval = setInterval(() => {
+      if (playerRef.current && playerRef.current.getCurrentTime) {
+        setCurrentTime(playerRef.current.getCurrentTime() || 0);
+        const d = playerRef.current.getDuration();
+        if (d && d > 0) setDuration(d);
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(interval);
+      if (playerRef.current && playerRef.current.destroy) {
+        playerRef.current.destroy();
+      }
+    };
+  }, [videoId]);
 
   const togglePlay = () => {
-    isPlaying ? sendCommand('pauseVideo') : sendCommand('playVideo');
+    const p = playerRef.current;
+    if (!p) return;
+    if (isPlaying) p.pauseVideo();
+    else p.playVideo();
   };
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!playerRef.current || !duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const percent = (e.clientX - rect.left) / rect.width;
-    sendCommand('seekTo', [duration * percent, true]);
+    const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    playerRef.current.seekTo(duration * percent, true);
+    setCurrentTime(duration * percent);
   };
 
-  const skip = (secs: number) => sendCommand('seekTo', [currentTime + secs, true]);
+  const skip = (secs: number) => {
+    if (!playerRef.current) return;
+    const t = playerRef.current.getCurrentTime() + secs;
+    playerRef.current.seekTo(Math.max(0, t), true);
+  };
 
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen();
-    } else {
-      document.exitFullscreen();
-    }
+    if (!document.fullscreenElement) containerRef.current.requestFullscreen();
+    else document.exitFullscreen();
   };
 
   const formatTime = (s: number) => {
@@ -82,84 +126,52 @@ export default function QuantumVideoPlayer({ videoUrl, title, onClose }: Quantum
   return (
     <div className="w-full flex flex-col gap-3">
       {onClose && (
-        <div className="flex items-center justify-end">
+        <div className="flex justify-end">
           <button onClick={onClose}
-            className="w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90 transition-colors">
+            className="w-10 h-10 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black/90">
             <X className="w-5 h-5" />
           </button>
         </div>
       )}
 
-      {/* Container do vídeo */}
-      <div 
-        ref={containerRef} 
-        className="relative w-full rounded-xl overflow-hidden bg-black" 
-        style={{ aspectRatio: '16 / 9' }}
-      >
-        <iframe
-          ref={iframeRef}
-          src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&rel=0&modestbranding=1&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&cc_load_policy=1&origin=${typeof window !== 'undefined' ? window.location.origin : ''}`}
-          title="Vídeo da aula"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          className="absolute inset-0 w-full h-full border-0"
-          style={{ pointerEvents: 'none' }}
-        />
+      {/* Container do vídeo com máscaras sólidas */}
+      <div ref={containerRef} className="relative w-full rounded-xl overflow-hidden bg-black" style={{ aspectRatio: '16 / 9' }}>
+        {/* Div onde a API injeta o iframe */}
+        <div ref={ytDivRef} className="absolute inset-0 w-full h-full" style={{ pointerEvents: 'none' }} />
 
-        {/* Máscara Topo — esconde título (mas discreta) */}
+        {/* Overlay clicável para play/pause */}
         <div 
-          className="absolute top-0 right-0 w-1/3 h-12 z-20 pointer-events-none"
-          style={{ background: 'linear-gradient(to left, #0a1410 50%, transparent)' }} 
-        />
-
-        {/* Máscara Canto Inferior Direito — apenas o botão "Ver no YouTube" */}
-        <div 
-          className="absolute bottom-0 right-0 w-32 h-14 z-20 pointer-events-none"
-          style={{ background: 'linear-gradient(to left, #0a1410 50%, transparent)' }} 
-        />
-
-        {/* Máscara Canto Inferior Esquerdo — apenas o compartilhar */}
-        <div 
-          className="absolute bottom-0 left-0 w-24 h-14 z-20 pointer-events-none"
-          style={{ background: 'linear-gradient(to right, #0a1410 50%, transparent)' }} 
-        />
-
-        {/* Overlay transparente que impede qualquer interação com o YouTube */}
-        <div 
-          className="absolute inset-0 z-10"
+          className="absolute top-16 bottom-14 left-0 right-0 z-30 cursor-pointer"
           onClick={togglePlay}
-          style={{ cursor: 'pointer' }}
         />
+
+        {/* MÁSCARAS SÓLIDAS — cobrem botões do YouTube */}
+        <div className="absolute top-0 left-0 right-0 h-14 bg-black z-40 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-14 bg-black z-40 pointer-events-none" />
       </div>
 
       {/* Controles customizados */}
       <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl px-4 py-3 border border-quantum-border">
         <button onClick={togglePlay}
-          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90">
+          className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0">
           {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
         </button>
-
         <button onClick={() => skip(-10)}
           className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <RotateCcw className="w-4 h-4" />
         </button>
-
         <button onClick={() => skip(10)}
           className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <RotateCw className="w-4 h-4" />
         </button>
-
         <div onClick={handleSeek}
           className="flex-1 h-2 bg-quantum-bg rounded-full cursor-pointer relative group">
-          <div className="h-full bg-gold-amber rounded-full transition-all"
+          <div className="h-full bg-gold-amber rounded-full"
             style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }} />
-          <div className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-gold-amber opacity-0 group-hover:opacity-100"
-            style={{ left: `calc(${duration > 0 ? (currentTime / duration) * 100 : 0}% - 6px)` }} />
         </div>
-
         <span className="text-sm text-text-muted font-mono shrink-0 tabular-nums">
           {formatTime(currentTime)} / {formatTime(duration)}
         </span>
-
         <button onClick={toggleFullscreen}
           className="w-9 h-9 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center shrink-0 hover:text-gold-amber">
           <Maximize className="w-4 h-4" />

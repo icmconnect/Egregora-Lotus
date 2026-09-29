@@ -6,43 +6,79 @@ interface AudioPlayerProps {
   title?: string;
 }
 
+declare global {
+  interface Window {
+    YT: any;
+    onYouTubeIframeAPIReady: (() => void) | undefined;
+  }
+}
+
 export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const playerRef = useRef<any>(null);
+  const ytDivRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!event.origin.includes('youtube.com')) return;
-      try {
-        const data = JSON.parse(event.data);
-        if (data.event === 'infoDelivery' && data.info) {
-          if (typeof data.info.currentTime === 'number') setCurrentTime(data.info.currentTime);
-          if (typeof data.info.duration === 'number' && data.info.duration > 0) setDuration(data.info.duration);
-          if (typeof data.info.playerState === 'number') setIsPlaying(data.info.playerState === 1);
-        }
-      } catch {}
+    const initPlayer = () => {
+      if (!ytDivRef.current) return;
+      playerRef.current = new window.YT.Player(ytDivRef.current, {
+        videoId: youtubeId,
+        playerVars: {
+          controls: 0,
+          rel: 0,
+          disablekb: 1,
+          fs: 0,
+          playsinline: 1,
+          modestbranding: 1,
+        },
+        events: {
+          onReady: (e: any) => setDuration(e.target.getDuration()),
+          onStateChange: (e: any) => setIsPlaying(e.data === 1),
+        },
+      });
     };
-    window.addEventListener('message', handleMessage);
-    const t = setInterval(() => {
-      iframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'
-      );
-    }, 500);
-    return () => {
-      window.removeEventListener('message', handleMessage);
-      clearInterval(t);
-    };
-  }, []);
 
-  const sendCommand = (func: string, args: any[] = []) => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func, args, channel: 'widget' }), '*'
-    );
+    if (window.YT && window.YT.Player) {
+      initPlayer();
+    } else {
+      if (!document.getElementById('yt-iframe-api')) {
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+      window.onYouTubeIframeAPIReady = initPlayer;
+    }
+
+    const interval = setInterval(() => {
+      if (playerRef.current && playerRef.current.getCurrentTime) {
+        setCurrentTime(playerRef.current.getCurrentTime() || 0);
+        const d = playerRef.current.getDuration();
+        if (d && d > 0) setDuration(d);
+      }
+    }, 500);
+
+    return () => {
+      clearInterval(interval);
+      if (playerRef.current && playerRef.current.destroy) playerRef.current.destroy();
+    };
+  }, [youtubeId]);
+
+  const togglePlay = () => {
+    const p = playerRef.current;
+    if (!p) return;
+    if (isPlaying) p.pauseVideo();
+    else p.playVideo();
   };
 
-  const togglePlay = () => isPlaying ? sendCommand('pauseVideo') : sendCommand('playVideo');
+  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!playerRef.current || !duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    playerRef.current.seekTo(duration * percent, true);
+  };
 
   const formatTime = (s: number) => {
     if (!s || isNaN(s)) return '0:00';
@@ -52,34 +88,23 @@ export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
   };
 
   return (
-    <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl px-4 py-2 border border-quantum-border">
-      {/* iframe oculto */}
-      <iframe
-        ref={iframeRef}
-        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1&origin=${typeof window !== 'undefined' ? window.location.origin : ''}`}
-        title="Áudio"
-        className="absolute w-1 h-1 opacity-0 pointer-events-none"
-        allow="autoplay; encrypted-media"
-      />
+    <div className="flex items-center gap-2 bg-quantum-elevated rounded-xl px-3 py-2 border border-quantum-border">
+      <div ref={ytDivRef} className="hidden" />
 
-      <button 
-        onClick={togglePlay}
-        className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90"
-      >
+      <button onClick={togglePlay}
+        className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0">
         {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
       </button>
 
-      <div className="flex-1 flex flex-col gap-1">
-        <div className="w-full h-1 bg-quantum-bg rounded-full overflow-hidden">
-          <div 
-            className="h-full bg-gold-amber rounded-full transition-all"
-            style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
-          />
-        </div>
-        <span className="text-xs text-text-muted font-mono tabular-nums">
-          {formatTime(currentTime)} / {formatTime(duration)}
-        </span>
+      <div onClick={handleSeek}
+        className="flex-1 h-1.5 bg-quantum-bg rounded-full cursor-pointer relative group">
+        <div className="h-full bg-gold-amber rounded-full"
+          style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }} />
       </div>
+
+      <span className="text-xs text-text-muted font-mono shrink-0 tabular-nums">
+        {formatTime(currentTime)} / {formatTime(duration)}
+      </span>
     </div>
   );
 }
