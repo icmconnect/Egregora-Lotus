@@ -957,31 +957,29 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     
-    // 1. Servir arquivos estáticos PRIMEIRO
+    // 1. Servir arquivos estáticos PRIMEIRO (prioridade máxima)
     app.use(express.static(distPath, {
-      // Não redirecionar arquivos existentes para index.html
       index: false,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.xml')) {
-          res.setHeader('Content-Type', 'application/xml');
-        }
-        if (filePath.endsWith('.txt')) {
+          res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+        } else if (filePath.endsWith('.txt')) {
           res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         }
       }
     }));
     
-    // 2. SPA fallback APENAS para rotas do app (não para arquivos estáticos)
+    // 2. Fallback SPA APENAS para rotas sem extensão (não para arquivos)
     app.get('*', (req, res, next) => {
       const pathname = req.path;
       
-      // Se tem extensão de arquivo (.xml, .txt, .html, .js, .css, .png, etc), 
-      // NÃO fazer fallback — deixa 404
-      if (/\.\w+$/.test(pathname)) {
-        return next();
+      // Bloquear fallback para QUALQUER arquivo com extensão
+      // (.xml, .txt, .html, .js, .css, .png, .jpg, .ico, .json, .webmanifest, etc)
+      if (/\.[a-zA-Z0-9]+$/.test(pathname)) {
+        return next(); // deixa o express retornar 404 se não existir
       }
       
-      // Senão, serve o index.html (SPA)
+      // Só faz fallback para rotas sem extensão (ex: /app, /login, /privacidade)
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
