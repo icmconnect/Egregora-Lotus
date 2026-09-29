@@ -19,6 +19,8 @@ const TARGETS: CoverTarget[] = [
   { id: 'med-4', name: 'Meditação 04: Recondicionar Mente', filename: 'capa-med-4.jpg', description: 'Capa específica para Meditação 4' },
   { id: 'med-5', name: 'Meditação 05: Centros de Energia', filename: 'capa-med-5.jpg', description: 'Capa específica para Meditação 5' },
   { id: 'med-6', name: 'Meditação 06: Acessando o Quantum', filename: 'capa-med-6.jpg', description: 'Capa específica para Meditação 6' },
+  { id: 'med-7', name: 'Meditação 07: Ativação da Glândula Pineal', filename: 'capa-med-7.jpg', description: 'Capa específica para Meditação 7' },
+  { id: 'med-8', name: 'Meditação 08: Criança Interior', filename: 'capa-med-8.jpg', description: 'Capa específica para Meditação 8' },
 ];
 
 export function MeditationCoverManager() {

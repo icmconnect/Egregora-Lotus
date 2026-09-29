@@ -303,7 +303,7 @@ export default function LandingPage() {
           {/* Renata's Video Testimonial Card */}
           <div className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm flex flex-col">
             <div 
-              className="relative w-full rounded-xl overflow-hidden bg-black" 
+              className="relative w-full rounded-xl overflow-hidden bg-black flex items-center justify-center" 
               style={{ aspectRatio: '16 / 9' }}
             >
               <video
@@ -313,7 +313,7 @@ export default function LandingPage() {
                 playsInline
                 preload="metadata"
                 poster="/capa-video.jpg"
-                className="absolute inset-0 w-full h-full object-contain"
+                className="max-w-full max-h-full w-auto h-auto object-contain"
               />
             </div>
             <div className="p-6 flex flex-col flex-1">
