@@ -306,19 +306,15 @@ export default function LandingPage() {
               className="relative w-full rounded-xl overflow-hidden bg-black" 
               style={{ aspectRatio: '16 / 9' }}
             >
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/-3HVHsyweQ8?rel=0&modestbranding=1&playsinline=1&controls=1&iv_load_policy=3&showinfo=0"
-                title="Depoimento da Renata"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                className="absolute inset-0 w-full h-full border-0"
-                allowFullScreen
+              <video
+                src="https://res.cloudinary.com/omdvcma9/video/upload/v1790701218/Dep-renata.mp4"
+                controls
+                controlsList="nodownload noplaybackrate"
+                playsInline
+                preload="metadata"
+                poster="/capa-video.jpg"
+                className="absolute inset-0 w-full h-full object-cover"
               />
-
-              {/* Máscara TOPO — preta sólida, cobre título do canal */}
-              <div className="absolute top-0 left-0 right-0 h-14 bg-black z-20 pointer-events-none" />
-
-              {/* Máscara BASE — preta sólida, cobre botões inferiores */}
-              <div className="absolute bottom-0 left-0 right-0 h-14 bg-black z-20 pointer-events-none" />
             </div>
             <div className="p-6 flex flex-col flex-1">
               <h4 className="font-bold text-text-main text-base mb-1">Depoimento da Renata</h4>
