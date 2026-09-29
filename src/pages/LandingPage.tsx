@@ -302,9 +302,12 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Renata's Video Testimonial Card */}
           <div className="bg-quantum-card border border-quantum-border overflow-hidden rounded-3xl relative shadow-sm flex flex-col">
-            <div className="relative w-full rounded-xl overflow-hidden" style={{ aspectRatio: '16 / 9' }}>
+            <div 
+              className="relative w-full rounded-xl overflow-hidden bg-black" 
+              style={{ aspectRatio: '16 / 9' }}
+            >
               <iframe
-                src="https://www.youtube-nocookie.com/embed/-3HVHsyweQ8?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&showinfo=0"
+                src="https://www.youtube-nocookie.com/embed/-3HVHsyweQ8?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&showinfo=0&controls=1&fs=1"
                 title="Depoimento da Renata"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 className="absolute inset-0 w-full h-full border-0"
@@ -312,13 +315,13 @@ export default function LandingPage() {
               />
 
               {/* Máscara Topo — esconde título do canal */}
-              <div className="absolute top-0 left-0 right-0 h-12 z-10 pointer-events-none" />
+              <div className="absolute top-0 left-0 right-0 h-12 z-10 pointer-events-auto bg-transparent" />
 
               {/* Máscara Inferior Direita — esconde "Assista no YouTube" */}
-              <div className="absolute bottom-0 right-0 w-36 h-12 z-10 pointer-events-none" />
+              <div className="absolute bottom-0 right-0 w-36 h-12 z-10 pointer-events-auto bg-transparent" />
 
               {/* Máscara Inferior Esquerda — esconde compartilhar */}
-              <div className="absolute bottom-0 left-0 w-24 h-12 z-10 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-24 h-12 z-10 pointer-events-auto bg-transparent" />
             </div>
             <div className="p-6 flex flex-col flex-1">
               <h4 className="font-bold text-text-main text-base mb-1">Depoimento da Renata</h4>
