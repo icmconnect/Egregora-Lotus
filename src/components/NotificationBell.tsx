@@ -9,12 +9,33 @@ interface BroadcastMessage {
   message: string;
   createdAt: any;
   readBy?: string[];
+  priority?: 'alert' | 'important' | 'info';
+  type?: 'alert' | 'important' | 'info';
 }
 
 export function NotificationBell() {
   const [notifications, setNotifications] = useState<BroadcastMessage[]>([]);
   const [selectedNotif, setSelectedNotif] = useState<BroadcastMessage | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const user = auth.currentUser;
+
+  const getPriorityColor = (priority: string = 'info') => {
+    switch (priority) {
+      case 'alert': return 'bg-red-500';
+      case 'important': return 'bg-yellow-500';
+      case 'info': return 'bg-blue-500';
+      default: return 'bg-quantum-border';
+    }
+  };
+
+  const getPriorityLabel = (priority: string = 'info') => {
+    switch (priority) {
+      case 'alert': return 'ALERTA';
+      case 'important': return 'IMPORTANTE';
+      case 'info': return 'INFORMATIVO';
+      default: return '';
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -44,7 +65,7 @@ export function NotificationBell() {
   return (
     <div className="relative">
       <button
-        onClick={() => setSelectedNotif(null)} // Or open a drawer if needed, but per prompt we need the modal for details.
+        onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/10 cursor-pointer flex items-center justify-center"
         title="Central de Avisos"
       >
@@ -57,14 +78,22 @@ export function NotificationBell() {
         )}
       </button>
 
-      {/* List (simplified for this update) - placeholder for the list */}
-      <div className="absolute top-full right-0 mt-2 w-64 bg-quantum-card border border-quantum-border rounded-2xl shadow-xl overflow-hidden z-40">
-        {notifications.map(n => (
-          <button key={n.id} onClick={() => handleOpenNotif(n)} className="w-full text-left p-3 border-b border-quantum-border hover:bg-quantum-elevated text-xs">
-            {n.title} {!n.readBy?.includes(user?.uid || '') && <span className="text-red-500">•</span>}
-          </button>
-        ))}
-      </div>
+      {/* List */}
+      {isOpen && (
+        <div className="absolute top-full right-0 mt-2 w-72 bg-quantum-card border border-quantum-border rounded-2xl shadow-xl overflow-hidden z-40 max-h-96 overflow-y-auto">
+          {notifications.map(n => (
+            <button 
+              key={n.id} 
+              onClick={() => { handleOpenNotif(n); setIsOpen(false); }} 
+              className="w-full text-left p-4 border-b border-quantum-border hover:bg-quantum-elevated text-xs flex items-center gap-3"
+            >
+              <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${getPriorityColor(n.priority || n.type)}`} />
+              <span className="flex-1 text-text-main font-medium">{n.title}</span>
+              {!n.readBy?.includes(user?.uid || '') && <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />}
+            </button>
+          ))}
+        </div>
+      )}
 
       {selectedNotif && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
@@ -77,6 +106,14 @@ export function NotificationBell() {
                 className="w-8 h-8 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center hover:text-gold-amber">
                 <X className="w-4 h-4" />
               </button>
+            </div>
+
+            <div className="flex items-center gap-2 mb-3">
+              <span className={`w-3 h-3 rounded-full ${getPriorityColor(selectedNotif.priority || selectedNotif.type)}`} />
+              <span className="text-xs font-bold uppercase tracking-wide"
+                    style={{ color: getPriorityColor(selectedNotif.priority || selectedNotif.type).replace('bg-', 'var(--color-') }}>
+                {getPriorityLabel(selectedNotif.priority || selectedNotif.type)}
+              </span>
             </div>
 
             <p className="text-text-muted mb-6 whitespace-pre-line">{selectedNotif.message}</p>
