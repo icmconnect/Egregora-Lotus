@@ -313,7 +313,7 @@ export default function LandingPage() {
                 playsInline
                 preload="metadata"
                 poster="/capa-video.jpg"
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-contain"
               />
             </div>
             <div className="p-6 flex flex-col flex-1">

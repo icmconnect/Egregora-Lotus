@@ -110,7 +110,7 @@ export default function MeditationsSection() {
               style={{ aspectRatio: '1 / 1' }}
             >
               <img 
-                src={active.innerCover}
+                src={active.innerCover || active.cover}
                 alt={active.shortTitle}
                 className="w-full h-full object-cover object-center"
               />
