@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { db, auth } from '../lib/firebase';
 import { collection, onSnapshot, query, orderBy, limit, doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { Bell, X, Megaphone, Clock, Sparkles } from 'lucide-react';
@@ -98,7 +99,7 @@ export function NotificationBell() {
       </div>
 
       {/* MODAL DE DETALHE — fora do relative, centralizado na tela */}
-      {selectedNotif && (
+      {selectedNotif && createPortal(
         <div 
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
           onClick={() => setSelectedNotif(null)}
@@ -133,7 +134,8 @@ export function NotificationBell() {
               })}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

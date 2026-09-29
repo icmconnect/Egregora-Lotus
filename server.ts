@@ -956,8 +956,32 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    
+    // 1. Servir arquivos estáticos PRIMEIRO
+    app.use(express.static(distPath, {
+      // Não redirecionar arquivos existentes para index.html
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.xml')) {
+          res.setHeader('Content-Type', 'application/xml');
+        }
+        if (filePath.endsWith('.txt')) {
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        }
+      }
+    }));
+    
+    // 2. SPA fallback APENAS para rotas do app (não para arquivos estáticos)
+    app.get('*', (req, res, next) => {
+      const pathname = req.path;
+      
+      // Se tem extensão de arquivo (.xml, .txt, .html, .js, .css, .png, etc), 
+      // NÃO fazer fallback — deixa 404
+      if (/\.\w+$/.test(pathname)) {
+        return next();
+      }
+      
+      // Senão, serve o index.html (SPA)
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
