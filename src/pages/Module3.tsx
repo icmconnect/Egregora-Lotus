@@ -33,11 +33,9 @@ export default function Module3() {
     return match ? match[1] : '';
   };
 
-  const getThumbnailFromUrl = (url: string): string => {
-    const videoId = getYouTubeIdFromUrl(url);
-    return videoId 
-      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-      : '/capa-video.jpg';
+  const getThumbnailFromUrl = (video: any): string => {
+    // Usar a capa customizada baseada no ID do vídeo
+    return `/capa-aula-m3-${video.id}.jpg`;
   };
 
   const handleUnlockNext = async () => {
@@ -69,9 +67,15 @@ export default function Module3() {
             >
               <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
                 <img 
-                  src={getThumbnailFromUrl(video.url)} 
+                  src={getThumbnailFromUrl(video)} 
                   alt={video.title} 
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    if (!target.src.endsWith('/capa-video.jpg')) {
+                      target.src = '/capa-video.jpg';
+                    }
+                  }}
                 />
                 <div className="absolute inset-0 bg-black/35 group-hover:bg-black/20 flex items-center justify-center transition-colors">
                   <PlayCircle className="text-white w-7 h-7 group-hover:text-gold-amber transition-colors drop-shadow" />

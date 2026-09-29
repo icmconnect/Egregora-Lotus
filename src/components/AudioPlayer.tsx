@@ -29,7 +29,7 @@ export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
       iframeRef.current?.contentWindow?.postMessage(
         JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*'
       );
-    }, 1000);
+    }, 500);
     return () => {
       window.removeEventListener('message', handleMessage);
       clearInterval(t);
@@ -52,7 +52,7 @@ export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
   };
 
   return (
-    <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl px-4 py-3 border border-quantum-border">
+    <div className="flex items-center gap-3 bg-quantum-elevated rounded-xl px-4 py-2 border border-quantum-border">
       {/* iframe oculto */}
       <iframe
         ref={iframeRef}
@@ -64,12 +64,18 @@ export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
 
       <button 
         onClick={togglePlay}
-        className="w-12 h-12 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90"
+        className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0 hover:opacity-90"
       >
         {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
       </button>
 
       <div className="flex-1 flex flex-col gap-1">
+        <div className="w-full h-1 bg-quantum-bg rounded-full overflow-hidden">
+          <div 
+            className="h-full bg-gold-amber rounded-full transition-all"
+            style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+          />
+        </div>
         <span className="text-xs text-text-muted font-mono tabular-nums">
           {formatTime(currentTime)} / {formatTime(duration)}
         </span>

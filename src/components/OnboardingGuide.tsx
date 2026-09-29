@@ -158,10 +158,10 @@ export default function OnboardingGuide() {
               { title: 'Mapeamento de Identidade', subtitle: 'DR. JOE DISPENZA ENGINE', desc: 'Leitura do Velho Eu (Persona A) e da nova versão (Persona B).' },
               { title: 'Meditações Guiadas & Rituais', subtitle: 'CAMPO ELETROMAGNÉTICO', desc: 'Áudios para alinhamento e regulação do sistema nervoso.' },
             ].map((card, idx) => (
-              <div key={idx} className="p-3 bg-quantum-card border border-quantum-border rounded-xl">
-                <p className="text-[10px] font-bold text-gold-amber mb-0.5">{card.subtitle}</p>
-                <h4 className="text-sm sm:text-base font-bold text-text-main mb-1">{card.title}</h4>
-                <p className="text-[11px] text-text-muted leading-relaxed">{card.desc}</p>
+              <div key={idx} className="p-2 bg-quantum-card border border-quantum-border rounded-xl">
+                <p className="text-[9px] font-bold text-gold-amber mb-0.5">{card.subtitle}</p>
+                <h4 className="text-xs sm:text-sm font-bold text-text-main mb-1">{card.title}</h4>
+                <p className="text-[10px] text-text-muted leading-relaxed">{card.desc}</p>
               </div>
             ))}
             <div className="sm:col-span-2 p-3 bg-quantum-bg border border-quantum-border rounded-xl">

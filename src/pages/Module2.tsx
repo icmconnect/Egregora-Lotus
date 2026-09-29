@@ -47,11 +47,9 @@ export default function Module2() {
     return match ? match[1] : '';
   };
 
-  const getThumbnailFromUrl = (url: string): string => {
-    const videoId = getYouTubeIdFromUrl(url);
-    return videoId 
-      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-      : '/capa-video.jpg';
+  const getThumbnailFromUrl = (video: any): string => {
+    // Usar a capa customizada baseada no ID do vídeo
+    return `/capa-aula-m2-${video.id}.jpg`;
   };
 
   const moduleVideos = [
@@ -102,7 +100,7 @@ export default function Module2() {
             >
               <div className="relative w-20 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
                 <img 
-                  src={getThumbnailFromUrl(video.url)} 
+                  src={getThumbnailFromUrl(video)} 
                   alt={video.title} 
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   onError={(e) => {

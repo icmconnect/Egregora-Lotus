@@ -25,16 +25,16 @@ export default function Module1() {
     return match ? `https://www.youtube.com/embed/${match[1]}` : url;
   };
 
-  const getYouTubeIdFromUrl = (url: string): string => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/watch\?v=)([^&?/]+)/);
-    return match ? match[1] : '';
-  };
-
-  const getThumbnailFromUrl = (url: string): string => {
-    const videoId = getYouTubeIdFromUrl(url);
-    return videoId 
-      ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-      : '/capa-video.jpg';
+  const getThumbnailFromUrl = (video: any): string => {
+    // Usar a capa customizada baseada no ID do vídeo
+    if (video.id === 1) return '/capa-aula-1.jpg';
+    if (video.id === 2) return '/capa-aula-2.jpg';
+    if (video.id === 3) return '/capa-aula-3.jpg';
+    if (video.id === 4) return '/capa-aula-4.jpg';
+    if (video.id === 5) return '/capa-aula-5.jpg';
+    if (video.id === 6) return '/capa-aula-6.jpg';
+    // Fallback
+    return '/capa-video.jpg';
   };
 
   const moduleVideos = [
@@ -94,7 +94,7 @@ export default function Module1() {
           >
             <div className="relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden flex-shrink-0 bg-overlay-soft border border-quantum-border">
               <img 
-                src={getThumbnailFromUrl(video.url)} 
+                src={getThumbnailFromUrl(video)} 
                 alt={video.title} 
                 className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => {
