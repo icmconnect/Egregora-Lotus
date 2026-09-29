@@ -10,19 +10,18 @@ export interface MeditationItem {
   filename: string;
   youtubeId: string;
   duration: string;
-  defaultCover: string;
-  innerCover?: string;
+  cover: string;
 }
 
 export const MEDITATIONS: MeditationItem[] = [
-  { id: '1', number: '01', shortTitle: 'Limpeza e Alinhamento dos Chakras', filename: 'capa-med-1.jpg', youtubeId: 'cgNLeOVvmC4', duration: '15 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '2', number: '02', shortTitle: 'Desprogramação Celular', filename: 'capa-med-2.jpg', youtubeId: 'UaZ19LCeNt8', duration: '20 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '3', number: '03', shortTitle: 'Conexão com o Campo de Possibilidades', filename: 'capa-med-3.jpg', youtubeId: 'l2mQLo6L3bQ', duration: '18 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
-  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg', innerCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689978/gland-med.jpg' },
-  { id: '8', number: '08', shortTitle: 'Criança Interior', filename: 'capa-med-8.jpg', youtubeId: 'Yv6iw7xL48Y', duration: '14 min', defaultCover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg', innerCover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689979/crianca-med.jpg' },
+  { id: '1', number: '01', shortTitle: 'Limpeza e Alinhamento dos Chakras', filename: 'capa-med-1.jpg', youtubeId: 'cgNLeOVvmC4', duration: '15 min', cover: 'https://i.ibb.co/CKbxc1Mx/A-minimalist-line-art-illustration-of-seven-aligned-chakra-p.jpg' },
+  { id: '2', number: '02', shortTitle: 'Desprogramação Celular', filename: 'capa-med-2.jpg', youtubeId: 'UaZ19LCeNt8', duration: '20 min', cover: 'https://i.ibb.co/My4g11np/A-minimalist-line-art-illustration-of-a-DNA-double-helix-wit-1.jpg' },
+  { id: '3', number: '03', shortTitle: 'Conexão com o Campo de Possibilidades', filename: 'capa-med-3.jpg', youtubeId: 'l2mQLo6L3bQ', duration: '18 min', cover: 'https://i.ibb.co/bR5j3gv8/A-minimalist-line-art-illustration-of-infinite-parallel-univ.jpg' },
+  { id: '4', number: '04', shortTitle: 'Bênção dos Centros de Energia', filename: 'capa-med-5.jpg', youtubeId: 'KKEBg-LN3Fk', duration: '20 min', cover: 'https://i.ibb.co/nvtqgCC/A-minimalist-line-art-illustration-of-a-human-body-silhouett.jpg' },
+  { id: '5', number: '05', shortTitle: 'Recondicionando o Corpo à Nova Mente', filename: 'capa-med-4.jpg', youtubeId: 'eqx6I7rzyFQ', duration: '18 min', cover: 'https://i.ibb.co/y98L3z7/A-minimalist-line-art-illustration-of-a-meditating-figure-wi.jpg' },
+  { id: '6', number: '06', shortTitle: 'Acessando o Quantum', filename: 'capa-med-6.jpg', youtubeId: 'H3LDdFL05cM', duration: '20 min', cover: 'https://i.ibb.co/7Npy43fj/A-minimalist-line-art-illustration-of-a-portal-opening-in-co.jpg' },
+  { id: '7', number: '07', shortTitle: 'Ativação da Glândula Pineal (Meditação Longa)', filename: 'capa-med-7.jpg', youtubeId: 'cgNLeOVvmC4', duration: '60 min', cover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689978/gland-med.jpg' },
+  { id: '8', number: '08', shortTitle: 'Criança Interior', filename: 'capa-med-8.jpg', youtubeId: 'Yv6iw7xL48Y', duration: '14 min', cover: 'https://res.cloudinary.com/omdvcma9/image/upload/v1790689979/crianca-med.jpg' },
 ];
 
 export default function MeditationsSection() {
@@ -54,9 +53,9 @@ export default function MeditationsSection() {
                 <span>{med.duration}</span>
               </div>
 
-              {(customCovers[med.filename] || med.defaultCover) ? (
+              {(customCovers[med.filename] || med.cover) ? (
                 <img 
-                  src={customCovers[med.filename] || med.defaultCover} 
+                  src={customCovers[med.filename] || med.cover} 
                   alt={med.shortTitle} 
                   className="w-full h-full object-cover" 
                   onError={(e) => {
@@ -105,7 +104,7 @@ export default function MeditationsSection() {
             {/* Capa da Meditação */}
             <div className="flex justify-center mb-2">
               <img 
-                src={active.innerCover || active.defaultCover}
+                src={active.cover}
                 alt={active.shortTitle}
                 className="w-[70%] aspect-square object-cover rounded-xl"
               />
