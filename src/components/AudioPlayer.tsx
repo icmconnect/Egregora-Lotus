@@ -88,21 +88,21 @@ export default function AudioPlayer({ youtubeId }: AudioPlayerProps) {
   };
 
   return (
-    <div className="flex items-center gap-2 bg-quantum-elevated rounded-xl px-3 py-2 border border-quantum-border">
+    <div className="flex items-center gap-2 bg-quantum-elevated rounded-xl px-2 py-1.5 border border-quantum-border">
       <div ref={ytDivRef} className="hidden" />
 
       <button onClick={togglePlay}
-        className="w-10 h-10 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0">
-        {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+        className="w-8 h-8 rounded-full bg-gold-amber text-quantum-bg flex items-center justify-center shrink-0">
+        {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
       </button>
 
       <div onClick={handleSeek}
-        className="flex-1 h-1.5 bg-quantum-bg rounded-full cursor-pointer relative group">
+        className="flex-1 h-1 bg-quantum-bg rounded-full cursor-pointer relative group">
         <div className="h-full bg-gold-amber rounded-full"
           style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }} />
       </div>
 
-      <span className="text-xs text-text-muted font-mono shrink-0 tabular-nums">
+      <span className="text-[10px] text-text-muted font-mono shrink-0 tabular-nums">
         {formatTime(currentTime)} / {formatTime(duration)}
       </span>
     </div>
