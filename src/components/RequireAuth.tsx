@@ -7,28 +7,17 @@ export const RequireAuth = ({ children }: { children: React.ReactNode }) => {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setTimedOut(true), 5000);
+    const t = setTimeout(() => setTimedOut(true), 8000);
     return () => clearTimeout(t);
   }, []);
 
-  // Se ainda está carregando e não deu timeout, exibe loading
-  if (loading && !timedOut) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-quantum-bg">
-        <div className="text-text-main animate-pulse">Sintonizando campo quântico...</div>
-      </div>
-    );
+  // Se tem usuário e o status é ativo → libera
+  if (user && accessStatus === 'active') {
+    return <>{children}</>;
   }
-  
-  // Se passou o tempo limite e não há usuário, vai pro login
-  if (!user && timedOut) return <Navigate to="/login" replace />;
-  
-  // Só redireciona se o status foi confirmado como bloqueado (não é erro de rede)
-  if (user && accessStatus === 'blocked' && !loading) {
-    // Dar 3s de tolerância antes de redirecionar
-    const t = setTimeout(() => {
-      window.location.href = '/login';
-    }, 3000);
+
+  // Se tem usuário e o status está loading e NÃO passou do timeout → espera
+  if (user && accessStatus === 'loading' && !timedOut) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-quantum-bg">
         <div className="text-text-main animate-pulse">Verificando acesso...</div>
@@ -36,13 +25,25 @@ export const RequireAuth = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  // Se temos usuário mas o status explicitamente expirado
-  if (user && accessStatus === 'expired') {
+  // Se passou do timeout e ainda está loading, assume que o usuário está OK
+  // (evita travar)
+  if (user && accessStatus === 'loading' && timedOut) {
+    console.warn('[RequireAuth] Timeout atingido, liberando acesso assumido');
+    return <>{children}</>;
+  }
+
+  // Se bloqueado ou expirado → login
+  if (user && (accessStatus === 'blocked' || accessStatus === 'expired')) {
     return <Navigate to="/login" replace />;
   }
 
-  // Se não há usuário e já acabou o loading
+  // Sem usuário → login
   if (!user && !loading) return <Navigate to="/login" replace />;
-  
-  return <>{children}</>;
+
+  // Fallback
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-quantum-bg">
+      <div className="text-text-main animate-pulse">Sintonizando campo...</div>
+    </div>
+  );
 };

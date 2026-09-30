@@ -222,6 +222,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         setAccessStatus(statusFinal);
+        
+        // APÓS definir accessStatus
+        console.log('[DEBUG FINAL] accessStatus:', statusFinal);
+        console.log('[DEBUG FINAL] loading:', false);
+        console.log('[DEBUG FINAL] status_assinatura:', userData?.status_assinatura);
+        console.log('[DEBUG FINAL] expiresAt:', userData?.expiresAt);
+
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           email,
           status: statusFinal,
@@ -231,6 +238,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         console.error('[Auth] Erro (não retry):', err);
       } finally {
         setLoading(false);
+        console.log('[DEBUG] loading setado para false');
       }
     });
 
