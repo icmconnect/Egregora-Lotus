@@ -7,7 +7,7 @@ export const RequireAuth = ({ children }: { children: React.ReactNode }) => {
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setTimedOut(true), 10000);
+    const t = setTimeout(() => setTimedOut(true), 5000);
     return () => clearTimeout(t);
   }, []);
 

@@ -77,13 +77,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loading, setLoading] = useState(true);
   const [accessStatus, setAccessStatus] = useState<AccessStatus>('loading');
   const [isMasterAdmin, setIsMasterAdmin] = useState(false);
-  const [authRetry, setAuthRetry] = useState(0);
-
-  useEffect(() => {
-    const handler = () => setAuthRetry(prev => prev + 1);
-    window.addEventListener('retry-auth', handler);
-    return () => window.removeEventListener('retry-auth', handler);
-  }, []);
 
   const [impersonatedUser, setImpersonatedUser] = useState<UserProfileData | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
@@ -101,21 +94,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Authentication and Access Checking
   useEffect(() => {
+    const t0 = performance.now();
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log('[Auth Debug]', firebaseUser ? `LOGADO: ${firebaseUser.email}` : 'DESLOGADO');
+      console.log('[Timing] onAuthStateChanged disparou:', performance.now() - t0, 'ms');
       try {
         if (!firebaseUser) {
           setUser(null);
           setIsMasterAdmin(false);
           setAccessStatus('no-user');
+          setLoading(false);
           return;
         }
         
+        console.log('[Timing] User logado:', firebaseUser.email, performance.now() - t0, 'ms');
         setUser(firebaseUser);
         const email = firebaseUser.email?.toLowerCase().trim();
         if (!email) {
           setAccessStatus('blocked');
+          setLoading(false);
           return;
+        }
+
+        // Cache local de accessStatus
+        const CACHE_KEY = 'lotus_access_cache';
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            const parsed = JSON.parse(cached);
+            if (parsed.email === email && parsed.expiresAt > Date.now()) {
+              console.log('[Cache] Usando cache local');
+              setAccessStatus(parsed.status);
+              setLoading(false);
+            }
+          } catch {}
         }
         
         // Admin bypass
@@ -126,6 +137,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (adminEmails.includes(email)) {
           setIsMasterAdmin(true);
           setAccessStatus('active');
+          setLoading(false);
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            email,
+            status: 'active',
+            expiresAt: Date.now() + 1000 * 60 * 30,
+          }));
           return;
         }
         
@@ -135,33 +152,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (tokenResult.claims.admin === true) {
             setIsMasterAdmin(true);
             setAccessStatus('active');
+            setLoading(false);
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+              email,
+              status: 'active',
+              expiresAt: Date.now() + 1000 * 60 * 30,
+            }));
             return;
           }
         } catch {
           // ignore claims failure
         }
 
-        // 1. Ler o documento pelo UID (respeita as regras do Firestore)
-        await new Promise(resolve => setTimeout(resolve, 500)); // aguarda propagação do token
+        // Antes da leitura do Firestore
+        console.log('[Timing] Iniciando leitura Firestore:', performance.now() - t0, 'ms');
 
         let userData: any = null;
         let lastError: any = null;
 
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          try {
-            const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
-            console.log('[Access] UID:', firebaseUser.uid);
-            console.log('[Access] Doc existe?', userDocSnap.exists());
-            console.log('[Access] Dados:', userDocSnap.data());
-            if (userDocSnap.exists()) {
-              userData = userDocSnap.data();
-              break;
-            }
-          } catch (err) {
-            lastError = err;
-            console.warn(`[Access] Tentativa ${attempt} falhou:`, err);
-            await new Promise(resolve => setTimeout(resolve, 800 * attempt)); // backoff
+        try {
+          const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
+          console.log('[Timing] Firestore respondeu:', performance.now() - t0, 'ms');
+          console.log('[Timing] Doc existe?', userDocSnap.exists());
+          if (userDocSnap.exists()) {
+            userData = userDocSnap.data();
           }
+        } catch (err) {
+          lastError = err;
+          console.warn(`[Access] Falha ao ler user doc:`, err);
         }
 
         if (!userData && !lastError) {
@@ -179,11 +197,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (!userData) {
           console.warn('[Access] Usuário não encontrado no Firestore');
           setAccessStatus('blocked');
+          setLoading(false);
           return;
         }
 
         const status_assinatura = (userData?.status_assinatura || '').toLowerCase();
         const expiresAt = userData?.expiresAt;
+
+        let statusFinal: AccessStatus = 'blocked';
 
         // Checar expiração
         if (expiresAt) {
@@ -192,29 +213,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : expiresAt.toDate?.() || new Date(expiresAt);
 
           if (expiryDate < new Date()) {
-            setAccessStatus('expired');
-            return;
+            statusFinal = 'expired';
+          } else if (status_assinatura === 'ativo') {
+            statusFinal = 'active';
           }
+        } else if (status_assinatura === 'ativo') {
+          statusFinal = 'active';
         }
 
-        // Checar status RÍGIDO: APENAS "ativo"
-        if (status_assinatura === 'ativo') {
-          setAccessStatus('active');
-        } else {
-          setAccessStatus('blocked');
-        }
+        setAccessStatus(statusFinal);
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          email,
+          status: statusFinal,
+          expiresAt: Date.now() + 1000 * 60 * 30, // 30 min de cache
+        }));
       } catch (err) {
-        console.error('[Auth] Erro ao verificar acesso (não bloqueia):', err);
-        setTimeout(() => {
-          window.dispatchEvent(new Event('retry-auth'));
-        }, 2000);
+        console.error('[Auth] Erro (não retry):', err);
       } finally {
         setLoading(false);
       }
     });
 
     return () => unsubscribeAuth();
-  }, [authRetry]);
+  }, []);
 
   // Determine effective UID to fetch data from
   const activeUid = impersonatedUser ? impersonatedUser.uid : user?.uid;
