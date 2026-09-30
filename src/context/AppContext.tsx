@@ -176,6 +176,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         try {
           const userDocSnap = await getDocFromServer(doc(db, 'users', firebaseUser.uid));
+          console.log('[DEBUG RAW] JSON:', JSON.stringify(userDocSnap.data(), null, 2));
+          console.log('[DEBUG DOC] path lido:', userDocSnap.ref.path);
+          console.log('[DEBUG DOC] id:', userDocSnap.id);
+          console.log('[DEBUG DOC] db do doc:', (userDocSnap.ref.firestore as any)._databaseId?.database || '(default)');
           console.log('[Timing] Firestore respondeu:', performance.now() - t0, 'ms');
           
           console.log('[DEBUG RAW] exists:', userDocSnap.exists());

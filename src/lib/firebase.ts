@@ -40,6 +40,10 @@ export const db = config.firestoreDatabaseId
   ? initializeFirestore(app, { localCache: memoryLocalCache() }, config.firestoreDatabaseId)
   : initializeFirestore(app, { localCache: memoryLocalCache() });
 
+console.log('[DEBUG DB] databaseId usado:', (db as any)._databaseId?.database || '(default)');
+console.log('[DEBUG DB] config.firestoreDatabaseId:', config.firestoreDatabaseId);
+console.log('[DEBUG DB] app name:', db.app.name);
+
 const provider = new GoogleAuthProvider();
 
 export const loginWithGoogle = async () => {
