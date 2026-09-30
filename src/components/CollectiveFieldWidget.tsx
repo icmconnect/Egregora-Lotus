@@ -22,43 +22,46 @@ interface Props {
 export default function CollectiveFieldWidget({ embedded = false }: Props) {
   const { user, state } = useAppContext();
   const [totalActiveCount, setTotalActiveCount] = useState<number>(0);
-  const [onlineNowCount, setOnlineNowCount] = useState<number>(12);
+  const [onlineNowCount, setOnlineNowCount] = useState<number>(0);
   const [isSyncMeditationOpen, setIsSyncMeditationOpen] = useState(false);
-  const [sessionSeconds, setSessionSeconds] = useState(600); // 10 minutes
+  const [sessionSeconds, setSessionSeconds] = useState(600);
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [hasCompletedSession, setHasCompletedSession] = useState(false);
 
   // Fetch real counts from Firestore
   useEffect(() => {
     if (!db) return;
-    
-    // Sync active count from cached stats
-    const unsub = onSnapshot(doc(db, 'app_config', 'stats'), (snap) => {
-      const data = snap.data();
-      if (data?.almasAtivas) setTotalActiveCount(data.almasAtivas);
-    });
 
-    const fetchOnline = async () => {
+    const fetchCounts = async () => {
+      // 1. Contar TOTAL DE ALMAS (todos com status_assinatura = ativo)
+      try {
+        const qActive = query(
+          collection(db, 'users'),
+          where('status_assinatura', '==', 'ativo')
+        );
+        const snapActive = await getCountFromServer(qActive);
+        setTotalActiveCount(snapActive.data().count);
+      } catch (e) {
+        console.warn("Error fetching total active count:", e);
+      }
+
+      // 2. Contar ONLINE AGORA (lastSeen nos últimos 5 min)
       try {
         const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
         const qOnline = query(
           collection(db, 'users'),
-          where('status_assinatura', '==', 'ativo'),
           where('lastSeen', '>', fiveMinAgo)
         );
         const snapOnline = await getCountFromServer(qOnline);
-        setOnlineNowCount(Math.max(snapOnline.data().count, 1));
+        setOnlineNowCount(snapOnline.data().count);
       } catch (e) {
-        console.warn("Error fetching online counts:", e);
+        console.warn("Error fetching online count:", e);
       }
     };
 
-    fetchOnline();
-    const interval = setInterval(fetchOnline, 60000); // every 1 min
-    return () => {
-      unsub();
-      clearInterval(interval);
-    };
+    fetchCounts();
+    const interval = setInterval(fetchCounts, 60000); // every 1 min
+    return () => clearInterval(interval);
   }, []);
 
   // Session timer countdown
@@ -95,10 +98,8 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
 
   return (
     <div className="bg-quantum-card border border-quantum-border rounded-3xl p-5 space-y-4 relative overflow-hidden shadow-2xl">
-      {/* Background Animated Particle Pulse */}
       <div className="absolute top-1/2 -right-12 -translate-y-1/2 w-48 h-48 bg-gold-amber/10 rounded-full blur-3xl pointer-events-none animate-pulse" />
 
-      {/* Header & Counter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-gold-amber/10 border border-gold-amber/30 flex items-center justify-center relative">
@@ -118,7 +119,6 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
           </div>
         </div>
 
-        {/* Action Button */}
         <button
           onClick={startCollectiveMeditation}
           className="px-5 py-2.5 bg-gold-amber hover:opacity-90 text-quantum-bg font-bold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-gold-amber/20 transition-all cursor-pointer transform active:scale-95"
@@ -128,7 +128,6 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
         </button>
       </div>
 
-      {/* Stats Counter Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-quantum-border relative z-10">
         <div className="bg-quantum-elevated/70 border border-quantum-border rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[90px]">
           <span className="text-[10px] uppercase tracking-wider text-text-muted font-semibold mb-0.5">Almas na Egrégora</span>
@@ -166,7 +165,6 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
         </div>
       </div>
 
-      {/* Synchronized Meditation Modal */}
       {isSyncMeditationOpen && (
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-quantum-card border border-quantum-border rounded-3xl p-6 md:p-8 max-w-md w-full space-y-6 text-center relative shadow-2xl animate-in zoom-in-95">
@@ -177,7 +175,6 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
               <X className="w-6 h-6" />
             </button>
 
-            {/* Pulsing Egrégora Orb */}
             <div className="relative flex items-center justify-center my-4">
               <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-500 to-amber-400 animate-pulse flex items-center justify-center shadow-2xl shadow-cyan-500/50">
                 <Sparkles className="w-12 h-12 text-white animate-spin" style={{ animationDuration: '8s' }} />
