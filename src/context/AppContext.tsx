@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, CheckIn, Persona, TimelineEvent, UserProfileData, UserPlan, TeamMember, EchoTest, EchoTestLog, OracleMessage, LifeWheelData } from '../types';
 import { auth, db, logout } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, query, where, getDocs, getDoc, doc, setDoc, onSnapshot, updateDoc, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDocFromServer, doc, setDoc, onSnapshot, updateDoc, limit } from 'firebase/firestore';
 
 export type AccessStatus = 'loading' | 'active' | 'blocked' | 'expired' | 'no-user';
 
@@ -175,7 +175,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         let lastError: any = null;
 
         try {
-          const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
+          const userDocSnap = await getDocFromServer(doc(db, 'users', firebaseUser.uid));
           console.log('[Timing] Firestore respondeu:', performance.now() - t0, 'ms');
           
           console.log('[DEBUG RAW] exists:', userDocSnap.exists());
@@ -202,7 +202,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             console.error('[AppContext] Erro ao criar usuário:', err);
           }
           // Re-lê
-          const retry = await getDoc(userRef);
+          const retry = await getDocFromServer(userRef);
           if (retry.exists()) userData = retry.data();
         } else if (userData) {
           // Documento existe, atualiza APENAS lastLoginAt e lastSeen

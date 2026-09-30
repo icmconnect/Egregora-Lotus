@@ -11,9 +11,10 @@ import {
   updateProfile
 } from 'firebase/auth';
 import { 
-  getFirestore, 
+  initializeFirestore,
+  memoryLocalCache,
   doc, 
-  getDoc, 
+  getDocFromServer, 
   setDoc, 
   updateDoc, 
   serverTimestamp 
@@ -36,8 +37,8 @@ setPersistence(auth, browserLocalPersistence)
   .then(() => console.log('[Auth] Persistência local ativa'))
   .catch(err => console.error('[Auth] Erro na persistência:', err));
 export const db = config.firestoreDatabaseId 
-  ? getFirestore(app, config.firestoreDatabaseId) 
-  : getFirestore(app);
+  ? initializeFirestore(app, { localCache: memoryLocalCache() }, config.firestoreDatabaseId)
+  : initializeFirestore(app, { localCache: memoryLocalCache() });
 
 const provider = new GoogleAuthProvider();
 
@@ -47,7 +48,7 @@ export const loginWithGoogle = async () => {
     const user = result.user;
     // Save/update user in users collection
     const userRef = doc(db, 'users', user.uid);
-    const userSnap = await getDoc(userRef);
+    const userSnap = await getDocFromServer(userRef);
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
@@ -108,7 +109,7 @@ export const loginWithEmail = async (email: string, password: string) => {
     const result = await signInWithEmailAndPassword(auth, cleanEmail, password);
     const user = result.user;
     const userRef = doc(db, 'users', user.uid);
-    const userSnap = await getDoc(userRef);
+    const userSnap = await getDocFromServer(userRef);
 
     if (!userSnap.exists()) {
       await setDoc(userRef, {
