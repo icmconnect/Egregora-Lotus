@@ -29,24 +29,6 @@ export default defineConfig({
           }
         ]
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        // 🚨 A CORREÇÃO ESTÁ AQUI: Dizer ao Service Worker para NUNCA cachear o Firebase
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*/i,
-            handler: 'NetworkOnly', // Sempre busca do servidor, nunca do cache
-          },
-          {
-            urlPattern: /^https:\/\/identitytoolkit\.googleapis\.com\/.*/i,
-            handler: 'NetworkOnly', // Sempre busca do servidor, nunca do cache
-          },
-          {
-            urlPattern: /^https:\/\/securetoken\.googleapis\.com\/.*/i,
-            handler: 'NetworkOnly',
-          }
-        ],
-      },
     }),
   ],
   resolve: {
