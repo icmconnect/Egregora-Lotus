@@ -54,7 +54,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// Forçar atualização do Service Worker
+// Unregister all existing Service Workers to prevent stale registrations
 navigator.serviceWorker?.getRegistrations().then(registrations => {
-  registrations.forEach(reg => reg.update());
+  registrations.forEach(reg => reg.unregister());
 });
