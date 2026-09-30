@@ -190,14 +190,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (!userData && !lastError) {
           // Documento realmente não existe — tenta criar (auto-registro)
-          await setDoc(doc(db, 'users', firebaseUser.uid), {
-            email: email,
-            displayName: firebaseUser.displayName || 'Aluno Egrégora Lotus',
-            createdAt: new Date().toISOString(),
-          });
+          const userRef = doc(db, 'users', firebaseUser.uid);
+          try {
+            await setDoc(userRef, {
+              email: email,
+              displayName: firebaseUser.displayName || 'Aluno Egrégora Lotus',
+              createdAt: new Date().toISOString(),
+            });
+            console.log('[AppContext] Usuário criado');
+          } catch (err) {
+            console.error('[AppContext] Erro ao criar usuário:', err);
+          }
           // Re-lê
-          const retry = await getDoc(doc(db, 'users', firebaseUser.uid));
+          const retry = await getDoc(userRef);
           if (retry.exists()) userData = retry.data();
+        } else if (userData) {
+          // Documento existe, atualiza APENAS lastLoginAt e lastSeen
+          const userRef = doc(db, 'users', firebaseUser.uid);
+          const updateData: any = {
+            lastLoginAt: new Date().toISOString(),
+            lastSeen: new Date().toISOString(),
+          };
+
+          if (firebaseUser.email) updateData.email = firebaseUser.email;
+          if (firebaseUser.displayName) updateData.displayName = firebaseUser.displayName;
+
+          try {
+            await updateDoc(userRef, updateData);
+            console.log('[AppContext] lastLoginAt/lastSeen atualizado');
+          } catch (err) {
+            console.error('[AppContext] Erro ao atualizar lastLoginAt:', err);
+          }
         }
 
         if (!userData) {
