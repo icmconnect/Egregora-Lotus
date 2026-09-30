@@ -29,6 +29,9 @@ export default defineConfig({
           }
         ]
       },
+      workbox: {
+        maximumFileSizeToCacheInBytes: 5242880
+      }
     }),
   ],
   resolve: {
