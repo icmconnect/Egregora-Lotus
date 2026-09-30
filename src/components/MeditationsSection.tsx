@@ -68,7 +68,7 @@ export default function MeditationsSection() {
                   }}
                 />
               ) : null}
-              <div className={`w-full h-full flex items-center justify-center ${(customCovers[med.filename] || med.defaultCover) ? 'hidden' : ''}`}>
+              <div className={`w-full h-full flex items-center justify-center ${(customCovers[med.filename] || med.cover) ? 'hidden' : ''}`}>
                 <Headphones className="w-16 h-16 text-gold-amber/30" />
               </div>
 
