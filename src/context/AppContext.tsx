@@ -173,10 +173,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         try {
           const userDocSnap = await getDoc(doc(db, 'users', firebaseUser.uid));
           console.log('[Timing] Firestore respondeu:', performance.now() - t0, 'ms');
-          console.log('[Timing] Doc existe?', userDocSnap.exists());
-          if (userDocSnap.exists()) {
-            userData = userDocSnap.data();
-          }
+          
+          console.log('[DEBUG RAW] exists:', userDocSnap.exists());
+          console.log('[DEBUG RAW] raw data:', userDocSnap.data());
+          userData = userDocSnap.data();
+          console.log('[DEBUG RAW] userData:', userData);
+          console.log('[DEBUG RAW] status_assinatura:', userData?.status_assinatura);
         } catch (err) {
           lastError = err;
           console.warn(`[Access] Falha ao ler user doc:`, err);
