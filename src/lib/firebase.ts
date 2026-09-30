@@ -10,7 +10,14 @@ import {
   createUserWithEmailAndPassword,
   updateProfile
 } from 'firebase/auth';
-import { getFirestore, doc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { 
+  getFirestore, 
+  doc, 
+  getDoc, 
+  setDoc, 
+  updateDoc, 
+  serverTimestamp 
+} from 'firebase/firestore';
 import config from '../../firebase-applet-config.json';
 
 const firebaseConfig = {
@@ -39,9 +46,21 @@ export const loginWithGoogle = async () => {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
     // Save/update user in users collection
-    await updateDoc(doc(db, 'users', user.uid), {
-      lastLoginAt: serverTimestamp()
-    });
+    const userRef = doc(db, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        email: user.email,
+        displayName: user.displayName,
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        lastLoginAt: serverTimestamp(),
+      });
+    }
     return user;
   } catch (error) {
     console.error("Error logging in", error);
@@ -88,9 +107,21 @@ export const loginWithEmail = async (email: string, password: string) => {
   try {
     const result = await signInWithEmailAndPassword(auth, cleanEmail, password);
     const user = result.user;
-    await updateDoc(doc(db, 'users', user.uid), {
-      lastLoginAt: serverTimestamp()
-    });
+    const userRef = doc(db, 'users', user.uid);
+    const userSnap = await getDoc(userRef);
+
+    if (!userSnap.exists()) {
+      await setDoc(userRef, {
+        email: user.email || cleanEmail,
+        displayName: user.displayName || cleanEmail.split('@')[0],
+        createdAt: serverTimestamp(),
+        lastLoginAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(userRef, {
+        lastLoginAt: serverTimestamp(),
+      });
+    }
     return user;
   } catch (error: any) {
     console.error("Erro ao fazer login com e-mail via Firebase Auth:", error);
