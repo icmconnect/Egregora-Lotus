@@ -21,7 +21,7 @@ interface Props {
 
 export default function CollectiveFieldWidget({ embedded = false }: Props) {
   const { user, state } = useAppContext();
-  const [totalActiveCount, setTotalActiveCount] = useState<number>(91);
+  const [totalActiveCount, setTotalActiveCount] = useState<number>(0);
   const [onlineNowCount, setOnlineNowCount] = useState<number>(12);
   const [isSyncMeditationOpen, setIsSyncMeditationOpen] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(600); // 10 minutes
@@ -31,13 +31,15 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
   // Fetch real counts from Firestore
   useEffect(() => {
     if (!db) return;
+    
+    // Sync active count from cached stats
+    const unsub = onSnapshot(doc(db, 'app_config', 'stats'), (snap) => {
+      const data = snap.data();
+      if (data?.almasAtivas) setTotalActiveCount(data.almasAtivas);
+    });
 
-    const fetchCounts = async () => {
+    const fetchOnline = async () => {
       try {
-        const qTotal = query(collection(db, 'users'), where('status_assinatura', '==', 'ativo'));
-        const snapTotal = await getCountFromServer(qTotal);
-        setTotalActiveCount(Math.max(snapTotal.data().count, 10));
-
         const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
         const qOnline = query(
           collection(db, 'users'),
@@ -47,13 +49,16 @@ export default function CollectiveFieldWidget({ embedded = false }: Props) {
         const snapOnline = await getCountFromServer(qOnline);
         setOnlineNowCount(Math.max(snapOnline.data().count, 1));
       } catch (e) {
-        console.warn("Error fetching field counts:", e);
+        console.warn("Error fetching online counts:", e);
       }
     };
 
-    fetchCounts();
-    const interval = setInterval(fetchCounts, 60000); // every 1 min
-    return () => clearInterval(interval);
+    fetchOnline();
+    const interval = setInterval(fetchOnline, 60000); // every 1 min
+    return () => {
+      unsub();
+      clearInterval(interval);
+    };
   }, []);
 
   // Session timer countdown

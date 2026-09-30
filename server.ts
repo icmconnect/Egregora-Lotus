@@ -844,6 +844,101 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         // 2. Salvar no Firestore USANDO O UID COMO ID DO DOCUMENTO
         await adminDb.collection('users').doc(userUid).set(subscriptionData, { merge: true });
         console.log('[Eduzz] ✅ Firestore atualizado para UID:', userUid);
+
+        // SYNC STATS
+        try {
+          const countSnap = await adminDb.collection('users')
+            .where('status_assinatura', '==', 'ativo')
+            .count()
+            .get();
+
+          await adminDb.collection('app_config').doc('stats').set({
+            almasAtivas: countSnap.data().count,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          await adminDb.collection('app_config').doc('stats').update({
+            ultimosMembros: admin.firestore.FieldValue.arrayUnion({
+              nome: data?.customer?.name || data?.buyer?.name || 'Membro',
+              email: cleanEmail,
+              data: new Date().toISOString()
+            })
+          });
+        } catch (statsErr) {
+          console.error('[Eduzz] ⚠️ Erro ao atualizar stats:', statsErr);
+        }
+
+        // NOTIFY ADMINS
+        const ADMIN_EMAILS_NOTIF = [
+          'gustavomacedo.consultor@gmail.com',
+          'nataliacontilo@gmail.com',
+        ];
+        const studentName = data?.customer?.name || data?.buyer?.name || 'Membro';
+        const purchaseValue = data?.price?.value || data?.paid?.value || 0;
+        const purchaseDate = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+        if (resend) {
+          try {
+            await resend.emails.send({
+              from: 'Egrégora Lotus <suporte@lotus.nataliahalabi.com.br>',
+              to: ADMIN_EMAILS_NOTIF,
+              subject: `🎉 Novo membro: ${studentName}`,
+              html: `
+                <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                  <h2 style="color: #d4af37;">🎉 Novo membro na Egrégora Lotus</h2>
+                  
+                  <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Nome:</td>
+                      <td style="padding: 8px 0; font-weight: bold;">${studentName}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">E-mail:</td>
+                      <td style="padding: 8px 0; font-weight: bold;">${cleanEmail}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Valor pago:</td>
+                      <td style="padding: 8px 0; font-weight: bold;">R$ ${purchaseValue.toFixed(2).replace('.', ',')}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Data:</td>
+                      <td style="padding: 8px 0; font-weight: bold;">${purchaseDate}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 8px 0; color: #666;">Plano:</td>
+                      <td style="padding: 8px 0; font-weight: bold;">Plano Avançado</td>
+                    </tr>
+                  </table>
+                  
+                  <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;" />
+                  
+                  <a href="https://lotus.nataliahalabi.com.br/app/admin" 
+                     style="display: inline-block; padding: 12px 24px; background-color: #6b21a8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                    Abrir Painel Admin
+                  </a>
+                  
+                  <p style="font-size: 12px; color: #999; margin-top: 30px;">
+                    Egrégora Lotus - Notificação automática
+                  </p>
+                </div>
+              `
+            });
+            console.log('[Admin] Notificação enviada para:', ADMIN_EMAILS_NOTIF.join(', '));
+          } catch (err) {
+            console.error('[Admin] Erro ao enviar notificação:', err);
+          }
+        }
+
+        // In-app broadcast
+        await adminDb.collection('broadcasts').add({
+          title: `🎉 Novo membro: ${studentName}`,
+          message: `${studentName} (${cleanEmail}) acabou de comprar o Plano Avançado. Valor: R$ ${purchaseValue.toFixed(2).replace('.', ',')}`,
+          priority: 'info',
+          forAdminsOnly: true,
+          createdAt: new Date().toISOString(),
+          createdBy: 'system',
+          readBy: [],
+        });
         
         // 3. Gerar link de reset de senha
         const firebaseLink = await admin.auth().generatePasswordResetLink(cleanEmail);

@@ -12,6 +12,7 @@ interface BroadcastMessage {
   readBy?: string[];
   priority?: 'alert' | 'important' | 'info';
   type?: 'alert' | 'important' | 'info';
+  forAdminsOnly?: boolean;
 }
 
 export function NotificationBell() {
@@ -19,6 +20,14 @@ export function NotificationBell() {
   const [selectedNotif, setSelectedNotif] = useState<BroadcastMessage | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const user = auth.currentUser;
+
+  const isAdmin = user?.email === 'gustavomacedo.consultor@gmail.com' || 
+                  user?.email === 'nataliacontilo@gmail.com';
+
+  const filteredNotifications = notifications.filter(n => {
+    if (n.forAdminsOnly) return isAdmin;
+    return true;
+  });
 
   const getPriorityColor = (priority: string = 'info') => {
     switch (priority) {
@@ -83,7 +92,7 @@ export function NotificationBell() {
         {/* List */}
         {isOpen && (
           <div className="absolute top-full right-0 mt-2 w-72 bg-quantum-card border border-quantum-border rounded-2xl shadow-xl overflow-hidden z-40 max-h-96 overflow-y-auto">
-            {notifications.map(n => (
+            {filteredNotifications.map(n => (
               <button 
                 key={n.id} 
                 onClick={() => { handleOpenNotif(n); setIsOpen(false); }} 
