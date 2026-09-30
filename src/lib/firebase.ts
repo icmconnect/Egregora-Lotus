@@ -39,11 +39,9 @@ export const loginWithGoogle = async () => {
     const result = await signInWithPopup(auth, provider);
     const user = result.user;
     // Save/update user in users collection
-    await setDoc(doc(db, 'users', user.uid), {
-      email: user.email,
-      displayName: user.displayName,
+    await updateDoc(doc(db, 'users', user.uid), {
       lastLoginAt: serverTimestamp()
-    }, { merge: true });
+    });
     return user;
   } catch (error) {
     console.error("Error logging in", error);
@@ -69,8 +67,9 @@ export const registerWithEmail = async (email: string, password: string, name: s
     await setDoc(doc(db, 'users', user.uid), {
       email: user.email || cleanEmail,
       displayName,
+      createdAt: serverTimestamp(),
       lastLoginAt: serverTimestamp()
-    }, { merge: true });
+    });
     return user;
   } catch (error: any) {
     console.error("Erro ao registrar com e-mail via Firebase Auth:", error);
@@ -89,11 +88,9 @@ export const loginWithEmail = async (email: string, password: string) => {
   try {
     const result = await signInWithEmailAndPassword(auth, cleanEmail, password);
     const user = result.user;
-    await setDoc(doc(db, 'users', user.uid), {
-      email: user.email || cleanEmail,
-      displayName: user.displayName || cleanEmail.split('@')[0],
+    await updateDoc(doc(db, 'users', user.uid), {
       lastLoginAt: serverTimestamp()
-    }, { merge: true });
+    });
     return user;
   } catch (error: any) {
     console.error("Erro ao fazer login com e-mail via Firebase Auth:", error);

@@ -84,8 +84,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Update lastSeen every 1 minute
   useEffect(() => {
     if (!user?.uid) return;
-    const updateLastSeen = () => {
-      setDoc(doc(db, 'users', user.uid), { lastSeen: new Date().toISOString() }, { merge: true }).catch(() => {});
+    const updateLastSeen = async () => {
+      try {
+        await updateDoc(doc(db, 'users', user.uid), { lastSeen: new Date().toISOString() });
+      } catch (e) {
+        console.error("Error updating lastSeen:", e);
+      }
     };
     updateLastSeen();
     const interval = setInterval(updateLastSeen, 60000); // 1 min
@@ -190,7 +194,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             email: email,
             displayName: firebaseUser.displayName || 'Aluno Egrégora Lotus',
             createdAt: new Date().toISOString(),
-          }, { merge: true });
+          });
           // Re-lê
           const retry = await getDoc(doc(db, 'users', firebaseUser.uid));
           if (retry.exists()) userData = retry.data();
