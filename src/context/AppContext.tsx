@@ -200,7 +200,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               email: email,
               displayName: firebaseUser.displayName || 'Aluno Egrégora Lotus',
               createdAt: new Date().toISOString(),
-            });
+            }, { merge: true }); // <--- CORREÇÃO CRÍTICA AQUI
             console.log('[AppContext] Usuário criado');
           } catch (err) {
             console.error('[AppContext] Erro ao criar usuário:', err);
@@ -323,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           lastLoginAt: new Date().toISOString(),
           unlockedModule: 1,
         };
-        setDoc(userDocRef, defaultProfile, { merge: true });
+        setDoc(userDocRef, defaultProfile, { merge: true }); // Já estava correto
         setUserProfile(defaultProfile);
       }
     });
@@ -374,7 +374,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const phoneVal = (user as any).phone || user.phoneNumber;
       if (phoneVal) updatePayload.phone = phoneVal;
 
-      setDoc(userDocRef, updatePayload, { merge: true }).catch((err) => {
+      setDoc(userDocRef, updatePayload, { merge: true }).catch((err) => { // Já estava correto
         console.error("Error updating user last login timestamp:", err);
       });
     }
@@ -411,7 +411,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (targetUid) {
       // Save full app state
       const docRef = doc(db, 'user_data', targetUid);
-      await setDoc(docRef, newState, { merge: true });
+      await setDoc(docRef, newState, { merge: true }); // Já estava correto
 
       // Save summary metrics to the main user profile
       const recentCheckIns = newState.checkIns.slice(-7);

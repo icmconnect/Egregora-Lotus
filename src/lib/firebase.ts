@@ -36,6 +36,7 @@ export const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence)
   .then(() => console.log('[Auth] Persistência local ativa'))
   .catch(err => console.error('[Auth] Erro na persistência:', err));
+
 export const db = config.firestoreDatabaseId 
   ? initializeFirestore(app, { localCache: memoryLocalCache() }, config.firestoreDatabaseId)
   : initializeFirestore(app, { localCache: memoryLocalCache() });
@@ -60,7 +61,7 @@ export const loginWithGoogle = async () => {
         displayName: user.displayName,
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
-      });
+      }, { merge: true }); // <--- CORREÇÃO CRÍTICA AQUI
     } else {
       await updateDoc(userRef, {
         lastLoginAt: serverTimestamp(),
@@ -93,7 +94,7 @@ export const registerWithEmail = async (email: string, password: string, name: s
       displayName,
       createdAt: serverTimestamp(),
       lastLoginAt: serverTimestamp()
-    });
+    }, { merge: true }); // <--- CORREÇÃO CRÍTICA AQUI
     return user;
   } catch (error: any) {
     console.error("Erro ao registrar com e-mail via Firebase Auth:", error);
@@ -121,7 +122,7 @@ export const loginWithEmail = async (email: string, password: string) => {
         displayName: user.displayName || cleanEmail.split('@')[0],
         createdAt: serverTimestamp(),
         lastLoginAt: serverTimestamp(),
-      });
+      }, { merge: true }); // <--- CORREÇÃO CRÍTICA AQUI
     } else {
       await updateDoc(userRef, {
         lastLoginAt: serverTimestamp(),
