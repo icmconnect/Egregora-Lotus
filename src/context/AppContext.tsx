@@ -2,7 +2,36 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppState, CheckIn, Persona, TimelineEvent, UserProfileData, UserPlan, TeamMember, EchoTest, EchoTestLog, OracleMessage, LifeWheelData } from '../types';
 import { auth, db, logout } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { collection, query, where, getDocs, getDocFromServer, doc, setDoc, onSnapshot, updateDoc, limit } from 'firebase/firestore';
+import { collection, query, where, getDocs, doc, setDoc, onSnapshot, updateDoc, limit } from 'firebase/firestore';
+
+// Bypass do SDK do Firebase — leitura direta via REST API
+async function readUserDocViaRest(uid: string, idToken: string): Promise<{ exists: boolean; data: any }> {
+  const projectId = 'gen-lang-client-0688119312';
+  const dbId = 'ai-studio-egregoralotuside-53303b3a-588b-433f-a145-d752a75ccf58';
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/users/${uid}`;
+  
+  const r = await fetch(url, { headers: { Authorization: `Bearer ${idToken}` } });
+  
+  if (r.status === 404) return { exists: false, data: null };
+  if (!r.ok) throw new Error(`REST Firestore error: ${r.status}`);
+  
+  const json = await r.json();
+  const fields = json.fields || {};
+  const data: any = {};
+  for (const [key, value] of Object.entries(fields)) {
+    const v: any = value;
+    if ('stringValue' in v) data[key] = v.stringValue;
+    else if ('integerValue' in v) data[key] = Number(v.integerValue);
+    else if ('doubleValue' in v) data[key] = v.doubleValue;
+    else if ('booleanValue' in v) data[key] = v.booleanValue;
+    else if ('nullValue' in v) data[key] = null;
+    else if ('timestampValue' in v) data[key] = v.timestampValue;
+    else if ('arrayValue' in v) data[key] = (v.arrayValue.values || []).map((x: any) => x.stringValue || x.integerValue || x.booleanValue);
+    else if ('mapValue' in v) data[key] = v.mapValue.fields;
+    else data[key] = v;
+  }
+  return { exists: true, data };
+}
 
 export type AccessStatus = 'loading' | 'active' | 'blocked' | 'expired' | 'no-user';
 
@@ -175,21 +204,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         let lastError: any = null;
 
         try {
-          const userDocSnap = await getDocFromServer(doc(db, 'users', firebaseUser.uid));
-          console.log('[DEBUG RAW] JSON:', JSON.stringify(userDocSnap.data(), null, 2));
-          console.log('[DEBUG DOC] path lido:', userDocSnap.ref.path);
-          console.log('[DEBUG DOC] id:', userDocSnap.id);
-          console.log('[DEBUG DOC] db do doc:', (userDocSnap.ref.firestore as any)._databaseId?.database || '(default)');
-          console.log('[Timing] Firestore respondeu:', performance.now() - t0, 'ms');
-          
-          console.log('[DEBUG RAW] exists:', userDocSnap.exists());
-          console.log('[DEBUG RAW] raw data:', userDocSnap.data());
-          userData = userDocSnap.data();
-          console.log('[DEBUG RAW] userData:', userData);
-          console.log('[DEBUG RAW] status_assinatura:', userData?.status_assinatura);
+          const idToken = await firebaseUser.getIdToken();
+          const restResult = await readUserDocViaRest(firebaseUser.uid, idToken);
+          console.log('[REST] exists:', restResult.exists);
+          console.log('[REST] raw data:', restResult.data);
+          console.log('[REST] status_assinatura:', restResult.data?.status_assinatura);
+          userData = restResult.data;
         } catch (err) {
           lastError = err;
-          console.warn(`[Access] Falha ao ler user doc:`, err);
+          console.warn('[REST] Falha ao ler user doc:', err);
         }
 
         if (!userData && !lastError) {
@@ -206,8 +229,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             console.error('[AppContext] Erro ao criar usuário:', err);
           }
           // Re-lê
-          const retry = await getDocFromServer(userRef);
-          if (retry.exists()) userData = retry.data();
+          const idToken = await firebaseUser.getIdToken();
+          const retry = await readUserDocViaRest(userRef.id, idToken);
+          if (retry.exists) userData = retry.data;
         } else if (userData) {
           // Documento existe, atualiza APENAS lastLoginAt e lastSeen
           const userRef = doc(db, 'users', firebaseUser.uid);
