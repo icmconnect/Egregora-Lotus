@@ -1,151 +1,187 @@
 import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { db, auth } from '../lib/firebase';
-import { collection, onSnapshot, query, orderBy, limit, doc, updateDoc, arrayUnion } from 'firebase/firestore';
+import { db } from '../lib/firebase';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { Bell, X, Megaphone, Clock, Sparkles } from 'lucide-react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { useAppContext } from '../context/AppContext';
 
 interface BroadcastMessage {
-  id: string;
+  id?: string;
   title: string;
-  message: string;
-  createdAt: any;
-  readBy?: string[];
-  priority?: 'alert' | 'important' | 'info';
-  type?: 'alert' | 'important' | 'info';
-  forAdminsOnly?: boolean;
+  content: string;
+  type?: 'normal' | 'important' | 'urgent';
+  createdAt?: any;
+  sentBy?: string;
 }
 
 export function NotificationBell() {
-  const [notifications, setNotifications] = useState<BroadcastMessage[]>([]);
-  const [selectedNotif, setSelectedNotif] = useState<BroadcastMessage | null>(null);
+  const [broadcasts, setBroadcasts] = useState<BroadcastMessage[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const user = auth.currentUser;
-
-  const isAdmin = user?.email === 'gustavomacedo.consultor@gmail.com' || 
-                  user?.email === 'nataliacontilo@gmail.com';
-
-  const filteredNotifications = notifications.filter(n => {
-    if (n.forAdminsOnly) return isAdmin;
-    return true;
-  });
-
-  const getPriorityColor = (priority: string = 'info') => {
-    switch (priority) {
-      case 'alert': return 'bg-red-500';
-      case 'important': return 'bg-yellow-500';
-      case 'info': return 'bg-blue-500';
-      default: return 'bg-quantum-border';
-    }
-  };
-
-  const getPriorityLabel = (priority: string = 'info') => {
-    switch (priority) {
-      case 'alert': return 'ALERTA';
-      case 'important': return 'IMPORTANTE';
-      case 'info': return 'INFORMATIVO';
-      default: return '';
-    }
-  };
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { isMasterAdmin } = useAppContext();
 
   useEffect(() => {
-    if (!user) return;
-    const q = query(
-      collection(db, 'broadcasts'),
-      orderBy('createdAt', 'desc'),
-      limit(20)
-    );
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as BroadcastMessage));
-      setNotifications(items);
-    });
-    return () => unsubscribe();
-  }, [user]);
+    const lastRead = localStorage.getItem('last_read_broadcast_time') || '0';
+    const lastReadTimestamp = parseInt(lastRead, 10);
 
-  const handleOpenNotif = async (notif: BroadcastMessage) => {
-    setSelectedNotif(notif);
-    if (user && !notif.readBy?.includes(user.uid)) {
-      await updateDoc(doc(db, 'broadcasts', notif.id), {
-        readBy: arrayUnion(user.uid)
+    const qNotifications = query(collection(db, 'notifications'), orderBy('createdAt', 'desc'));
+    const unsubscribeNotifications = onSnapshot(qNotifications, (snapshot) => {
+      const itemsMap = new Map<string, BroadcastMessage>();
+      let newCount = 0;
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+
+        // 🔒 Notificações exclusivas para Admin — alunos NÃO veem
+        if (data.forAdminsOnly === true && !isMasterAdmin) return;
+
+        const item: BroadcastMessage = {
+          id: docSnap.id,
+          title: data.title,
+          content: data.content || data.body || data.message || '',
+          type: data.type || (data.priority === 'info' ? 'normal' : 'important'),
+          createdAt: data.createdAt,
+          sentBy: data.sentBy || 'Master Admin'
+        };
+
+        const key = `${item.title}_${item.content}`;
+        itemsMap.set(key, item);
+
+        const itemTime = item.createdAt?.seconds ? item.createdAt.seconds * 1000 : Date.now();
+        if (itemTime > lastReadTimestamp) {
+          newCount++;
+        }
       });
+
+      const itemsList = Array.from(itemsMap.values());
+      itemsList.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+      setBroadcasts(itemsList);
+      setUnreadCount(newCount);
+    }, (_) => {
+      // Fallback: coleção broadcasts
+      const unsubFallback = onSnapshot(collection(db, 'broadcasts'), (snapshot) => {
+        const items: BroadcastMessage[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+
+          // 🔒 Mesmo filtro no fallback
+          if (data.forAdminsOnly === true && !isMasterAdmin) return;
+
+          items.push({
+            id: docSnap.id,
+            title: data.title,
+            content: data.content || data.body || data.message || '',
+            type: data.type || (data.priority === 'info' ? 'normal' : 'important'),
+            createdAt: data.createdAt,
+            sentBy: data.sentBy || 'Master Admin'
+          });
+        });
+        items.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        setBroadcasts(items);
+      });
+      return () => unsubFallback();
+    });
+
+    return () => unsubscribeNotifications();
+  }, [isMasterAdmin]);
+
+  const handleOpen = () => {
+    setIsOpen(!isOpen);
+    if (!isOpen) {
+      setUnreadCount(0);
+      localStorage.setItem('last_read_broadcast_time', Date.now().toString());
     }
   };
 
-  const unreadCount = user ? notifications.filter(n => !n.readBy?.includes(user.uid)).length : 0;
+  const formatDate = (val: any) => {
+    if (!val) return 'Recentemente';
+    try {
+      let date: Date;
+      if (typeof val?.toDate === 'function') date = val.toDate();
+      else if (val?.seconds) date = new Date(val.seconds * 1000);
+      else date = new Date(val);
+      if (isNaN(date.getTime())) return 'Recentemente';
+      return format(date, "dd/MM 'às' HH:mm", { locale: ptBR });
+    } catch (_) {
+      return 'Recentemente';
+    }
+  };
 
   return (
-    <>
-      <div className="relative">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="relative p-2 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/10 cursor-pointer flex items-center justify-center"
-          title="Central de Avisos"
-        >
-          <Bell className="w-4 h-4 text-gold-amber" />
-          {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] 
-                             w-5 h-5 rounded-full flex items-center justify-center font-bold">
-              {unreadCount}
-            </span>
-          )}
-        </button>
-
-        {/* List */}
-        {isOpen && (
-          <div className="absolute top-full right-0 mt-2 w-72 bg-quantum-card border border-quantum-border rounded-2xl shadow-xl overflow-hidden z-40 max-h-96 overflow-y-auto">
-            {filteredNotifications.map(n => (
-              <button 
-                key={n.id} 
-                onClick={() => { handleOpenNotif(n); setIsOpen(false); }} 
-                className="w-full text-left p-4 border-b border-quantum-border hover:bg-quantum-elevated text-xs flex items-center gap-3"
-              >
-                <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${getPriorityColor(n.priority || n.type)}`} />
-                <span className="flex-1 text-text-main font-medium">{n.title}</span>
-                {!n.readBy?.includes(user?.uid || '') && <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />}
-              </button>
-            ))}
-          </div>
+    <div className="relative">
+      <button
+        onClick={handleOpen}
+        className="relative p-2 text-white/70 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/10 cursor-pointer flex items-center justify-center"
+        title="Central de Avisos e Notificações"
+      >
+        <Bell className="w-4 h-4 text-neon-cyan" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white font-extrabold text-[10px] rounded-full flex items-center justify-center animate-bounce shadow-[0_0_10px_rgba(239,68,68,0.8)]">
+            {unreadCount}
+          </span>
         )}
-      </div>
+      </button>
 
-      {/* MODAL DE DETALHE — fora do relative, centralizado na tela */}
-      {selectedNotif && createPortal(
-        <div 
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-          onClick={() => setSelectedNotif(null)}
-        >
-          <div 
-            className="bg-quantum-card border border-quantum-border rounded-2xl p-6 
-                       max-w-md w-full max-h-[85vh] overflow-y-auto shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between mb-4">
-              <h3 className="text-lg font-semibold text-text-main">{selectedNotif.title}</h3>
-              <button onClick={() => setSelectedNotif(null)} 
-                className="w-8 h-8 rounded-full bg-quantum-bg text-text-muted flex items-center justify-center hover:text-gold-amber">
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-end p-4 md:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-quantum-card border border-quantum-border w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 relative mt-12 md:mt-2">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-neon-cyan" />
+                <h3 className="text-sm font-display font-bold text-white">Central de Avisos</h3>
+              </div>
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-1 text-white/40 hover:text-white hover:bg-white/5 rounded-lg transition-colors cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex items-center gap-2 mb-3">
-              <span className={`w-3 h-3 rounded-full ${getPriorityColor(selectedNotif.priority || selectedNotif.type)}`} />
-              <span className="text-xs font-bold uppercase tracking-wide"
-                    style={{ color: getPriorityColor(selectedNotif.priority || selectedNotif.type).replace('bg-', 'var(--color-') }}>
-                {getPriorityLabel(selectedNotif.priority || selectedNotif.type)}
-              </span>
+            <div className="max-h-[60vh] overflow-y-auto space-y-3 pr-1">
+              {broadcasts.length === 0 ? (
+                <div className="p-6 text-center text-xs text-white/40 space-y-2">
+                  <Sparkles className="w-6 h-6 text-white/20 mx-auto" />
+                  <p>Nenhum aviso transmitido ainda.</p>
+                </div>
+              ) : (
+                broadcasts.map((b) => (
+                  <div
+                    key={b.id}
+                    className="p-3.5 bg-black/40 border border-white/10 rounded-2xl space-y-1.5 hover:border-white/20 transition-all"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full ${
+                        b.type === 'urgent' ? 'bg-red-400' : b.type === 'important' ? 'bg-amber-400' : 'bg-cyan-400'
+                      }`} />
+                      <h4 className="text-xs font-bold text-white leading-tight">{b.title}</h4>
+                    </div>
+
+                    <p className="text-xs text-white/70 leading-relaxed whitespace-pre-wrap">{b.content}</p>
+
+                    <div className="flex items-center justify-between text-[10px] text-white/40 pt-1">
+                      <span className="flex items-center gap-1 font-mono">
+                        <Clock className="w-3 h-3 text-white/30" />
+                        {formatDate(b.createdAt)}
+                      </span>
+                      <span className="text-violet-300 font-mono">{b.sentBy}</span>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
 
-            <p className="text-text-muted mb-6 whitespace-pre-line">{selectedNotif.message}</p>
-
-            <div className="text-xs text-text-muted">
-              {new Date(selectedNotif.createdAt?.toDate()).toLocaleDateString('pt-BR', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-              })}
-            </div>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="w-full py-2 bg-white/5 hover:bg-white/10 text-white/80 font-bold text-xs rounded-xl transition-all cursor-pointer border border-white/5"
+            >
+              Fechar
+            </button>
           </div>
-        </div>,
-        document.body
+        </div>
       )}
-    </>
+    </div>
   );
 }
