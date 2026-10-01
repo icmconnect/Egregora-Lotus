@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { db } from '../lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { Bell, X, Megaphone, Clock, Sparkles } from 'lucide-react';
@@ -26,7 +27,6 @@ export function NotificationBell() {
     const lastRead = localStorage.getItem('last_read_broadcast_time') || '0';
     const lastReadTimestamp = parseInt(lastRead, 10);
 
-    // 🔒 Fonte ÚNICA: coleção 'broadcasts' (mesma que o Painel ADM lê e deleta)
     const q = query(collection(db, 'broadcasts'), orderBy('createdAt', 'desc'));
 
     const unsubscribe = onSnapshot(
@@ -37,8 +37,6 @@ export function NotificationBell() {
 
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
-
-          // 🔒 Avisos exclusivos de admin — só admin vê
           if (data.forAdminsOnly === true && !isMasterAdmin) return;
 
           const item: BroadcastMessage = {
@@ -64,8 +62,7 @@ export function NotificationBell() {
         setUnreadCount(newCount);
       },
       (err) => {
-        // Fallback sem orderBy (caso o índice ainda esteja sendo criado)
-        console.warn('[NotificationBell] Query com orderBy falhou, usando fallback:', err);
+        console.warn('[NotificationBell] Fallback sem orderBy:', err);
         const unsubFallback = onSnapshot(collection(db, 'broadcasts'), (snapshot) => {
           const items: BroadcastMessage[] = [];
           snapshot.forEach((docSnap) => {
@@ -113,24 +110,12 @@ export function NotificationBell() {
     }
   };
 
-  return (
-    <div className="relative">
-      <button
-        onClick={handleOpen}
-        className="relative p-2 text-text-muted hover:text-text-main bg-quantum-card hover:bg-quantum-elevated rounded-xl transition-all border border-quantum-border cursor-pointer flex items-center justify-center"
-        title="Central de Avisos e Notificações"
-      >
-        <Bell className="w-4 h-4 text-gold-amber" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-danger-red text-white font-extrabold text-[10px] rounded-full flex items-center justify-center animate-bounce shadow-[0_0_10px_rgba(239,68,68,0.8)]">
-            {unreadCount}
-          </span>
-        )}
-      </button>
-
-      {isOpen && (
+  // Modal renderizado via React Portal — fora do header
+  // Isso garante centralização correta na tela (não é afetado por backdrop-blur)
+  const modal = isOpen
+    ? createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={() => setIsOpen(false)}
         >
           <div
@@ -202,7 +187,6 @@ export function NotificationBell() {
               )}
             </div>
 
-            {/* Botão fechar */}
             <button
               onClick={() => setIsOpen(false)}
               className="mt-3 w-full py-2.5 bg-quantum-bg hover:bg-quantum-elevated text-text-main font-bold text-xs rounded-xl transition-all cursor-pointer border border-quantum-border shrink-0"
@@ -210,8 +194,27 @@ export function NotificationBell() {
               Fechar
             </button>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body
+      )
+    : null;
+
+  return (
+    <div className="relative">
+      <button
+        onClick={handleOpen}
+        className="relative p-2 text-text-muted hover:text-text-main bg-quantum-card hover:bg-quantum-elevated rounded-xl transition-all border border-quantum-border cursor-pointer flex items-center justify-center"
+        title="Central de Avisos e Notificações"
+      >
+        <Bell className="w-4 h-4 text-gold-amber" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 w-4 h-4 bg-danger-red text-white font-extrabold text-[10px] rounded-full flex items-center justify-center animate-bounce shadow-[0_0_10px_rgba(239,68,68,0.8)]">
+            {unreadCount}
+          </span>
+        )}
+      </button>
+
+      {modal}
     </div>
   );
 }
