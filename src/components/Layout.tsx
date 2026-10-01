@@ -333,16 +333,18 @@ export function Layout() {
 
         {/* Direita: Notificações, Tema, Recursos e App PWA */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Botão Manual Mobile (Tarefa 8.1) */}
-          <button
-            type="button"
-            onClick={() => setShowInAppManual(true)}
-            className="flex md:hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/30 text-gold-amber text-xs font-semibold cursor-pointer transition-all active:scale-95"
-            title="Manual do Aluno"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-gold-amber shrink-0" />
-            <span className="hidden sm:inline">Manual</span>
-          </button>
+          {/* Botão Manual Mobile — visível APENAS para Admin Master */}
+          {isMasterAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowInAppManual(true)}
+              className="flex md:hidden items-center gap-1 px-2 py-1.5 rounded-xl bg-gold-amber/10 hover:bg-gold-amber/20 border border-gold-amber/30 text-gold-amber text-xs font-semibold cursor-pointer transition-all active:scale-95"
+              title="Manual do Aluno"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-gold-amber shrink-0" />
+              <span className="hidden sm:inline">Manual</span>
+            </button>
+          )}
 
           {isMasterAdmin && (
             <NavLink
@@ -355,16 +357,18 @@ export function Layout() {
           )}
           <ThemeToggle />
           <NotificationBell />
-          {/* Botão Manual Desktop */}
-          <button
-            type="button"
-            onClick={() => setShowInAppManual(true)}
-            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-quantum-bg/60 hover:bg-quantum-elevated border border-quantum-border text-xs font-semibold text-text-main transition-all cursor-pointer"
-            title="Manual do Aluno"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-gold-amber" />
-            <span>Manual</span>
-          </button>
+          {/* Botão Manual Desktop — visível APENAS para Admin Master */}
+          {isMasterAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowInAppManual(true)}
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-quantum-bg/60 hover:bg-quantum-elevated border border-quantum-border text-xs font-semibold text-text-main transition-all cursor-pointer"
+              title="Manual do Aluno"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-gold-amber" />
+              <span>Manual</span>
+            </button>
+          )}
           <button
             onClick={() => setForcePWAInstall(true)}
             className="p-1.5 sm:p-2 text-gold-amber bg-quantum-bg/60 hover:bg-quantum-elevated border border-quantum-border rounded-xl transition-all cursor-pointer"
@@ -455,7 +459,6 @@ export function Layout() {
           {/* Action buttons: Central de Recursos & Invite Team */}
           <div className="grid grid-cols-1 gap-2 pt-1">
             
-
             {isMasterAdmin && (
               <button
                 onClick={() => { setIsSidebarOpen(false); setShowTeamModal(true); }}
@@ -817,8 +820,6 @@ export function Layout() {
           </motion.div>
         )}
       </AnimatePresence>
-
-
 
       {/* Floating WhatsApp Support Button */}
       <a
