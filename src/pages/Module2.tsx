@@ -59,6 +59,7 @@ export default function Module2() {
     { id: 4, title: "Aula 4 - O Mecanismo da Transição Frequencial", url: "https://youtu.be/o7EXRACRQVs" },
     { id: 5, title: "Aula 5 - Identificando e Drenando Ruído da Persona A", url: "https://youtu.be/r-pk41Nm74E" },
     { id: 6, title: "Aula 6 - Engenharia de Frequência na Prática", url: "https://youtu.be/u_NFLtSxepI" },
+    { id: 7, title: "Aula 7 - Acesso ao subconsciente e à Consciência", url: "https://youtu.be/HIwmbm7fCjk" },
   ];
 
   const handleUnlockNext = async () => {

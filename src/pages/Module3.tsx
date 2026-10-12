@@ -19,6 +19,7 @@ export default function Module3() {
     { id: 2, title: "Aula 2 - Propósito e Missão Além do Ego", url: "https://youtu.be/Ay-pG_YRNJE" },
     { id: 3, title: "Aula 3 - Ancoragem da Missão de Vida", url: "https://youtu.be/8AroW42qxRs" },
     { id: 4, title: "Aula 4 - Sustentando o Estado de Presença na Matriz", url: "https://youtu.be/1ID3UZZZzE8" },
+    { id: 5, title: "Aula 5 - Ressignificação do tempo", url: "https://youtu.be/Os_d_J8k8Nk" },
   ];
 
   const formatYouTubeEmbedUrl = (url: string): string => {

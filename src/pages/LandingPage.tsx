@@ -81,12 +81,12 @@ const TEXT_TESTIMONIALS = [
 ];
 
 const PRINT_TESTIMONIALS = [
+  'https://res.cloudinary.com/omdvcma9/image/upload/v1791312193/dep1.jpg',
   'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.27.51_1.jpg',
   'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.27.51_2.jpg',
-  'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.27.51_3.jpg',
-  'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.27.51_4.jpg',
+  'https://res.cloudinary.com/omdvcma9/image/upload/v1791312727/WhatsApp_Image_2026-10-06_at_11.27.51_3.jpg',
+  'https://res.cloudinary.com/omdvcma9/image/upload/v1791312338/WhatsApp_Image_2026-10-06_at_11.27.51_4.jpg',
   'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.27.51.jpg',
-  'https://res.cloudinary.com/omdvcma9/image/upload/v1791297469/WhatsApp_Image_2026-10-06_at_11.27.52.jpg',
   'https://res.cloudinary.com/omdvcma9/image/upload/v1791297468/WhatsApp_Image_2026-10-06_at_11.31.07.jpg',
 ];
 
@@ -407,4 +407,96 @@ export default function LandingPage() {
         target="_blank"
         rel="noopener noreferrer"
         title="Falar no WhatsApp"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.5
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.5)] transition-all hover:scale-110 cursor-pointer"
+      >
+        <PhoneCall className="w-6 h-6 animate-pulse" />
+      </a>
+
+      {showPrintsModal && (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+              <div>
+                <h3 className="font-display font-bold text-lg text-white">Prints de Depoimentos Reais</h3>
+                <p className="text-xs text-white/60">Conversas reais de alunos no WhatsApp</p>
+              </div>
+              <button onClick={() => setShowPrintsModal(false)} className="p-2 text-white/60 hover:text-white rounded-xl bg-white/5 hover:bg-white/10 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {PRINT_TESTIMONIALS.map((url, i) => (
+                <button
+                  key={i}
+                  onClick={() => setLightboxImage(url)}
+                  className="group relative bg-white/5 border border-white/10 hover:border-neon-cyan/50 rounded-2xl overflow-hidden transition-all hover:scale-[1.02] cursor-pointer"
+                >
+                  <img
+                    src={url}
+                    alt={`Depoimento ${i + 1}`}
+                    className="w-full h-auto object-cover group-hover:opacity-90 transition-opacity"
+                    loading="lazy"
+                  />
+                  <div
+                    className="absolute top-0 left-0 right-0 h-[18%] pointer-events-none"
+                    style={{
+                      WebkitBackdropFilter: 'blur(14px)',
+                      backdropFilter: 'blur(14px)',
+                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      maskImage: 'linear-gradient(to bottom, black 70%, transparent 100%)',
+                      WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent 100%)',
+                    }}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <AnimatePresence>
+        {lightboxImage && (
+          <div
+            className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+            onClick={() => setLightboxImage(null)}
+          >
+            <button
+              onClick={() => setLightboxImage(null)}
+              className="absolute top-6 right-6 p-3 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 rounded-full transition-colors z-10"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <div className="relative max-w-full max-h-[90vh] flex items-center justify-center">
+              <motion.img
+                initial={{ scale: 0.9 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.9 }}
+                src={lightboxImage}
+                alt="Depoimento ampliado"
+                className="max-w-full max-h-[90vh] object-contain rounded-2xl shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              />
+              <div
+                className="absolute top-0 left-0 right-0 h-[12%] rounded-t-2xl pointer-events-none"
+                style={{
+                  WebkitBackdropFilter: 'blur(16px)',
+                  backdropFilter: 'blur(16px)',
+                  backgroundColor: 'rgba(0,0,0,0.4)',
+                  maskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, black 75%, transparent 100%)',
+                }}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      <footer className="text-center text-xs text-white/40 py-10 border-t border-white/5">
+        <p>© 2026 Egrégora Lotus. Todos os direitos reservados.</p>
+        <p className="mt-1">Feito por <a href="https://connectid.com.br" target="_blank" rel="noopener noreferrer" className="hover:text-neon-cyan underline">Connect ID</a></p>
+      </footer>
+    </div>
+  );
+}

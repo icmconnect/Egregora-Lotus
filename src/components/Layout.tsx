@@ -1104,7 +1104,7 @@ export function Layout() {
       {/* Modal de Upsell / Fim de Teste para Visitantes */}
       <GuestUpsellModal 
         isOpen={guestTimer.isModalOpen} 
-        onClose={guestTimer.onClose} 
+        onClose={guestTimer.closeModal} 
         isExpired={guestTimer.isExpired} 
       />
     </div>
