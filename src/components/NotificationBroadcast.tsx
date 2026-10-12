@@ -19,7 +19,6 @@ export function NotificationBroadcast() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
 
-  // Form State
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [type, setType] = useState<'normal' | 'important' | 'urgent'>('important');
@@ -27,7 +26,6 @@ export function NotificationBroadcast() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Listen to Firestore broadcasts collection in real-time
   useEffect(() => {
     const q = query(collection(db, 'broadcasts'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -42,7 +40,6 @@ export function NotificationBroadcast() {
       setLoading(false);
     }, (err) => {
       console.error("Erro ao carregar avisos em massa:", err);
-      // Fallback without ordering if index is building
       const unsubFallback = onSnapshot(collection(db, 'broadcasts'), (snapshot) => {
         const items: BroadcastMessage[] = [];
         snapshot.forEach((docSnap) => {
@@ -58,7 +55,6 @@ export function NotificationBroadcast() {
     return () => unsubscribe();
   }, []);
 
-  // Request Notification Permission on mount
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
@@ -90,13 +86,11 @@ export function NotificationBroadcast() {
         read: false
       };
 
-      // 1. Save to Firestore 'notifications' and 'broadcasts' collections
       await Promise.all([
         addDoc(collection(db, 'notifications'), payload),
         addDoc(collection(db, 'broadcasts'), payload)
       ]);
 
-      // 2. Trigger native Web Push via Service Worker
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({
           type: 'SHOW_NOTIFICATION',
@@ -106,7 +100,6 @@ export function NotificationBroadcast() {
         });
       }
 
-      // 3. Fallback browser Notification
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           new Notification(`📢 ${title.trim()}`, {
@@ -117,7 +110,7 @@ export function NotificationBroadcast() {
         } catch (_) {}
       }
 
-      setSuccessMsg("Aviso registrado e notificação disparada com sucesso!");
+      setSuccessMsg("Aviso registrado com sucesso! Ele aparecerá no sino de todos os alunos.");
       setTitle('');
       setContent('');
       setType('important');
@@ -159,16 +152,15 @@ export function NotificationBroadcast() {
 
   return (
     <div className="bg-quantum-card border border-quantum-border p-6 rounded-3xl space-y-6 shadow-xl relative overflow-hidden">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
         <div>
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-terracotta/20 text-terracotta border border-terracotta/30">
               <Megaphone className="w-5 h-5 text-gold-amber" />
             </div>
-            <h2 className="text-xl font-display font-bold text-text-main">Central de Notificações & Push Broadcast</h2>
+            <h2 className="text-xl font-display font-bold text-text-main">Central de Notificações & Avisos</h2>
           </div>
-          <p className="text-text-muted text-xs mt-1">Dispare avisos em massa nativos para a tela dos celulares e computadores de todos os alunos.</p>
+          <p className="text-text-muted text-xs mt-1">Dispare avisos para todos os alunos. Eles aparecerão no sino de notificações.</p>
         </div>
 
         <button
@@ -180,7 +172,6 @@ export function NotificationBroadcast() {
         </button>
       </div>
 
-      {/* History Feed */}
       <div className="space-y-3 relative z-10">
         <h3 className="text-xs font-mono uppercase text-text-muted tracking-wider font-bold">Avisos Disparados Recentemente ({broadcasts.length})</h3>
 
@@ -238,14 +229,13 @@ export function NotificationBroadcast() {
         )}
       </div>
 
-      {/* Modal Composition Form */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-quantum-backdrop backdrop-blur-md">
           <div className="bg-quantum-card border border-quantum-border p-6 md:p-8 rounded-3xl max-w-lg w-full shadow-2xl relative animate-in zoom-in-95">
             <div className="flex items-center justify-between pb-4 border-b border-quantum-border mb-6">
               <div className="flex items-center gap-2">
                 <Bell className="w-5 h-5 text-gold-amber" />
-                <h3 className="text-lg font-display font-bold text-text-main">Criar Aviso em Massa (Push)</h3>
+                <h3 className="text-lg font-display font-bold text-text-main">Criar Aviso em Massa</h3>
               </div>
               <button
                 onClick={() => setShowModal(false)}
@@ -286,7 +276,7 @@ export function NotificationBroadcast() {
                 <label className="block text-xs font-semibold text-text-muted mb-1.5">Conteúdo / Mensagem</label>
                 <textarea
                   rows={4}
-                  placeholder="Ex: A nossa próxima aula online será nesta segunda-feira, às 20:00. Esteja presente para tirar dúvidas sobre a transição da Persona B!"
+                  placeholder="Ex: A nossa próxima aula online será nesta segunda-feira, às 20:00."
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   required
@@ -308,7 +298,7 @@ export function NotificationBroadcast() {
               </div>
 
               <div className="p-3 bg-terracotta/10 border border-terracotta/20 rounded-xl text-[11px] text-terracotta leading-relaxed">
-                ✨ <strong>Como funciona:</strong> Ao enviar, este aviso é sincronizado no banco de dados Firestore para exibição nos painéis dos alunos e dispara um alerte Web Push em segundo plano.
+                ✨ <strong>Como funciona:</strong> Ao enviar, o aviso é sincronizado no Firestore e aparece no sino de notificações de todos os alunos.
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-quantum-border">
@@ -325,7 +315,7 @@ export function NotificationBroadcast() {
                   className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-terracotta to-gold-amber text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-lg shadow-terracotta/30 flex items-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{sending ? 'Disparando...' : 'Salvar e Disparar Notificação'}</span>
+                  <span>{sending ? 'Disparando...' : 'Enviar Aviso'}</span>
                 </button>
               </div>
             </form>

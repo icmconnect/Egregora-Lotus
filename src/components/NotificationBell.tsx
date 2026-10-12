@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { db } from '../lib/firebase';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
-import { Bell, X, Megaphone, Clock, Sparkles } from 'lucide-react';
+import { Bell, X, Megaphone, Clock, Sparkles, ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAppContext } from '../context/AppContext';
@@ -21,6 +21,7 @@ export function NotificationBell() {
   const [broadcasts, setBroadcasts] = useState<BroadcastMessage[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [selectedBroadcast, setSelectedBroadcast] = useState<BroadcastMessage | null>(null);
   const { isMasterAdmin } = useAppContext();
 
   useEffect(() => {
@@ -90,6 +91,7 @@ export function NotificationBell() {
 
   const handleOpen = () => {
     setIsOpen(!isOpen);
+    setSelectedBroadcast(null);
     if (!isOpen) {
       setUnreadCount(0);
       localStorage.setItem('last_read_broadcast_time', Date.now().toString());
@@ -110,13 +112,14 @@ export function NotificationBell() {
     }
   };
 
-  // Modal renderizado via React Portal — fora do header
-  // Isso garante centralização correta na tela (não é afetado por backdrop-blur)
   const modal = isOpen
     ? createPortal(
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          onClick={() => setIsOpen(false)}
+          onClick={() => {
+            setIsOpen(false);
+            setSelectedBroadcast(null);
+          }}
         >
           <div
             className="bg-quantum-card border border-quantum-border w-full max-w-md max-h-[85vh] rounded-3xl p-5 shadow-2xl flex flex-col relative"
@@ -125,11 +128,26 @@ export function NotificationBell() {
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-quantum-border mb-3 shrink-0">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-gold-amber" />
-                <h3 className="text-sm font-display font-bold text-text-main">Central de Avisos</h3>
+                {selectedBroadcast ? (
+                  <button
+                    onClick={() => setSelectedBroadcast(null)}
+                    className="p-1 text-text-muted hover:text-text-main hover:bg-quantum-elevated rounded-lg transition-colors cursor-pointer"
+                    title="Voltar"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <Megaphone className="w-4 h-4 text-gold-amber" />
+                )}
+                <h3 className="text-sm font-display font-bold text-text-main">
+                  {selectedBroadcast ? 'Mensagem' : 'Central de Avisos'}
+                </h3>
               </div>
               <button
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  setIsOpen(false);
+                  setSelectedBroadcast(null);
+                }}
                 className="p-1.5 text-text-muted hover:text-text-main hover:bg-quantum-elevated rounded-lg transition-colors cursor-pointer"
                 title="Fechar"
                 aria-label="Fechar"
@@ -138,60 +156,112 @@ export function NotificationBell() {
               </button>
             </div>
 
-            {/* Lista */}
-            <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-              {broadcasts.length === 0 ? (
-                <div className="p-6 text-center text-xs text-text-muted space-y-2">
-                  <Sparkles className="w-6 h-6 text-text-muted/40 mx-auto" />
-                  <p>Nenhum aviso transmitido ainda.</p>
+            {/* Conteúdo: detalhe OU lista */}
+            {selectedBroadcast ? (
+              <div className="flex-1 overflow-y-auto pr-1 space-y-4">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      selectedBroadcast.type === 'urgent'
+                        ? 'bg-danger-red'
+                        : selectedBroadcast.type === 'important'
+                        ? 'bg-gold-amber'
+                        : 'bg-neon-cyan'
+                    }`}
+                  />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                    {selectedBroadcast.type === 'urgent'
+                      ? 'Urgente'
+                      : selectedBroadcast.type === 'important'
+                      ? 'Importante'
+                      : 'Informativo'}
+                  </span>
+                  {selectedBroadcast.forAdminsOnly && (
+                    <span className="text-[9px] font-bold text-gold-amber bg-gold-amber/15 border border-gold-amber/30 px-1.5 py-0.5 rounded-full uppercase">
+                      Admin
+                    </span>
+                  )}
                 </div>
-              ) : (
-                broadcasts.map((b) => (
-                  <div
-                    key={b.id}
-                    className="p-3.5 bg-quantum-bg border border-quantum-border rounded-2xl space-y-1.5 hover:border-gold-amber/40 transition-all"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-2 h-2 rounded-full ${
-                          b.type === 'urgent'
-                            ? 'bg-danger-red'
-                            : b.type === 'important'
-                            ? 'bg-gold-amber'
-                            : 'bg-neon-cyan'
-                        }`}
-                      />
-                      <h4 className="text-xs font-bold text-text-main leading-tight flex-1">
-                        {b.title}
-                      </h4>
-                      {b.forAdminsOnly && (
-                        <span className="text-[9px] font-bold text-gold-amber bg-gold-amber/15 border border-gold-amber/30 px-1.5 py-0.5 rounded-full uppercase">
-                          Admin
-                        </span>
-                      )}
-                    </div>
 
-                    <p className="text-xs text-text-muted leading-relaxed whitespace-pre-wrap">
-                      {b.content}
-                    </p>
+                <h2 className="text-lg font-display font-bold text-text-main leading-snug">
+                  {selectedBroadcast.title}
+                </h2>
 
-                    <div className="flex items-center justify-between text-[10px] text-text-muted/70 pt-1">
-                      <span className="flex items-center gap-1 font-mono">
-                        <Clock className="w-3 h-3" />
-                        {formatDate(b.createdAt)}
-                      </span>
-                      <span className="font-mono">{b.sentBy}</span>
-                    </div>
+                <p className="text-sm text-text-main/90 leading-relaxed whitespace-pre-wrap">
+                  {selectedBroadcast.content}
+                </p>
+
+                <div className="flex items-center justify-between text-[10px] text-text-muted/70 pt-3 border-t border-quantum-border">
+                  <span className="flex items-center gap-1 font-mono">
+                    <Clock className="w-3 h-3" />
+                    {formatDate(selectedBroadcast.createdAt)}
+                  </span>
+                  <span className="font-mono">{selectedBroadcast.sentBy}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                {broadcasts.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-text-muted space-y-2">
+                    <Sparkles className="w-6 h-6 text-text-muted/40 mx-auto" />
+                    <p>Nenhum aviso transmitido ainda.</p>
                   </div>
-                ))
-              )}
-            </div>
+                ) : (
+                  broadcasts.map((b) => (
+                    <button
+                      type="button"
+                      key={b.id}
+                      onClick={() => setSelectedBroadcast(b)}
+                      className="w-full text-left p-3.5 bg-quantum-bg border border-quantum-border rounded-2xl space-y-1.5 hover:border-gold-amber/60 hover:bg-quantum-elevated transition-all cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            b.type === 'urgent'
+                              ? 'bg-danger-red'
+                              : b.type === 'important'
+                              ? 'bg-gold-amber'
+                              : 'bg-neon-cyan'
+                          }`}
+                        />
+                        <h4 className="text-xs font-bold text-text-main leading-tight flex-1">
+                          {b.title}
+                        </h4>
+                        {b.forAdminsOnly && (
+                          <span className="text-[9px] font-bold text-gold-amber bg-gold-amber/15 border border-gold-amber/30 px-1.5 py-0.5 rounded-full uppercase">
+                            Admin
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-xs text-text-muted leading-relaxed line-clamp-3">
+                        {b.content}
+                      </p>
+
+                      <div className="flex items-center justify-between text-[10px] text-text-muted/70 pt-1">
+                        <span className="flex items-center gap-1 font-mono">
+                          <Clock className="w-3 h-3" />
+                          {formatDate(b.createdAt)}
+                        </span>
+                        <span className="font-mono">{b.sentBy}</span>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
 
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                if (selectedBroadcast) {
+                  setSelectedBroadcast(null);
+                } else {
+                  setIsOpen(false);
+                }
+              }}
               className="mt-3 w-full py-2.5 bg-quantum-bg hover:bg-quantum-elevated text-text-main font-bold text-xs rounded-xl transition-all cursor-pointer border border-quantum-border shrink-0"
             >
-              Fechar
+              {selectedBroadcast ? 'Voltar para lista' : 'Fechar'}
             </button>
           </div>
         </div>,
