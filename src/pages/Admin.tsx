@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useAppContext } from '../context/AppContext';
 import { UserPlan, UserStatus, UserProfileData, AppState } from '../types';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Search, Edit, Edit2, Eye, ShieldAlert, CheckCircle2, Ban, Copy, Users, UserCheck, FileText, BarChart3, Sparkles, X, Calendar, TrendingUp, Zap, Brain, Activity, Check, Share2, Clock, AlertTriangle, MessageCircle, Megaphone, Image as ImageIcon, Headphones } from 'lucide-react';
 import { calculateInactivityMetrics } from '../lib/quantumDecay';
 import { PersonaTransitionChart } from '../components/PersonaTransitionChart';
@@ -437,6 +437,14 @@ Egrégora Lotus - Gestão Frequencial`;
           <AlertTriangle className="w-4 h-4 text-gold-amber" />
           <span>Inatividade & Lembretes ({users.filter(u => calculateInactivityMetrics(u.lastLoginAt || u.lastActivityDate, u.avgCoherence || 0).hasInactivityAlert).length})</span>
         </button>
+
+        <Link
+          to="/app/admin-dados"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neon-cyan/10 hover:bg-neon-cyan/20 border border-neon-cyan/30 text-neon-cyan text-xs font-bold transition-all"
+        >
+          <BarChart3 className="w-4 h-4" />
+          <span>Painel de Dados</span>
+        </Link>
 
         <button
           onClick={() => {

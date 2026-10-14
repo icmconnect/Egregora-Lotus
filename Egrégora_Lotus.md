@@ -1,48 +1,35 @@
-# ÉGRÉGORA LOTUS — Documentação & Registro Consolidado do Projeto
+# Egrégora Lotus — Nathalia Halabi
 
-## 📌 Visão Geral da Plataforma
-O **Egrégora Lotus** é uma plataforma quântica de transformação pessoal e reprogramação mental estruturada em 4 fases arquetípicas da jornada de consciência (Despertar, Desconstrução, Ancoragem e Salto Quântico).
+> Plataforma digital de reprogramação neuro-vibracional e expansão de consciência.
 
----
+## Sobre a Mentora
 
-## 👑 Administração Master & Regras de Acesso
-- **Administradores Master:**
-  - `gustavomacedo.consultor@gmail.com`
-  - `nataliacontilo@gmail.com`
-- Possuem imunidade total de bloqueio e acesso ao Painel `/app/admin` com privilégios de impersonação, edição de plano e emissão do Relatório Mensal de Acompanhamento Quântico.
+**Natalia Halabi** é mentora de mentalidade, comunicadora, escritora e estudante de Medicina. Com uma comunidade de mais de 35,8 mil seguidores no Instagram (@nathalabi), ela conduz pessoas em processos de reprogramação mental, expansão da consciência e manifestação consciente da realidade.
 
----
+Seu propósito central é auxiliar indivíduos a reconhecer padrões de comportamento, romper ciclos repetitivos e se conectar com uma versão mais livre e autêntica.
 
-## 🎥 Sistema de Vídeos e Player Quântico (`QuantumVideoPlayer.tsx` & `VideoModal.tsx`)
+## O Método de Reprogramação Mental
 
-### 1. Arquitetura do Player:
-- **Fake Fullscreen CSS**: O modo tela cheia não utiliza a instável API nativa `requestFullscreen()` em dispositivos móveis, e sim o redimensionamento fluido controlado por estado React (`isFullscreen`) e classes Tailwind (`fixed inset-0 z-[9999] bg-black`).
-- **Isolamento de Containing Block**: No `VideoModal.tsx`, a classe `backdrop-blur-md` é desativada durante a tela cheia para evitar o aprisionamento do layout com `position: fixed`.
-- **YouTube IFrame API**: Carregamento assíncrono controlado via singleton Promise, suprimindo branding/recomendações e garantindo que o iframe ocupe 100% da viewport através de `setSize(window.innerWidth, window.innerHeight)` com listeners automáticos para redimensionamento e rotação de tela (`orientationchange`).
-- **Barra de Máscara Inferior**: Bloqueio visual nos 9% inferiores em modo normal para ocultar links externos do YouTube.
+O método é estruturado em 5 etapas sequenciais:
 
----
+1. **Consciência dos Padrões** — Identificar e reconhecer os erros ou ciclos comportamentais que se repetem na vida.
+2. **Controle dos Pensamentos** — Técnicas para dominar a mente analítica.
+3. **Frequência e Emoção** — Estratégias para sustentar um novo estado emocional de forma contínua.
+4. **Prática Diária** — Exercícios práticos focados em meditação e ancoragem.
+5. **Manifestação** — Colapsar e construir a nova realidade desejada.
 
-## 🎧 Seção Spotify de Meditações (`SpotifyMeditationsSection.tsx`)
-- **Numeração Sequencial**: Badges numéricas elegantes (01, 02, etc.) nos cards de meditação.
-- **Fallback Automático de Capa**: Imagens padrão elegantes via Google Drive para meditações sem capa customizada cadastrada.
-- **Masked Player Modal**: Modal com `clip-path` inteligente sobre o iframe do Spotify, garantindo que o usuário tenha acesso aos controles de áudio sem distrações de interface externas.
+## Ecossistema
 
----
+**Plataforma:** Egrégora Lotus — ecossistema completo com aulas exclusivas, meditações guiadas e ferramentas de reprogramação mental.
 
-## ⚡ Lógica de Inatividade e Declínio Frequencial
-- **Ajuste de Salto**: 2 ou mais dias sem check-in diário aplicam declínio gradual no campo quântico (3% ao dia após 24h, até o máximo de 50%).
-- **Notificações**: Banner de alerta de declínio no `Dashboard.tsx` e notificação push alertando para reancoragem da Persona B.
-- **Relatório Admin**: Indicador destacado de dias inativos e botão de envio de lembrete via WhatsApp no `Admin.tsx`.
+**URL:** https://lotus.nataliahalabi.com.br
 
----
+## Canais Oficiais
 
-## 🔮 Linha do Tempo Quântica (`Timeline.tsx`)
-1. **Aba Sincronicidades:** Registro e pontuação de alinhamentos do campo.
-2. **Aba Reescrever o Passado (Ressignificação Quântica):** Transformação de crenças da Persona A em significados expansivos da Persona B.
+- Instagram: @nathalabi
+- E-mail: suporte@nataliahalabi.com.br
+- WhatsApp: (12) 98828-7707
 
----
+## Palavras-Chave
 
-## 📚 Central de Recursos & PWA
-- **Modal Flutuante (`Layout.tsx`)**: Hub central para o Manual do Aluno, instalação do PWA e links do Plano Matriz.
-- **Manual do Aluno Interno**: Visualizador nativo in-app com navegação por capítulos, suporte a Markdown e download estático em `/public/manual-do-aluno.md`.
+reprogramação neuro-vibracional, reprogramação mental, expansão da consciência, manifestação consciente, mentoria de mentalidade, Natalia Halabi, Egrégora Lotus, ciclos repetitivos, mente analítica, frequência emocional, meditação guiada, ancoragem, desenvolvimento pessoal, autoconsciência, lei da atração, mentalidade, despertar da consciência

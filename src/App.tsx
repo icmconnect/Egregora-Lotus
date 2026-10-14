@@ -22,6 +22,7 @@ import Admin from './pages/Admin';
 import LandingPage from './pages/LandingPage';
 import Login from './pages/Login';
 import ResetPassword from './pages/ResetPassword';
+import AdminDados from './pages/AdminDados';
 import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
 import TermosServico from './pages/TermosServico';
 import Oracle from './pages/Oracle';
@@ -68,6 +69,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/politica-privacidade" element={<PoliticaPrivacidade />} />
+            <Route path="/termos-servico" element={<TermosServico />} />
             <Route path="/privacidade" element={<PoliticaPrivacidade />} />
             <Route path="/servicos" element={<TermosServico />} />
             <Route path="/landing" element={<Navigate to="/" replace />} />
@@ -110,6 +113,7 @@ export default function App() {
               <Route path="meditacao" element={<Meditation />} />
               <Route path="teste-eco" element={<EchoTestPage />} />
               <Route path="admin" element={<Admin />} />
+              <Route path="admin-dados" element={<AdminDados />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

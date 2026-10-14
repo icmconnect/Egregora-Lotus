@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /app/
 Disallow: /app/admin
-Disallow: /app/*
+Disallow: /app/admin-dados
+Disallow: /api/
+
 Sitemap: https://lotus.nataliahalabi.com.br/sitemap.xml
