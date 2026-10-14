@@ -807,6 +807,40 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
     switch (event) {
       case 'myeduzz.invoice_paid': {
         console.log('[Eduzz] ▶ Processando pagamento...');
+        
+        // 🔒 FILTRO DE SEGURANÇA: processar APENAS o produto do Egrégora Lotus
+        // ID do produto "Plataforma de reprogramação mental..." na Eduzz = 3096591
+        const LOTUS_PRODUCT_ID = '3096591';
+        const LOTUS_PRODUCT_IDS = [LOTUS_PRODUCT_ID, Number(LOTUS_PRODUCT_ID)];
+        
+        // Tenta extrair o ID do produto de vários campos possíveis do payload Eduzz
+        const productId = 
+          data?.product?.id ?? 
+          data?.product_id ?? 
+          data?.item?.product_id ?? 
+          data?.item?.id ??
+          data?.content?.product?.id ??
+          data?.content?.id;
+        
+        const productName = 
+          data?.product?.name ?? 
+          data?.product_name ?? 
+          data?.item?.name ?? 
+          data?.content?.product?.name ?? 
+          data?.content?.name ?? '';
+        
+        // Normaliza para string para comparação robusta
+        const productIdStr = productId != null ? String(productId) : '';
+        
+        const isLotusProduct = 
+          LOTUS_PRODUCT_IDS.some(id => String(id) === productIdStr) ||
+          (typeof productName === 'string' && productName.toLowerCase().includes('reprogramação mental'));
+        
+        if (!isLotusProduct) {
+          console.log('[Eduzz] ⏭ Produto IGNORADO (não é do Egrégora Lotus):', { productId: productIdStr, productName });
+          return res.status(200).json({ ok: true, ignored: true, message: 'Produto não pertence ao Egrégora Lotus' });
+        }
+
         const cleanEmail = customerEmail.toLowerCase().trim();
         
         // 1. Criar/recuperar usuário no Firebase Auth PRIMEIRO
