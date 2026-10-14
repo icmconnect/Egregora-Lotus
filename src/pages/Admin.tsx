@@ -49,6 +49,8 @@ export default function Admin() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Todos' | 'Ativo' | 'Bloqueado' | 'Pendente'>('Todos');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   // Edit Modal State
   const [editingUser, setEditingUser] = useState<UserProfileData | null>(null);
@@ -195,6 +197,7 @@ Egrégora Lotus - Gestão Frequencial`;
                 teamMembers: data.teamMembers || [],
                 isAnonymous: data.isAnonymous || false,
                 lastLoginAt: data.lastLoginAt,
+                createdAt: data.createdAt,
                 totalCheckIns: data.totalCheckIns || 0,
                 avgCoherence: data.avgCoherence || 0,
                 hasIdentity: data.hasIdentity || false,
@@ -346,7 +349,39 @@ Egrégora Lotus - Gestão Frequencial`;
 
     const matchesStatus = statusFilter === 'Todos' || u.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
+    let matchesDate = true;
+    if (dateFrom || dateTo) {
+      const getMs = (val: any) => {
+        if (!val) return 0;
+        if (typeof val.toDate === 'function') {
+          try { return val.toDate().getTime(); } catch (_) { return 0; }
+        }
+        if (val.seconds) return val.seconds * 1000;
+        if (typeof val === 'number') return val;
+        if (typeof val === 'string') {
+          const t = new Date(val).getTime();
+          return isNaN(t) ? 0 : t;
+        }
+        return 0;
+      };
+
+      const userCreatedMs = getMs(u.createdAt) || getMs(u.lastLoginAt);
+
+      if (dateFrom) {
+        const fromMs = new Date(`${dateFrom}T00:00:00`).getTime();
+        if (userCreatedMs < fromMs) {
+          matchesDate = false;
+        }
+      }
+      if (dateTo) {
+        const toMs = new Date(`${dateTo}T23:59:59.999`).getTime();
+        if (userCreatedMs > toMs) {
+          matchesDate = false;
+        }
+      }
+    }
+
+    return matchesSearch && matchesStatus && matchesDate;
   });
 
   const activeCount = users.filter(u => u.status === 'Ativo').length;
@@ -624,19 +659,57 @@ Egrégora Lotus - Gestão Frequencial`;
           </div>
 
           {/* Search and Filter Controls */}
-          <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Buscar por nome, email ou telefone..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-10 pr-4 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder-text-muted"
-              />
+          <div className="bg-quantum-card border border-quantum-border p-4 rounded-2xl flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
+            <div className="flex flex-col md:flex-row gap-3 w-full lg:w-auto flex-1 items-stretch md:items-center">
+              <div className="relative w-full md:w-80">
+                <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Buscar por nome, email ou telefone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-quantum-bg border border-quantum-border rounded-xl pl-10 pr-4 py-2 text-sm text-text-main focus:outline-none focus:border-gold-amber/50 placeholder-text-muted"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 bg-quantum-bg border border-quantum-border rounded-xl px-3 py-1.5 text-xs text-text-muted">
+                  <span className="text-[11px] font-mono text-gold-amber font-semibold uppercase">De:</span>
+                  <input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => setDateFrom(e.target.value)}
+                    className="bg-transparent text-text-main text-xs focus:outline-none [color-scheme:dark]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 bg-quantum-bg border border-quantum-border rounded-xl px-3 py-1.5 text-xs text-text-muted">
+                  <span className="text-[11px] font-mono text-gold-amber font-semibold uppercase">Até:</span>
+                  <input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => setDateTo(e.target.value)}
+                    className="bg-transparent text-text-main text-xs focus:outline-none [color-scheme:dark]"
+                  />
+                </div>
+
+                {(dateFrom || dateTo) && (
+                  <button
+                    onClick={() => {
+                      setDateFrom('');
+                      setDateTo('');
+                    }}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-danger-red/10 hover:bg-danger-red/20 border border-danger-red/30 text-danger-red text-xs font-semibold transition-all cursor-pointer"
+                    title="Limpar filtros de data"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Limpar</span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
+            <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
               <span className="text-xs text-text-muted font-medium shrink-0">Status:</span>
               {(['Todos', 'Ativo', 'Bloqueado', 'Pendente'] as const).map((st) => (
                 <button
