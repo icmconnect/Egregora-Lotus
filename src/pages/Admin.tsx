@@ -350,35 +350,27 @@ Egrégora Lotus - Gestão Frequencial`;
     const matchesStatus = statusFilter === 'Todos' || u.status === statusFilter;
 
     let matchesDate = true;
-    if (dateFrom || dateTo) {
-      const getMs = (val: any) => {
-        if (!val) return 0;
-        if (typeof val.toDate === 'function') {
-          try { return val.toDate().getTime(); } catch (_) { return 0; }
-        }
-        if (val.seconds) return val.seconds * 1000;
-        if (typeof val === 'number') return val;
-        if (typeof val === 'string') {
-          const t = new Date(val).getTime();
-          return isNaN(t) ? 0 : t;
-        }
-        return 0;
-      };
-
-      const userCreatedMs = getMs(u.createdAt) || getMs(u.lastLoginAt);
-
-      if (dateFrom) {
-        const fromMs = new Date(`${dateFrom}T00:00:00`).getTime();
-        if (userCreatedMs < fromMs) {
-          matchesDate = false;
-        }
+    const getMs = (val: any) => {
+      if (!val) return 0;
+      if (typeof val.toDate === 'function') {
+        try { return val.toDate().getTime(); } catch (_) { return 0; }
       }
-      if (dateTo) {
-        const toMs = new Date(`${dateTo}T23:59:59.999`).getTime();
-        if (userCreatedMs > toMs) {
-          matchesDate = false;
-        }
+      if (val.seconds) return val.seconds * 1000;
+      if (typeof val === 'number') return val;
+      if (typeof val === 'string') {
+        const t = new Date(val).getTime();
+        return isNaN(t) ? 0 : t;
       }
+      return 0;
+    };
+
+    const createdMs = getMs(u.lastActivityDate) || getMs(u.lastLoginAt) || getMs(u.createdAt);
+    
+    if (dateFrom && createdMs < new Date(dateFrom + 'T00:00:00').getTime()) {
+      matchesDate = false;
+    }
+    if (dateTo && createdMs > new Date(dateTo + 'T23:59:59').getTime()) {
+      matchesDate = false;
     }
 
     return matchesSearch && matchesStatus && matchesDate;
@@ -694,18 +686,9 @@ Egrégora Lotus - Gestão Frequencial`;
                 </div>
 
                 {(dateFrom || dateTo) && (
-                  <button
-                    onClick={() => {
-                      setDateFrom('');
-                      setDateTo('');
-                    }}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-danger-red/10 hover:bg-danger-red/20 border border-danger-red/30 text-danger-red text-xs font-semibold transition-all cursor-pointer"
-                    title="Limpar filtros de data"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Limpar</span>
-                  </button>
+                  <button type="button" onClick={() => { setDateFrom(''); setDateTo(''); }} className="px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-[11px] text-white/70 font-medium">Limpar datas</button>
                 )}
+
               </div>
             </div>
 
