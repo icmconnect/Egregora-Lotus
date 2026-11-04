@@ -330,29 +330,38 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="planos" className="relative z-10 py-20 px-6 max-w-xl mx-auto">
+            <section id="planos" className="relative z-10 py-20 px-6 max-w-xl mx-auto">
         <div className="text-center mb-14">
           <h2 className="text-xs font-mono uppercase text-neon-cyan tracking-widest font-bold mb-3">Condição Exclusiva</h2>
           <h3 className="text-3xl font-display font-bold text-white">Plano Matriz — Black November</h3>
           <p className="text-sm text-white/60 mt-2">12 meses de acesso completo com condições inéditas nesta temporada.</p>
         </div>
-        <div className="bg-white/5 border border-neon-cyan/40 p-8 rounded-3xl relative overflow-hidden shadow-[0_0_50px_rgba(0,242,254,0.15)]">
-          <div className="absolute top-0 right-0 bg-gradient-to-r from-violet-purple to-neon-cyan text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-xl uppercase tracking-wider shadow-md">
+        
+        {/* 🖤 CAIXA DE PREÇO COM ANIMAÇÃO QUÂNTICA */}
+        <div className="bg-[#0a0614] border-2 border-neon-cyan/30 p-8 rounded-3xl relative overflow-hidden animate-quantum-glow">
+          
+          {/* Efeito de energia passando no fundo */}
+          <div className="absolute inset-0 opacity-10 pointer-events-none animate-energy-flow" 
+               style={{ backgroundImage: 'linear-gradient(90deg, transparent, #d4af37, transparent)' }} />
+
+          <div className="absolute top-0 right-0 bg-gradient-to-r from-violet-purple to-neon-cyan text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-xl uppercase tracking-wider shadow-md z-10">
             Super Black 🖤
           </div>
-          <div className="mb-8 text-center">
+          
+          <div className="mb-8 text-center relative z-10">
             <p className="text-xs text-neon-cyan font-semibold mb-1 uppercase tracking-wider">Investimento com Desconto Especial</p>
             <div className="flex flex-col items-center justify-center gap-1">
               <span className="text-sm text-white/40 line-through">De R$ 1.197,00</span>
               <div className="flex items-baseline justify-center gap-2">
                 <span className="text-sm text-white/60 font-medium">12x</span>
-                <span className="text-5xl font-display font-extrabold text-white">R$ 103,17</span>
+                <span className="text-5xl font-display font-extrabold text-white drop-shadow-[0_0_15px_rgba(212,175,55,0.5)]">R$ 103,17</span>
               </div>
               <p className="text-xs text-white/60 mt-1">ou <strong className="text-neon-cyan">R$ 997,00 à vista</strong> no PIX</p>
-              <p className="text-[10px] text-gold-amber mt-2 font-semibold bg-gold-amber/10 px-3 py-1 rounded-full">Use o cupom: SUPERBLACK</p>
+              <p className="text-[10px] text-gold-amber mt-2 font-semibold bg-gold-amber/10 px-3 py-1 rounded-full border border-gold-amber/20">Use o cupom: SUPERBLACK</p>
             </div>
           </div>
-          <ul className="space-y-4 text-sm text-white/80 mb-8">
+          
+          <ul className="space-y-4 text-sm text-white/80 mb-8 relative z-10">
             <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" /><span><strong className="text-white">12 meses de acesso</strong> à plataforma completa.</span></li>
             <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" /><span><strong className="text-white">4 módulos com aulas gravadas</strong> (assista quando quiser).</span></li>
             <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" /><span>Oráculo Quântico, Espaço da Metacognição e Mapeamento de Identidade.</span></li>
@@ -360,11 +369,17 @@ export default function LandingPage() {
             <li className="flex items-start gap-3"><CheckCircle2 className="w-5 h-5 text-neon-cyan shrink-0 mt-0.5" /><span>Suporte técnico dedicado no WhatsApp.</span></li>
             <li className="flex items-start gap-3"><Sparkles className="w-5 h-5 text-gold-amber shrink-0 mt-0.5" /><span className="text-gold-amber font-medium">Bônus Exclusivo Black November: Roda da Vida e Botão Ponto Zero (SOS).</span></li>
           </ul>
-          <button onClick={handleBuyClick} className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-violet-purple via-neon-cyan to-violet-purple text-white font-bold text-sm shadow-[0_0_25px_rgba(0,242,254,0.4)] hover:scale-[1.02] transition-all cursor-pointer flex items-center justify-center gap-2">
+          
+          {/* 🖤 BOTÃO COM EFEITO RESPIRATÓRIO */}
+          <button 
+            onClick={handleBuyClick} 
+            className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-violet-purple via-neon-cyan to-violet-purple text-[#070510] font-extrabold text-sm hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2 relative z-10 animate-breathe"
+          >
             Garantir Oferta de Black November
             <ArrowRight className="w-4 h-4" />
           </button>
-          <p className="text-center text-[11px] text-white/50 mt-4 flex items-center justify-center gap-1.5">
+          
+          <p className="text-center text-[11px] text-white/50 mt-4 flex items-center justify-center gap-1.5 relative z-10">
             <ShieldCheck className="w-3.5 h-3.5 text-neon-cyan" />
             Garantia de 4 dias após a compra
           </p>
