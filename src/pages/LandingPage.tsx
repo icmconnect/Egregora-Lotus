@@ -61,6 +61,11 @@ const TEXT_TESTIMONIALS = [
     text: 'Estive até a 4ª ou 5ª aula, pus em prática a regulação do SNS e a metacognição e comecei a manifestar: dinheiro inesperado no meio de uma viagem, minha mudança de Portugal para Itália e o alinhamento de TODOS (até meu filho atleta, que me chamava de doida, começou a meditar). Ufa, foi isso!',
   },
   {
+    id: 'dep-cura',
+    name: 'Aluna Quinto Caminho',
+    text: 'Meu pai em um primeiro exame constava câncer no fígado. A médica disse que se não fosse, era um milagre. Após 2 meses de exercícios, ele repetiu o exame: zero câncer. Está hoje super saudável e bem.',
+  },
+  {
     id: 'dep-fe',
     name: 'Aluna Quinto Caminho',
     text: 'Nat, foi incrível viver essas 7 semanas com você. Sua técnica é maravilhosa. Vi seu Instagram por acaso, não te seguia, comprei "do nada" e foi o universo que te mandou. Agora espero a Egrégora.',
@@ -128,7 +133,6 @@ export default function LandingPage() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [showPrintsModal, setShowPrintsModal] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
-  
   const [showStickyCTA, setShowStickyCTA] = useState(false);
 
   // 🖤 LINK ATUALIZADO COM O CUPOM SUPERBLACK
@@ -179,7 +183,7 @@ export default function LandingPage() {
     { q: 'Preciso ter experiência com meditação?', a: 'Não. As meditações são guiadas e foram desenhadas para iniciantes e praticantes avançados.' },
     { q: 'Como funciona o Botão Ponto Zero?', a: 'O Ponto Zero é uma ferramenta de emergência (SOS) para regular seu sistema nervoso. Em momentos de crise ou pico de estresse, a respiração guiada desativa o pânico em poucos minutos.' },
     { q: 'Meus dados e diários são seguros?', a: 'Totalmente. Usamos criptografia de ponta e autenticação segura. Seus relatos são 100% privados e confidenciais.' },
-    { q: 'Como faço para cancelar ou pedir reembolso?', a: 'Você tem até 7 dias após a compra para solicitar reembolso. Basta entrar em contato pelo e-mail suporte@nataliahalabi.com.br.' },
+    { q: 'Como faço para cancelar ou pedir reembolso?', a: 'Você tem até 4 dias após a compra para solicitar reembolso. Basta entrar em contato pelo e-mail suporte@nataliahalabi.com.br.' },
   ];
 
   return (
@@ -256,6 +260,19 @@ export default function LandingPage() {
             <ChevronRight className="w-4 h-4" />
           </button>
         </motion.div>
+      </section>
+
+      <section className="relative z-10 py-16 px-6 max-w-4xl mx-auto">
+        <div className="bg-gradient-to-br from-violet-purple/10 via-transparent to-terracotta/10 border border-white/10 rounded-3xl p-8 md:p-12">
+          <h3 className="text-xs font-mono uppercase text-gold-amber tracking-widest font-bold mb-6 text-center">Você se reconhece em algum destes?</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-white/80">
+            <div className="flex items-start gap-3"><span className="text-neon-cyan mt-1 shrink-0">•</span><p>Já leu todos os livros, fez cursos, tentou mudar — e a realidade insiste em voltar ao mesmo padrão.</p></div>
+            <div className="flex items-start gap-3"><span className="text-neon-cyan mt-1 shrink-0">•</span><p>Sente que existe um "teto invisível" no trabalho, no dinheiro ou nos relacionamentos.</p></div>
+            <div className="flex items-start gap-3"><span className="text-neon-cyan mt-1 shrink-0">•</span><p>Começa animado e, em poucos dias, volta ao looping antigo de ansiedade, escassez ou desmotivação.</p></div>
+            <div className="flex items-start gap-3"><span className="text-neon-cyan mt-1 shrink-0">•</span><p>Sente que precisa de algo mais profundo: não só técnica, mas <strong className="text-white">reprogramação na raiz</strong>.</p></div>
+          </div>
+          <p className="text-center text-xs text-white/50 mt-8 italic">Se você se reconhece em pelo menos 2 destes, continue lendo.</p>
+        </div>
       </section>
 
       <section id="metodologia" className="relative z-10 py-20 px-6 max-w-6xl mx-auto">
@@ -349,7 +366,7 @@ export default function LandingPage() {
           </button>
           <p className="text-center text-[11px] text-white/50 mt-4 flex items-center justify-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-neon-cyan" />
-            Garantia de 7 dias após a compra
+            Garantia de 4 dias após a compra
           </p>
         </div>
       </section>
@@ -410,7 +427,7 @@ export default function LandingPage() {
             <Zap className="w-4 h-4" />
             Quero minha vaga agora
           </button>
-          <p className="text-[11px] text-white/40 mt-4">12x R$ 103,17 ou R$ 997,00 à vista · Garantia de 7 dias</p>
+          <p className="text-[11px] text-white/40 mt-4">12x R$ 103,17 ou R$ 997,00 à vista · Garantia de 4 dias</p>
         </div>
       </section>
 
