@@ -104,3 +104,35 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
 }
+
+/* ═══════════════════════════════════════════════
+   ANIMAÇÕES QUÂNTICAS (BLACK NOVEMBER)
+   ═══════════════════════════════════════════════ */
+
+@keyframes pulse-border {
+  0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.2), inset 0 0 10px rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.4); }
+  50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.8), inset 0 0 20px rgba(212, 175, 55, 0.3); border-color: rgba(212, 175, 55, 1); }
+}
+
+@keyframes energy-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes button-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+  50% { transform: scale(1.03); box-shadow: 0 0 40px rgba(212, 175, 55, 0.7); }
+}
+
+.animate-quantum-glow {
+  animation: pulse-border 3s infinite;
+}
+
+.animate-energy-flow {
+  background-size: 200% 200%;
+  animation: energy-flow 2s linear infinite;
+}
+
+.animate-breathe {
+  animation: button-breathe 2s ease-in-out infinite;
+}
