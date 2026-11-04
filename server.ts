@@ -808,13 +808,12 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
       case 'myeduzz.invoice_paid': {
         console.log('[Eduzz] ▶ Processando pagamento...');
         
-        // 🔒 FILTRO DE SEGURANÇA: processar APENAS o produto do Egrégora Lotus
-        // ID do produto "Plataforma de reprogramação mental..." na Eduzz = 3096591
+        // 🔒 FILTRO DE SEGURANÇA (Lotus vs HORUS) - VERSÃO ROBUSTA
         const LOTUS_PRODUCT_ID = '3096591';
-        const LOTUS_PRODUCT_IDS = [LOTUS_PRODUCT_ID, Number(LOTUS_PRODUCT_ID)];
         
-        // Tenta extrair o ID do produto de vários campos possíveis do payload Eduzz
+        // Extração robusta (novo formato items + fallbacks antigos)
         const productId = 
+          data?.items?.[0]?.productId ??
           data?.product?.id ?? 
           data?.product_id ?? 
           data?.item?.product_id ?? 
@@ -825,17 +824,19 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
         const productName = 
           data?.product?.name ?? 
           data?.product_name ?? 
+          data?.items?.[0]?.name ??
           data?.item?.name ?? 
           data?.content?.product?.name ?? 
           data?.content?.name ?? '';
         
-        // Normaliza para string para comparação robusta
         const productIdStr = productId != null ? String(productId) : '';
         
+        // Considera Lotus se o ID bater OU se o nome contiver a palavra-chave
         const isLotusProduct = 
-          LOTUS_PRODUCT_IDS.some(id => String(id) === productIdStr) ||
+          productIdStr === LOTUS_PRODUCT_ID ||
           (typeof productName === 'string' && productName.toLowerCase().includes('reprogramação mental'));
         
+        // BLOQUEIO DO HORUS: Se NÃO for Lotus, ignora e não gera acesso.
         if (!isLotusProduct) {
           console.log('[Eduzz] ⏭ Produto IGNORADO (não é do Egrégora Lotus):', { productId: productIdStr, productName });
           return res.status(200).json({ ok: true, ignored: true, message: 'Produto não pertence ao Egrégora Lotus' });
