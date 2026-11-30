@@ -67,7 +67,7 @@ export default function TermosServico() {
             </h2>
             <ul className="list-disc list-inside text-sm text-text-muted space-y-2 pl-2">
               <li>O pagamento é processado pela plataforma <strong className="text-text-main">Eduzz</strong>.</li>
-              <li><strong className="text-text-main">Reembolso:</strong> você tem até <strong>4 dias corridos</strong> após a compra para solicitar reembolso integral, conforme previsto no Código de Defesa do Consumidor (art. 49).</li>
+              <li><strong className="text-text-main">Reembolso:</strong> você tem até <strong>7 dias corridos</strong> após a compra para solicitar reembolso integral, conforme previsto no Código de Defesa do Consumidor (art. 49).</li>
               <li>Após este prazo, não haverá devolução de valores pagos.</li>
               <li>O acesso é pessoal e intransferível.</li>
             </ul>

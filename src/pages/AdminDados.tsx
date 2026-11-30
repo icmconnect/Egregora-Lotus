@@ -221,38 +221,40 @@ export default function AdminDados() {
     if (novos7d === 0) {
       sugestoes.push({
         type: 'danger',
-        text: 'Nenhuma venda registrada nos últimos 7 dias. Verifique se o tráfego do Instagram oscilou, se o checkout da Eduzz está respondendo e se a precificação da oferta está correta.'
+        text: 'Nenhuma venda nos últimos 7 dias. Verifique o link da bio do Instagram, a página de checkout da Eduzz e se a oferta está visível.'
       });
     } else if (novos7d >= 3) {
       sugestoes.push({
         type: 'success',
-        text: `Excelente tração de aquisição: ${novos7d} novos alunos ingressaram nos últimos 7 dias. Mantenha os canais ativos!`
+        text: `Boa semana! ${novos7d} novos alunos entraram. Continue com o fluxo de conteúdo no Instagram.`
       });
     }
 
     if (inativos30.length > 10) {
       sugestoes.push({
         type: 'warning',
-        text: `${inativos30.length} alunos estão inativos há 30+ dias (risco iminente de desengajamento/cancelamento). Recomendamos disparar um contato pelo WhatsApp oferecendo apoio com a mentora.`
-      });
-    }
-
-    if (inativos7.length === 0 && totalAlunos > 0) {
-      sugestoes.push({
-        type: 'success',
-        text: 'Todos os alunos realizaram check-in ou login nos últimos 7 dias. Retenção exemplar no ecossistema!'
+        text: `${inativos30.length} alunos estão inativos há 30+ dias. Dispare um aviso no sino convidando-os a reancorar a Persona B.`
       });
     }
 
     if (mediaCoerencia > 0 && mediaCoerencia < 50) {
       sugestoes.push({
         type: 'warning',
-        text: `Coerência quântica média em ${mediaCoerencia}%. Considere disparar um aviso motivacional no sino convidando os alunos a ancorar o Ponto Zero ou realizar a Meditação de Alinhamento.`
+        text: `A coerência média está em ${mediaCoerencia}%. Os alunos precisam de um incentivo. Programe uma meditação guiada coletiva esta semana.`
       });
-    } else if (mediaCoerencia >= 70) {
+    }
+
+    if (novos30d > novos30dAnteriores) {
       sugestoes.push({
         type: 'success',
-        text: `Coerência quântica média alta (${mediaCoerencia}%). O campo coletivo está respondendo com alta sincronia.`
+        text: `As vendas deste mês estão ${Math.round(
+          ((novos30d - novos30dAnteriores) / (novos30dAnteriores || 1)) * 100
+        )}% maiores que o mês passado. Excelente tração!`
+      });
+    } else if (novos30d < novos30dAnteriores) {
+      sugestoes.push({
+        type: 'danger',
+        text: 'As vendas deste mês caíram em relação ao mês passado. Revise a estratégia de conteúdo e os posts do Instagram.'
       });
     }
 
