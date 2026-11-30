@@ -404,7 +404,7 @@ export default function LandingPage() {
         target="_blank"
         rel="noopener noreferrer"
         title="Falar no WhatsApp"
-        className="fixed bottom-24 lg:bottom-6 right-4 sm:right-6 z-50 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.5)] transition-all hover:scale-110 cursor-pointer"
+        className="fixed bottom-28 right-4 sm:right-6 z-50 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-white rounded-full flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.5)] transition-all hover:scale-110 cursor-pointer"
       >
         <PhoneCall className="w-6 h-6 animate-pulse" />
       </a>
@@ -421,7 +421,7 @@ export default function LandingPage() {
           </div>
           <button
             onClick={handleBuyClick}
-            className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 hover:brightness-110 text-white rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-[0_4px_20px_rgba(245,158,11,0.4)] hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shrink-0"
+            className="animate-breathe px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 hover:brightness-110 text-white rounded-full font-bold text-xs sm:text-sm transition-all cursor-pointer shadow-[0_4px_20px_rgba(245,158,11,0.4)] hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 shrink-0"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" />
             <span>Garantir Vaga</span>
