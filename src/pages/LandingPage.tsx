@@ -121,6 +121,18 @@ const COURSE_MODULES = [
   { number: '4', title: 'Meditações Quânticas', desc: 'Práticas guiadas em áudio e vídeo para reprogramação diária e elevação do campo eletromagnético.' },
 ];
 
+const FAQ_ITEMS = [
+  { q: 'O que é a Egrégora Lotus?', a: 'A Egrégora Lotus é um ecossistema de reprogramação neuro-vibracional. Une física quântica aplicada, neurociência e prática diária para você transformar padrões mentais e emocionais na raiz — não apenas na superfície.' },
+  { q: 'As aulas são gravadas ou ao vivo?', a: 'Todas as aulas do Plano Matriz são gravadas e ficam disponíveis durante os 12 meses de acesso. Você assiste quando quiser, quantas vezes precisar. Além das aulas gravadas, você tem acesso às ferramentas interativas (Oráculo, Metacognição, Mapeamento de Identidade) e às meditações guiadas.' },
+  { q: 'Por quanto tempo tenho acesso?', a: 'O Plano Matriz dá acesso completo à plataforma por 12 meses a partir da data da compra. Após esse período, você pode renovar.' },
+  { q: 'Como funciona o acesso?', a: 'Após a compra, você recebe um e-mail com um link para criar sua senha. Basta usar o mesmo e-mail da compra para fazer login.' },
+  { q: 'Posso acessar pelo celular?', a: 'Sim. A plataforma é 100% responsiva e funciona em qualquer dispositivo. Você também pode instalá-la na tela inicial do celular (PWA) para acesso mais rápido.' },
+  { q: 'Preciso ter experiência com meditação?', a: 'Não. As meditações são guiadas e foram desenhadas para iniciantes e praticantes avançados.' },
+  { q: 'Como funciona o Botão Ponto Zero?', a: 'O Ponto Zero é uma ferramenta de emergência (SOS) para regular seu sistema nervoso. Em momentos de crise ou pico de estresse, a respiração guiada desativa o pânico em poucos minutos.' },
+  { q: 'Meus dados e diários são seguros?', a: 'Totalmente. Usamos criptografia de ponta e autenticação segura. Seus relatos são 100% privados e confidenciais.' },
+  { q: 'Como faço para cancelar ou pedir reembolso?', a: 'Você tem até 7 dias após a compra para solicitar reembolso. Basta entrar em contato pelo e-mail suporte@nataliahalabi.com.br.' },
+];
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const { user } = useAppContext();
@@ -136,6 +148,33 @@ export default function LandingPage() {
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as any).standalone === true;
     setIsStandalone(checkStandalone);
+  }, []);
+
+  useEffect(() => {
+    const scriptId = 'faq-page-schema-ld-json';
+    const existing = document.getElementById(scriptId);
+    if (existing) existing.remove();
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
+    document.head.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
   }, []);
 
   const handlePortalAccess = () => {
@@ -154,18 +193,6 @@ export default function LandingPage() {
     const el = document.getElementById('depoimentos');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const FAQ_ITEMS = [
-    { q: 'O que é a Egrégora Lotus?', a: 'A Egrégora Lotus é um ecossistema de reprogramação neuro-vibracional. Une física quântica aplicada, neurociência e prática diária para você transformar padrões mentais e emocionais na raiz — não apenas na superfície.' },
-    { q: 'As aulas são gravadas ou ao vivo?', a: 'Todas as aulas do Plano Matriz são gravadas e ficam disponíveis durante os 12 meses de acesso. Você assiste quando quiser, quantas vezes precisar. Além das aulas gravadas, você tem acesso às ferramentas interativas (Oráculo, Metacognição, Mapeamento de Identidade) e às meditações guiadas.' },
-    { q: 'Por quanto tempo tenho acesso?', a: 'O Plano Matriz dá acesso completo à plataforma por 12 meses a partir da data da compra. Após esse período, você pode renovar.' },
-    { q: 'Como funciona o acesso?', a: 'Após a compra, você recebe um e-mail com um link para criar sua senha. Basta usar o mesmo e-mail da compra para fazer login.' },
-    { q: 'Posso acessar pelo celular?', a: 'Sim. A plataforma é 100% responsiva e funciona em qualquer dispositivo. Você também pode instalá-la na tela inicial do celular (PWA) para acesso mais rápido.' },
-    { q: 'Preciso ter experiência com meditação?', a: 'Não. As meditações são guiadas e foram desenhadas para iniciantes e praticantes avançados.' },
-    { q: 'Como funciona o Botão Ponto Zero?', a: 'O Ponto Zero é uma ferramenta de emergência (SOS) para regular seu sistema nervoso. Em momentos de crise ou pico de estresse, a respiração guiada desativa o pânico em poucos minutos.' },
-    { q: 'Meus dados e diários são seguros?', a: 'Totalmente. Usamos criptografia de ponta e autenticação segura. Seus relatos são 100% privados e confidenciais.' },
-    { q: 'Como faço para cancelar ou pedir reembolso?', a: 'Você tem até 7 dias após a compra para solicitar reembolso. Basta entrar em contato pelo e-mail suporte@nataliahalabi.com.br.' },
-  ];
 
   return (
     <div className="min-h-screen bg-[#070510] text-white selection:bg-neon-cyan/30 selection:text-white font-sans relative overflow-x-hidden">
