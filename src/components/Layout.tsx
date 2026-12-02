@@ -52,12 +52,13 @@ import { PremiumIcon } from './PremiumIcon';
 
 const WHATSAPP_NUMBER = (import.meta as any).env.VITE_WHATSAPP_SUPPORT || '5512988287707';
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{ path: string; icon?: any; label: string; iconUrl?: string; moduleRequired?: number }> = [
   { path: '/app', icon: Home, label: 'Início', iconUrl: 'https://i.ibb.co/qF2ttGtX/A-minimalist-line-art-illustration-of-a-golden-lotus-flower.jpg' },
   { path: '/app/modulo-1', icon: BrainCircuit, label: 'Módulo 1: Desbloqueio Biológico', iconUrl: 'https://i.ibb.co/xqQLx35W/A-minimalist-line-art-illustration-of-a-human-brain-with-gol.jpg' },
   { path: '/app/modulo-2', icon: Layers, label: 'Módulo 2: Reconfiguração do Campo', iconUrl: 'https://i.ibb.co/qLSztXkr/A-minimalist-sacred-geometry-illustration-of-concentric-toro.jpg' },
   { path: '/app/modulo-3', icon: BookOpen, label: 'Módulo 3: Conexão e Expansão', iconUrl: 'https://i.ibb.co/0RWHsYdP/A-minimalist-line-art-illustration-of-a-human-silhouette-in.jpg' },
   { path: '/app/meditacao', icon: Headphones, label: 'Módulo 4: Meditações Quânticas', iconUrl: 'https://i.ibb.co/sp9N0JxT/A-minimalist-line-art-illustration-of-a-seated-meditating-fi.jpg' },
+  { path: '/app/modulo-horus', label: 'Módulo Hórus', iconUrl: 'https://res.cloudinary.com/omdvcma9/image/upload/v1796243352/horus-icon.jpg' },
   { path: '/app/metacognicao', icon: Brain, label: 'Espaço da Metacognição', iconUrl: 'https://i.ibb.co/MxmSWcMf/A-minimalist-line-art-illustration-of-a-human-head-profile-w.jpg' },
   { path: '/app/identity', icon: Fingerprint, label: 'Mapeamento de Identidade', iconUrl: 'https://i.ibb.co/fPB0YSS/A-minimalist-line-art-illustration-of-two-overlapping-silhou.jpg' },
   { path: '/app/oracle', icon: Compass, label: 'Oráculo Quântico', iconUrl: 'https://i.ibb.co/sdqqjMpt/A-minimalist-sacred-geometry-illustration-of-an-all-seeing-e.jpg' },
@@ -607,9 +608,9 @@ export function Layout() {
                         <div className="w-11 h-11 rounded-xl bg-gold-amber/10 flex items-center justify-center shrink-0">
                           <img 
                             src={item.path === '/app/identity' ? 'https://res.cloudinary.com/omdvcma9/image/upload/v1790623745/deixe_o_fundo_da_imagem_igual_nao_podende_ter_os_fundos_CLar.jpg' : item.iconUrl} 
-                            alt=""
-                            className="w-9 h-9 object-contain"
-                            style={{ 
+                            alt={item.path === '/app/modulo-horus' ? item.label : ''}
+                            className={item.path === '/app/modulo-horus' ? 'w-9 h-9 rounded-lg object-cover' : 'w-9 h-9 object-contain'}
+                            style={item.path === '/app/modulo-horus' ? undefined : { 
                               filter: 'brightness(1.3) contrast(1.15)',
                               mixBlendMode: item.label === 'Mapeamento de Identidade' ? 'multiply' : 'normal'
                             }}

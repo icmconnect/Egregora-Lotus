@@ -14,6 +14,7 @@ import ModulesHub from './pages/ModulesHub';
 import Module1 from './pages/Module1';
 import Module2 from './pages/Module2';
 import Module3 from './pages/Module3';
+import ModuleHorus from './pages/ModuleHorus';
 import CheckIn from './pages/CheckIn';
 import Timeline from './pages/Timeline';
 import History from './pages/History';
@@ -98,6 +99,7 @@ export default function App() {
                   <Module3 />
                 </ModuleRoute>
               } />
+              <Route path="modulo-horus" element={<ModuleHorus />} />
               <Route path="oracle" element={<Oracle />} />
               <Route path="oraculo" element={<Navigate to="/app/oracle" replace />} />
               <Route path="metacognicao" element={<Metacognition />} />
