@@ -122,13 +122,50 @@ const authenticateUser = async (req: any, res: any, next: any) => {
 };
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ 
-    status: 'ok', 
-    timestamp: new Date().toISOString() 
+  res.status(200).json({
+    status: 'ok',
+    timestamp: new Date().toISOString()
   });
 });
 
+// Protege rotas administrativas/de depuração com um token fixo (ADMIN_TOKEN),
+// comparado em tempo constante para evitar timing attacks.
+function requireAdminToken(req: any, res: any): boolean {
+  const expectedToken = (process.env.ADMIN_TOKEN || '').trim();
+  const providedToken = (req.get('x-admin-token') || '').trim();
+  if (!expectedToken) {
+    console.error('[Security] ADMIN_TOKEN não configurado no servidor — bloqueando acesso administrativo.');
+    res.status(500).json({ error: 'Servidor sem ADMIN_TOKEN configurado.' });
+    return false;
+  }
+  const a = Buffer.from(providedToken);
+  const b = Buffer.from(expectedToken);
+  const matches = a.length === b.length && crypto.timingSafeEqual(a, b);
+  if (!providedToken || !matches) {
+    res.status(401).json({ error: 'Token de administrador ausente ou inválido.' });
+    return false;
+  }
+  return true;
+}
+
+// Valida o postback da Eduzz comparando o token configurado no painel deles
+// (enviado via ?token= ou no corpo) com o EDUZZ_WEBHOOK_TOKEN do servidor.
+function isValidEduzzToken(req: any): boolean {
+  const expected = (process.env.EDUZZ_WEBHOOK_TOKEN || '').trim();
+  if (!expected) {
+    console.error('[Security] EDUZZ_WEBHOOK_TOKEN não configurado — recusando webhook por segurança.');
+    return false;
+  }
+  const provided = String(req.query?.token || req.body?.token || '').trim();
+  if (!provided) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Rota de teste de e-mail — protegida: sem isso, qualquer um podia usar seu Resend para enviar e-mails.
 app.get('/api/test-welcome-email', async (req, res) => {
+  if (!requireAdminToken(req, res)) return;
   const email = req.query.email as string;
   
   if (!email) {
@@ -742,8 +779,9 @@ app.post("/api/identity/stream", authenticateUser, async (req, res) => {
  * ============================================================================
  */
 
-// Rota de DEBUG
+// Rota de DEBUG — protegida: exige x-admin-token, pois devolve dados pessoais do aluno.
 app.get('/api/eduzz/debug', async (req, res) => {
+  if (!requireAdminToken(req, res)) return;
   try {
     const { adminDb: db } = await ensureFirebaseAdmin();
     // ... restante da lógica de debug usando db ...
@@ -766,26 +804,21 @@ app.get('/api/eduzz/debug', async (req, res) => {
 // ... (remover updateUserSubscription e criar versão nova com adminDb/adminAuth injetados) ...
 
 app.post('/api/eduzz/webhook', async (req: any, res: any) => {
-  console.log('═══════════════════════════════════════════════');
-  console.log('[DEBUG-WEBHOOK] req.body RAW:', JSON.stringify(req.body, null, 2));
-  console.log('[DEBUG-WEBHOOK] req.body keys:', Object.keys(req.body || {}));
-  console.log('[DEBUG-WEBHOOK] req.body.event:', req.body?.event);
-  console.log('[DEBUG-WEBHOOK] req.body.data?.buyer?.email:', req.body?.data?.buyer?.email);
-  console.log('[DEBUG-WEBHOOK] Content-Type:', req.headers['content-type']);
-  console.log('═══════════════════════════════════════════════');
-  
+  // 🔒 Sem o token correto da Eduzz, qualquer pessoa poderia simular uma compra
+  // aprovada e ganhar acesso de graça. Isso é verificado antes de tudo.
+  if (!isValidEduzzToken(req)) {
+    console.warn('[Eduzz] ❌ Webhook recusado: token ausente ou inválido.');
+    return res.status(401).json({ ok: false, error: 'Token de webhook inválido.' });
+  }
+
   const { event, data, id } = req.body || {};
-  
-  console.log('═══════════════════════════════════════════════');
-  console.log('[Eduzz] WEBHOOK RECEBIDO');
-  console.log('[Eduzz] Event:', event);
-  console.log('[Eduzz] ID:', id);
-  
+  console.log('[Eduzz] Webhook recebido — event:', event, '| id:', id);
+
   if (event === 'ping') {
     return res.status(200).json({ ok: true, message: 'Pong!' });
   }
-  
-  const customerEmail = 
+
+  const customerEmail =
     data?.customer?.email ||
     data?.buyer?.email ||
     data?.client?.email ||
@@ -793,9 +826,7 @@ app.post('/api/eduzz/webhook', async (req: any, res: any) => {
     data?.customer_email ||
     data?.buyer_email ||
     data?.user?.email;
-  
-  console.log('[Eduzz] Email extraído:', customerEmail);
-  
+
   if (!customerEmail) {
     console.error('[Eduzz] ❌ Nenhum email encontrado no payload');
     return res.status(200).json({ ok: false, error: 'Missing customer email' });
